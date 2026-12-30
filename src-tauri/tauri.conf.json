@@ -26,8 +26,8 @@
       {
         "title": "Voice Prompt",
         "label": "hud",
-        "width": 320,
-        "height": 84,
+        "width": 440,
+        "height": 72,
         "resizable": false,
         "decorations": false,
         "transparent": true,

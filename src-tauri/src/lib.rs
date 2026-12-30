@@ -54,6 +54,30 @@ fn configure_macos_window(window: &tauri::WebviewWindow) {
     }
 }
 
+// Clicking or scrolling the overlay must not activate this app, or the one being typed into
+// loses focus. Only an NSPanel can have that style, and Tauri creates plain windows. Changing
+// the class is safe because NSPanel adds no storage of its own to NSWindow.
+#[cfg(target_os = "macos")]
+fn make_nonactivating_panel(window: &tauri::WebviewWindow) {
+    use objc::class;
+    const NONACTIVATING_PANEL: u64 = 1 << 7;
+    // Part of the Objective-C runtime the objc crate links, which has no binding for it
+    extern "C" {
+        fn object_setClass(object: *mut Object, class: *const objc::runtime::Class) -> *const objc::runtime::Class;
+    }
+
+    if let Ok(ns_window) = window.ns_window() {
+        let ns_window = ns_window as *mut Object;
+        unsafe {
+            object_setClass(ns_window, class!(NSPanel));
+            let style: u64 = msg_send![ns_window, styleMask];
+            let _: () = msg_send![ns_window, setStyleMask: style | NONACTIVATING_PANEL];
+            // Panels hide with their app by default, and this app is never the active one
+            let _: () = msg_send![ns_window, setHidesOnDeactivate: objc::runtime::NO];
+        }
+    }
+}
+
 // The window stays hidden while the global shortcut records, and WebKit suspends the
 // page process of hidden views after a few seconds: the shortcut's JS handler and the
 // transcription requests would not run until the window was shown again. These are
@@ -149,7 +173,8 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    #[allow(unused_mut)]
+    let mut app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
@@ -231,22 +256,15 @@ pub fn run() {
                 })
                 .build(app)?;
 
-            // Hide from dock on macOS
-            #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-
             // Keep the hidden windows' pages running
             #[cfg(target_os = "macos")]
             for window in app.webview_windows().values() {
                 let _ = window.with_webview(|webview| keep_webview_awake(webview.inner()));
             }
 
-            // Clicking the overlay would activate this app and take focus from the one being
-            // typed into. The other platforms leave focus alone, and on Linux this panics for
-            // a window that was never shown.
             #[cfg(target_os = "macos")]
             if let Some(hud) = app.get_webview_window("hud") {
-                let _ = hud.set_ignore_cursor_events(true);
+                make_nonactivating_panel(&hud);
             }
 
             // On Linux, keep the app visible in taskbar as a fallback
@@ -261,6 +279,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             hide_window,
             set_hud,
+            resize_hud,
             check_accessibility,
             copy_text,
             detect_terminals,
@@ -296,8 +315,16 @@ pub fn run() {
                 }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    // Hide from the Dock. This has to happen before run() creates the windows: macOS never
+    // shows a window over another app's full-screen space if it was created while its own
+    // app was a regular one.
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
+    app.run(|_, _| {});
 }
 
 // Command to hide window before sending to terminal
@@ -340,11 +367,22 @@ fn set_hud(app: AppHandle, visible: bool) {
     let _ = if visible { hud.show() } else { hud.hide() };
 }
 
-// Bottom centre of the screen the pointer is on, above the Dock or taskbar
+// The overlay grows with its text. It reports the height it needs, and its top edge stays put.
+#[tauri::command]
+fn resize_hud(app: AppHandle, height: f64) {
+    let Some(hud) = app.get_webview_window("hud") else {
+        return;
+    };
+    let position = hud.outer_position();
+    let _ = hud.set_size(tauri::LogicalSize::new(440.0, height));
+    if let Ok(position) = position {
+        let _ = hud.set_position(position);
+    }
+}
+
+// Top centre of the screen the pointer is on, below the menu bar
 fn position_hud(hud: &tauri::WebviewWindow) {
-    const WIDTH: f64 = 320.0;
-    const HEIGHT: f64 = 84.0;
-    const MARGIN: f64 = 24.0;
+    const WIDTH: f64 = 440.0;
 
     let primary = hud.primary_monitor().ok().flatten();
     // On macOS the pointer comes scaled by the primary screen's factor while monitors are
@@ -365,7 +403,7 @@ fn position_hud(hud: &tauri::WebviewWindow) {
     let scale = monitor.scale_factor();
     let area = monitor.work_area();
     let x = area.position.x as f64 + (area.size.width as f64 - WIDTH * scale) / 2.0;
-    let y = area.position.y as f64 + area.size.height as f64 - (HEIGHT + MARGIN) * scale;
+    let y = area.position.y as f64;
 
     // macOS would convert physical positions with the scale of the screen the window is
     // still on, so undo the scaling here
