@@ -12,7 +12,7 @@ import { chooseRoute, localeFor, NO_ENGINE, type Route } from '../lib/engine';
 import { transcribeAudio, processWithPrompt, type CustomTemplate } from '../lib/openai';
 import { sounds } from '../lib/sounds';
 import { sendToTerminal } from '../lib/terminal';
-import { withoutControls } from '../lib/liveText';
+import { singleLine, withoutControls } from '../lib/liveText';
 import { applyVoiceCommand, matchVoiceCommand } from '../lib/voiceCommands';
 import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
 
@@ -173,12 +173,14 @@ async function deliver(result: DictationResult) {
   setResult(source, output);
   addToHistory(source, output);
   // Copy before the done cue, so Cmd+V works the moment it sounds
-  await invoke('copy_text', { text: withoutControls(output) });
+  // Nobody checks an automatic paste first, so like typed text it must not hold a line break
+  const pasting = typeAtCursor && pasteWhenDone;
+  await invoke('copy_text', { text: withoutControls(pasting ? singleLine(output) : output) });
 
   if (error) return fail(`${error} The text so far was copied.`);
 
   let { typingError } = result;
-  if (typeAtCursor && pasteWhenDone) {
+  if (pasting) {
     typingError = await pressKeys('paste').then(() => null, String);
   }
   if (typingError === 'accessibility') {
