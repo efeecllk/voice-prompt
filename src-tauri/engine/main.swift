@@ -1,0 +1,183 @@
+// voice-engine: on-device dictation for Voice Prompt, built on Apple's SpeechAnalyzer (macOS 26+).
+//
+//   voice-engine status  --locale tr-TR
+//   voice-engine install --locale tr-TR
+//   voice-engine stream  --locale tr-TR [--translate]   (stdin: s16le mono 16 kHz PCM, EOF finishes)
+//
+// Every command answers with JSON lines on stdout.
+
+import AVFoundation
+import Speech
+import Translation
+
+struct EngineError: LocalizedError {
+    let errorDescription: String?
+    init(_ message: String) { errorDescription = message }
+}
+
+func emit(_ event: [String: Any]) {
+    var line = try! JSONSerialization.data(withJSONObject: event, options: [.sortedKeys, .withoutEscapingSlashes])
+    line.append(UInt8(ascii: "\n"))
+    // Unbuffered, so each line reaches the app as soon as it is written.
+    try? FileHandle.standardOutput.write(contentsOf: line)
+}
+
+/// DictationTranscriber rather than SpeechTranscriber: only the former supports Turkish.
+func makeTranscriber(_ locale: Locale) async throws -> DictationTranscriber {
+    guard let supported = await DictationTranscriber.supportedLocale(equivalentTo: locale) else {
+        throw EngineError("On-device dictation does not support \(locale.identifier).")
+    }
+    // progressiveLongDictation finalises only at the very end; this also finalises at every pause.
+    var preset = DictationTranscriber.Preset.progressiveLongDictation
+    preset.reportingOptions.insert(.frequentFinalization)
+    return DictationTranscriber(locale: supported, preset: preset)
+}
+
+/// AssetInventory.status reports only models this process's app has reserved, so a model that is already
+/// on the Mac (macOS Dictation shares them) would look missing. installedLocales lists what is really there.
+func isInstalled(_ transcriber: DictationTranscriber) async -> Bool {
+    let installed = await DictationTranscriber.installedLocales.map(\.identifier)
+    return transcriber.selectedLocales.contains { installed.contains($0.identifier) }
+}
+
+let english = Locale.Language(identifier: "en")
+
+func translationStatus(_ locale: Locale) async -> LanguageAvailability.Status {
+    await LanguageAvailability().status(from: locale.language, to: english)
+}
+
+func status(_ locale: Locale) async {
+    let transcriber = try? await makeTranscriber(locale)
+    var installed = false
+    if let transcriber { installed = await isInstalled(transcriber) }
+    let translation = switch await translationStatus(locale) {
+    case .installed: "installed"
+    case .supported: "supported"
+    default: "unsupported"
+    }
+    emit(["supported": transcriber != nil, "installed": installed, "translation": translation])
+}
+
+func install(_ locale: Locale) async throws {
+    let transcriber = try await makeTranscriber(locale)
+    // nil means there is nothing left to download.
+    if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+        let progress = Task {
+            while !Task.isCancelled {
+                emit(["type": "progress", "value": request.progress.fractionCompleted])
+                try await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        defer { progress.cancel() }
+        try await request.downloadAndInstall()
+    }
+    emit(["type": "progress", "value": 1])
+    emit(["type": "done"])
+}
+
+/// Reads stdin on its own thread, so audio is buffered here and the app never blocks on a full pipe.
+func readAudio(into input: AsyncStream<AnalyzerInput>.Continuation, as format: AVAudioFormat) {
+    let source = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)!
+    let converter = AVAudioConverter(from: source, to: format)!
+    converter.primeMethod = .none
+
+    Thread.detachNewThread {
+        var pending = Data()
+        // availableData returns as soon as anything arrives, and is empty only at EOF.
+        while case let chunk = FileHandle.standardInput.availableData, !chunk.isEmpty {
+            pending.append(chunk)
+            // A read can end in the middle of a sample.
+            let frames = pending.count / 2
+            guard frames > 0 else { continue }
+            let buffer = AVAudioPCMBuffer(pcmFormat: source, frameCapacity: AVAudioFrameCount(frames))!
+            buffer.frameLength = buffer.frameCapacity
+            pending.copyBytes(to: UnsafeMutableRawBufferPointer(start: buffer.int16ChannelData![0], count: frames * 2))
+            pending = Data(pending.dropFirst(frames * 2))
+            // A muted microphone delivers exact zeros, which the model transcribes as a word ("Evet").
+            // Inaudible noise of one quantisation step makes it recognise silence.
+            for i in 0..<frames where buffer.int16ChannelData![0][i] == 0 {
+                buffer.int16ChannelData![0][i] = .random(in: -1...1)
+            }
+
+            let ratio = format.sampleRate / source.sampleRate
+            let converted = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(Double(frames) * ratio) + 64)!
+            var next: AVAudioPCMBuffer? = buffer
+            converter.convert(to: converted, error: nil) { _, status in
+                defer { next = nil }
+                status.pointee = next == nil ? .noDataNow : .haveData
+                return next
+            }
+            if converted.frameLength > 0 { input.yield(AnalyzerInput(buffer: converted)) }
+        }
+        input.finish()
+    }
+}
+
+func stream(_ locale: Locale, translate: Bool) async throws {
+    let transcriber = try await makeTranscriber(locale)
+    guard await isInstalled(transcriber) else {
+        throw EngineError("The speech model for \(locale.identifier) is not downloaded yet.")
+    }
+    var translator: TranslationSession?
+    if translate {
+        // Refused before any speech is captured, so nothing the user says is wasted.
+        switch await translationStatus(locale) {
+        case .installed: translator = TranslationSession(installedSource: locale.language, target: english)
+        case .supported: throw EngineError("The \(locale.identifier) to English translation model is not downloaded yet.")
+        default: throw EngineError("On-device translation from \(locale.identifier) to English is not supported.")
+        }
+    }
+    guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+        throw EngineError("No compatible audio format for \(locale.identifier).")
+    }
+
+    let (audio, input) = AsyncStream.makeStream(of: AnalyzerInput.self)
+    readAudio(into: input, as: format)
+
+    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    try await analyzer.prepareToAnalyze(in: format)
+    emit(["type": "ready"])
+
+    let analysis = Task {
+        _ = try await analyzer.analyzeSequence(audio)
+        try await analyzer.finalizeAndFinishThroughEndOfInput()
+    }
+
+    var translationError: Error?
+    for try await result in transcriber.results {
+        let text = String(result.text.characters)
+        guard result.isFinal else {
+            emit(["type": "partial", "text": text])
+            continue
+        }
+        var event = ["type": "final", "text": text]
+        if let translator {
+            // A failed translation must not cost the user the words; it is reported at the end instead.
+            do { event["translation"] = try await translator.translate(text).targetText } catch { translationError = error }
+        }
+        emit(event)
+    }
+    try await analysis.value
+    if let translationError { throw EngineError("Translation failed: \(translationError.localizedDescription)") }
+    emit(["type": "done"])
+}
+
+// Quit when the app goes away, even if it was launched with SIGPIPE ignored.
+signal(SIGPIPE, SIG_DFL)
+
+let arguments = CommandLine.arguments
+do {
+    guard let flag = arguments.firstIndex(of: "--locale"), flag + 1 < arguments.count else {
+        throw EngineError("Usage: voice-engine status|install|stream --locale <id> [--translate]")
+    }
+    let locale = Locale(identifier: arguments[flag + 1])
+    switch arguments[1] {
+    case "status": await status(locale)
+    case "install": try await install(locale)
+    case "stream": try await stream(locale, translate: arguments.contains("--translate"))
+    default: throw EngineError("Unknown command \(arguments[1]).")
+    }
+} catch {
+    emit(["type": "error", "message": error.localizedDescription])
+    exit(1)
+}

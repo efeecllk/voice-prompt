@@ -8,6 +8,8 @@ dist-ssr/
 
 # Tauri
 src-tauri/target/
+# Speech engine sidecar, compiled by build.rs
+src-tauri/binaries/
 
 # Editor
 .vscode/*
