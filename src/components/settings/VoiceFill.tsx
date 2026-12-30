@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { type Account } from '../../lib/cloud';
 import { PROVIDERS } from '../../lib/providers';
@@ -20,6 +20,12 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
   const missing = needed.find((id) => !apiKeys[id]);
   const noModel = engine === 'local' && !(engineStatus ?? NO_ENGINE).installed;
   const stop = useRef<() => void>();
+  const active = useRef(false);
+  const abandoned = useRef(false);
+  const stopWhenClosed = useCallback((row: HTMLDivElement | null) => {
+    abandoned.current = !row;
+    if (!row) stop.current?.();
+  }, []);
   const [phase, setPhase] = useState<'idle' | 'recording' | 'generating'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +35,8 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
   };
 
   const speak = async () => {
+    if (active.current) return;
+    active.current = true;
     setError(null);
     onBusyChange(true);
     try {
@@ -36,13 +44,16 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
         () => enter('recording'),
         new Promise<void>((resolve) => (stop.current = resolve))
       );
+      if (abandoned.current) return;
       if (!text.trim()) throw new Error("Didn't catch that. Try again.");
       enter('generating');
       onGenerated(await generate(text, writer));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      active.current = false;
+      enter('idle');
     }
-    enter('idle');
   };
 
   const toggle = () => {
@@ -54,11 +65,11 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
   const hint = missing
     ? `Needs a key for ${PROVIDERS[missing].name}`
     : noModel
-      ? 'Download the speech model under Speech engine first'
+      ? 'Set up on-device speech under Speech engine first'
       : { idle: 'Say what it should do and it is written for you', recording: 'Listening', generating: 'Writing it' }[phase];
 
   return (
-    <div className="rounded-xl bg-card">
+    <div ref={stopWhenClosed} className="rounded-xl bg-card">
       <Row title="Describe it out loud" hint={error ? <span role="alert" className="text-danger">{error}</span> : hint}>
         <Button onClick={toggle} disabled={!!missing || noModel || phase === 'generating'}>
           {phase === 'recording' ? 'Stop' : 'Speak'}

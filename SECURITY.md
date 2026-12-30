@@ -18,7 +18,7 @@ We take all security reports seriously and will respond promptly.
 
 ### Data Privacy
 
-- With the on-device engine, voice never leaves the computer, and text only does if you pick a prompt template
+- With the on-device engine, voice never leaves the computer, and text only does if you pick a prompt template or describe a new one out loud
 - With the cloud engine, recordings go to the speech service you chose, and text to the text service you chose
 - API keys are stored unencrypted in the app's settings file, and each is only sent to its own service
 - History and favorites are stored locally on your device
