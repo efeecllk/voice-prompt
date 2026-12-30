@@ -23,6 +23,10 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
    the script. A hook stops the usual ways around it (`gh pr merge`, a push to main), but not every
    spelling. Do not look for one it misses.
 9. **After landing,** watch the runs on main. If they fail, open a revert first and investigate second.
+   Nothing lands until main's required checks are green. If a job died without testing the code, for
+   example because no runner was free, rerun it. If the code is broken, `land-pr.mjs` refuses the
+   revert or fix too, whatever approval it has: get it green and verified, then ask the owner to
+   merge it by hand.
 
 ## What needs the owner
 

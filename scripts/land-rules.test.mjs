@@ -21,8 +21,9 @@ const good = (changes = {}) => ({
   changedFiles: 1,
   ...changes,
 });
+const mainChecks = REQUIRED_CHECKS.map((name) => ({ name, status: 'completed', conclusion: 'success' }));
 const refusals = ({ files = [{ filename: 'src/stores/appStore.ts' }], ...changes }, rest = {}) =>
-  decide({ pr: good({ changedFiles: files.length, ...changes }), files, behindBy: 0, ...rest });
+  decide({ pr: good({ changedFiles: files.length, ...changes }), files, behindBy: 0, mainChecks, ...rest });
 const refuses = (changes, pattern, rest) => assert.match(refusals(changes, rest).join('\n'), pattern);
 
 test('lands a green, verified pull request', () => assert.deepEqual(refusals({}), []));
@@ -42,6 +43,17 @@ test('needs every required check to have really passed', () => {
   refuses({ statusCheckRollup: [{ ...checks[0], conclusion: 'SKIPPED' }, ...checks.slice(1)] }, /was skipped/);
   refuses({ statusCheckRollup: [{ ...checks[0], conclusion: '', status: 'IN_PROGRESS' }, ...checks.slice(1)] }, /IN_PROGRESS/);
   refuses({ statusCheckRollup: [...checks, { name: 'extra', conclusion: 'FAILURE' }] }, /"extra" is FAILURE/);
+});
+
+test('waits for main to be green, even with approval', () => {
+  const macos = (change) => ({ mainChecks: [{ ...mainChecks[0], ...change }, ...mainChecks.slice(1)] });
+  refuses({}, /main is not green: "build \(macos-latest\)" is cancelled/, macos({ conclusion: 'cancelled' }));
+  refuses({}, /is failure/, { ...macos({ conclusion: 'failure' }), ownerApproved: 'yes' });
+  refuses({}, /is skipped/, macos({ conclusion: 'skipped' }));
+  refuses({}, /is in_progress/, macos({ status: 'in_progress', conclusion: null }));
+  refuses({}, /has not run/, { mainChecks: mainChecks.slice(1) });
+  refuses({}, /is failure/, { mainChecks: [{ ...mainChecks[0], conclusion: 'failure' }, ...mainChecks] });
+  assert.deepEqual(refusals({}, { mainChecks: [...mainChecks, { name: 'publish', conclusion: 'failure' }] }), []);
 });
 
 test('refuses drafts, forks, other bases, conflicts and stale branches', () => {

@@ -45,7 +45,7 @@ export function latestVerdict(comments, head) {
     .at(-1);
 }
 
-export function decide({ pr, files: changes, behindBy, suppressionsBefore, suppressionsAfter, ownerApproved }) {
+export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsBefore, suppressionsAfter, ownerApproved }) {
   const refusals = [];
   const files = changes.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
 
@@ -72,6 +72,15 @@ export function decide({ pr, files: changes, behindBy, suppressionsBefore, suppr
   for (const name of REQUIRED_CHECKS) {
     if (!checks.has(name)) refusals.push(`check "${name}" has not run`);
     else if (['SKIPPED', 'NEUTRAL'].includes(checks.get(name))) refusals.push(`check "${name}" was skipped`);
+  }
+
+  // Landing on a red main hides which change broke it. Approval does not lift this, so a yes to a
+  // gate change cannot wave through a broken main unnoticed.
+  for (const name of REQUIRED_CHECKS) {
+    const results = mainChecks.filter((c) => c.name === name).map((c) => c.conclusion ?? c.status);
+    const bad = results.find((result) => result !== 'success');
+    if (!results.length) refusals.push(`main is not green: "${name}" has not run on its latest commit`);
+    else if (bad) refusals.push(`main is not green: "${name}" is ${bad}`);
   }
 
   const verdict = latestVerdict(pr.comments, pr.headRefOid);
