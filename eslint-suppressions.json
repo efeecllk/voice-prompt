@@ -126,11 +126,6 @@
       "count": 1
     }
   },
-  "src/hooks/useMicRecorder.ts": {
-    "app/no-comments": {
-      "count": 4
-    }
-  },
   "src/lib/cloud.ts": {
     "app/no-comments": {
       "count": 6

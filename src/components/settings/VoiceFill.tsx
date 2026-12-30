@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
-import { transcribeAudio, type Account } from '../../lib/cloud';
+import { type Account } from '../../lib/cloud';
 import { PROVIDERS } from '../../lib/providers';
-import { useMicRecorder } from '../../hooks/useMicRecorder';
+import { NO_ENGINE } from '../../lib/engine';
+import { describeAloud } from '../../hooks/describeAloud';
 import { Button, Row } from '../ui';
 
 interface VoiceFillProps<T> {
@@ -13,10 +14,12 @@ interface VoiceFillProps<T> {
 
 // Describe a prompt out loud and the text model writes it
 export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: VoiceFillProps<T>) {
-  const { apiKeys, speechProvider, textProvider, sourceLanguage } = useAppStore();
-  const speech = { provider: speechProvider, apiKey: apiKeys[speechProvider] };
+  const { engine, engineStatus, apiKeys, speechProvider, textProvider } = useAppStore();
   const writer = { provider: textProvider, apiKey: apiKeys[textProvider] };
-  const missing = [speech, writer].find((account) => !account.apiKey);
+  const needed = engine === 'cloud' ? [speechProvider, textProvider] : [textProvider];
+  const missing = needed.find((id) => !apiKeys[id]);
+  const noModel = engine === 'local' && !(engineStatus ?? NO_ENGINE).installed;
+  const stop = useRef<() => void>();
   const [phase, setPhase] = useState<'idle' | 'recording' | 'generating'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -25,40 +28,39 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
     onBusyChange(next !== 'idle');
   };
 
-  const fail = (message: string) => {
-    setError(message);
+  const speak = async () => {
+    setError(null);
+    onBusyChange(true);
+    try {
+      const text = await describeAloud(
+        () => enter('recording'),
+        new Promise<void>((resolve) => (stop.current = resolve))
+      );
+      if (!text.trim()) throw new Error("Didn't catch that. Try again.");
+      enter('generating');
+      onGenerated(await generate(text, writer));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
     enter('idle');
   };
 
-  const mic = useMicRecorder(async (audio) => {
-    try {
-      const { text } = await transcribeAudio(audio, speech, sourceLanguage);
-      if (!text.trim()) return fail("Didn't catch that. Try again.");
-      onGenerated(await generate(text, writer));
-      enter('idle');
-    } catch (err) {
-      fail(err instanceof Error ? err.message : String(err));
-    }
-  }, fail);
-
-  const toggle = async () => {
-    if (phase === 'recording') {
-      enter('generating');
-      mic.stop();
-      return;
-    }
-    setError(null);
-    if (await mic.start()) enter('recording');
+  const toggle = () => {
+    if (phase !== 'recording') return void speak();
+    enter('generating');
+    stop.current?.();
   };
 
   const hint = missing
-    ? `Needs a key for ${PROVIDERS[missing.provider].name}`
-    : { idle: 'Say what it should do and it is written for you', recording: 'Listening', generating: 'Writing it' }[phase];
+    ? `Needs a key for ${PROVIDERS[missing].name}`
+    : noModel
+      ? 'Download the speech model under Speech engine first'
+      : { idle: 'Say what it should do and it is written for you', recording: 'Listening', generating: 'Writing it' }[phase];
 
   return (
     <div className="rounded-xl bg-card">
       <Row title="Describe it out loud" hint={error ? <span role="alert" className="text-danger">{error}</span> : hint}>
-        <Button onClick={toggle} disabled={!!missing || phase === 'generating'}>
+        <Button onClick={toggle} disabled={!!missing || noModel || phase === 'generating'}>
           {phase === 'recording' ? 'Stop' : 'Speak'}
         </Button>
       </Row>
