@@ -25,7 +25,7 @@ interface OnboardingProps {
 
 export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
   const { engineStatus, sourceLanguage, engine, setEngine, apiKey, shortcut } = useAppStore();
-  const { progress, error: installError, install } = useEngineInstall();
+  const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const accessibility = useAccessibility();
   const [autostart, setAutostart] = useAutostart();
   const [step, setStep] = useState(0);
@@ -49,7 +49,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
     }
   };
 
-  const engineReady = engineStatus?.supported ? engineStatus.installed : engine === 'openai' && !!apiKey;
+  const engineReady = engineStatus?.supported ? engineStatus.installed && engineStatus.translation !== 'supported' : engine === 'openai' && !!apiKey;
   const ready = [engineReady, micGranted && accessibility.granted, true][step];
 
   const heading = ['Speak, and it types', 'Two permissions', 'Try it'][step];
@@ -97,6 +97,24 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
                     <Button variant="primary" onClick={install}>Download</Button>
                   ) : (
                     <progress aria-label="Speech model download" value={progress} className="h-1.5 w-20 accent-ink" />
+                  )}
+                </Row>
+              )}
+              {engineStatus?.supported && engineStatus.translation !== 'unsupported' && (
+                <Row
+                  title={`${language} to English`}
+                  hint={
+                    engineStatus.translation === 'installed'
+                      ? 'Works offline'
+                      : translationPending
+                        ? 'Downloading, this can take a few minutes'
+                        : 'Speak your language, get English'
+                  }
+                >
+                  {engineStatus.translation === 'installed' ? (
+                    <Done>Ready</Done>
+                  ) : (
+                    !translationPending && <Button variant="primary" onClick={installTranslation}>Download</Button>
                   )}
                 </Row>
               )}

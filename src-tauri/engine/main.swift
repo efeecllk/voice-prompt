@@ -2,12 +2,14 @@
 //
 //   voice-engine status  --locale tr-TR
 //   voice-engine install --locale tr-TR
+//   voice-engine install-translation --locale tr-TR   (shows Apple's download window)
 //   voice-engine stream  --locale tr-TR [--translate]   (stdin: s16le mono 16 kHz PCM, EOF finishes)
 //
 // Every command answers with JSON lines on stdout.
 
 import AVFoundation
 import Speech
+import SwiftUI
 import Translation
 
 struct EngineError: LocalizedError {
@@ -82,6 +84,85 @@ func install(_ locale: Locale) async throws {
     emit(["type": "done"])
 }
 
+/// Apple downloads translation languages only from its own sheet, which needs a SwiftUI view to hang from.
+struct TranslationInstaller: View {
+    let locale: Locale
+    @State private var configuration: TranslationSession.Configuration?
+
+    var body: some View {
+        Color.clear
+            .onAppear { configuration = .init(source: locale.language, target: english) }
+            .translationTask(configuration) { session in
+                do {
+                    try await session.prepareTranslation()
+                    NSApplication.shared.windows.forEach { $0.orderOut(nil) }
+                    // The sheet can be closed while the download goes on in the background.
+                    for _ in 0..<600 where await translationStatus(locale) != .installed {
+                        try await Task.sleep(for: .seconds(1))
+                    }
+                    guard await translationStatus(locale) == .installed else {
+                        throw EngineError("The translation download has not finished yet. Try again in a few minutes.")
+                    }
+                    emit(["type": "done"])
+                    exit(0)
+                } catch {
+                    emit(["type": "error", "message": error.localizedDescription])
+                    exit(1)
+                }
+            }
+    }
+}
+
+@MainActor
+func installTranslation(_ locale: Locale) {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.accessory)
+    let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 420, height: 260), styleMask: [.titled], backing: .buffered, defer: false)
+    window.title = "Voice Prompt"
+    window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+    window.contentView = NSHostingView(rootView: TranslationInstaller(locale: locale))
+    window.center()
+    window.makeKeyAndOrderFront(nil)
+    app.activate(ignoringOtherApps: true)
+    app.run()
+}
+
+/// Translates the words that are still being recognised, so English appears while the user speaks.
+/// Only the newest version counts: those that arrive during a translation replace each other.
+actor Preview {
+    private let session: TranslationSession
+    private var waiting: String?
+    private var busy = false
+    private var sentence = 0
+
+    init(_ session: TranslationSession) { self.session = session }
+
+    /// The first translation waits seconds for the model to load, so that happens while the user starts talking.
+    func warmUp() async { _ = try? await session.translate("OK") }
+
+    func update(_ text: String) {
+        waiting = text
+        guard !busy else { return }
+        busy = true
+        Task {
+            while let text = waiting {
+                waiting = nil
+                let current = sentence
+                let translation = try? await session.translate(text).targetText
+                if let translation, current == sentence { emit(["type": "preview", "translation": translation]) }
+            }
+            busy = false
+        }
+    }
+
+    /// The sentence is final, so a preview of it that is still under way must not appear any more.
+    func finishSentence() {
+        waiting = nil
+        sentence += 1
+    }
+}
+
 /// Reads stdin on its own thread, so audio is buffered here and the app never blocks on a full pipe.
 func readAudio(into input: AsyncStream<AnalyzerInput>.Continuation, as format: AVAudioFormat) {
     let source = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)!
@@ -126,10 +207,15 @@ func stream(_ locale: Locale, translate: Bool) async throws {
         throw EngineError("The speech model for \(locale.identifier) is not downloaded yet.")
     }
     var translator: TranslationSession?
+    var preview: Preview?
     if translate {
         // Refused before any speech is captured, so nothing the user says is wasted.
         switch await translationStatus(locale) {
-        case .installed: translator = TranslationSession(installedSource: locale.language, target: english)
+        case .installed:
+            translator = TranslationSession(installedSource: locale.language, target: english)
+            let live = Preview(TranslationSession(installedSource: locale.language, target: english))
+            Task { await live.warmUp() }
+            preview = live
         case .supported: throw EngineError("The \(locale.identifier) to English translation model is not downloaded yet.")
         default: throw EngineError("On-device translation from \(locale.identifier) to English is not supported.")
         }
@@ -158,8 +244,10 @@ func stream(_ locale: Locale, translate: Bool) async throws {
         let text = String(result.text.characters)
         guard result.isFinal else {
             emit(["type": "partial", "text": text])
+            await preview?.update(text)
             continue
         }
+        await preview?.finishSentence()
         var event = ["type": "final", "text": text]
         if let translator {
             // A failed translation must not cost the user the words; it is reported at the end instead.
@@ -178,12 +266,13 @@ signal(SIGPIPE, SIG_DFL)
 let arguments = CommandLine.arguments
 do {
     guard let flag = arguments.firstIndex(of: "--locale"), flag + 1 < arguments.count else {
-        throw EngineError("Usage: voice-engine status|install|stream --locale <id> [--translate]")
+        throw EngineError("Usage: voice-engine status|install|install-translation|stream --locale <id> [--translate]")
     }
     let locale = Locale(identifier: arguments[flag + 1])
     switch arguments[1] {
     case "status": await status(locale)
     case "install": try await install(locale)
+    case "install-translation": installTranslation(locale)
     case "stream": try await stream(locale, translate: arguments.contains("--translate"))
     default: throw EngineError("Unknown command \(arguments[1]).")
     }

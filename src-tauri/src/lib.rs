@@ -6,7 +6,7 @@ mod typing;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, PhysicalPosition,
+    AppHandle, Emitter, Manager, PhysicalPosition,
 };
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
@@ -192,7 +192,9 @@ pub fn run() {
         .setup(|app| {
             // Create tray menu
             let quit_item = MenuItem::with_id(app, "quit", "Quit Voice Prompt", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&quit_item])?;
+            let open_item = MenuItem::with_id(app, "open", "Open Voice Prompt", true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open_item, &settings_item, &quit_item])?;
 
             // Create tray icon - use platform-specific icon
             #[cfg(target_os = "macos")]
@@ -218,6 +220,12 @@ pub fn run() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| {
+                    if event.id == "open" {
+                        open_app(app.clone());
+                    }
+                    if event.id == "settings" {
+                        open_settings(app.clone());
+                    }
                     if event.id == "quit" {
                         let confirmed = app
                             .dialog()
@@ -278,6 +286,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hide_window,
+            open_app,
+            open_settings,
             set_hud,
             resize_hud,
             check_accessibility,
@@ -290,7 +300,7 @@ pub fn run() {
             dictation::install_engine_model,
             dictation::start_dictation,
             dictation::stop_dictation,
-            dictation::open_translation_settings,
+            dictation::install_translation,
             typing::type_text,
             typing::paste
         ])
@@ -325,7 +335,28 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
-    app.run(|_, _| {});
+    app.run(|_app, _event| {
+        // Opened again from Finder, Spotlight or Launchpad: the menu bar icon may be hidden
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            open_app(_app.clone());
+        }
+    });
+}
+
+// For when there was no click on the tray icon to place the window at
+#[tauri::command]
+fn open_app(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.center();
+        show_window(&window, None);
+    }
+}
+
+#[tauri::command]
+fn open_settings(app: AppHandle) {
+    let _ = app.emit("open-settings", ());
+    open_app(app);
 }
 
 // Command to hide window before sending to terminal

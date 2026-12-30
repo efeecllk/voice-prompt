@@ -33,7 +33,7 @@ test('on-device speech never goes to OpenAI on its own, even with a key', () => 
   ]) {
     for (const hasApiKey of [true, false]) {
       const chosen = route({ ...change, hasApiKey });
-      assert.ok(chosen.via === 'none' && /Settings/.test(chosen.reason));
+      assert.ok(chosen.via === 'none' && /Settings|Open Voice Prompt/.test(chosen.reason));
     }
   }
 });

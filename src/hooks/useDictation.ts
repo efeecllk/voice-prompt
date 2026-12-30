@@ -106,7 +106,7 @@ function dictateLocally(
       type: typeText,
       onListening,
       onStopping,
-      onSpoken: (text) => {
+      onLiveText: (text) => {
         setLiveText(text);
         updateHud(useAppStore.getState().isRecording ? 'listening' : 'processing', text);
       },

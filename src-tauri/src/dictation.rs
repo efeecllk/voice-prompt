@@ -72,20 +72,28 @@ pub async fn engine_status(locale: String) -> EngineStatus {
 // spawn_blocking because the download can take minutes
 #[tauri::command]
 pub async fn install_engine_model(app: AppHandle, locale: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || install(&app, &locale))
+    tauri::async_runtime::spawn_blocking(move || install(&app, "install", &locale))
         .await
         .map_err(|e| e.to_string())?
 }
 
-fn install(app: &AppHandle, locale: &str) -> Result<(), String> {
-    let mut child = engine(&["install", "--locale", locale])?
+// Returns once the languages are on this computer. Apple's own window asks for them.
+#[tauri::command]
+pub async fn install_translation(app: AppHandle, locale: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || install(&app, "install-translation", &locale))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn install(app: &AppHandle, command: &str, locale: &str) -> Result<(), String> {
+    let mut child = engine(&[command, "--locale", locale])?
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .spawn()
         .map_err(start_error)?;
     let stdout = child.stdout.take().unwrap();
 
-    let mut result = Err("The speech model download stopped unexpectedly".to_string());
+    let mut result = Err("The download stopped unexpectedly".to_string());
     for event in events(stdout) {
         match event["type"].as_str() {
             Some("progress") => {
@@ -194,22 +202,4 @@ pub async fn stop_dictation(state: tauri::State<'_, Dictation>) -> Result<(), St
         let _ = session.engine.lock().unwrap().kill();
     });
     Ok(())
-}
-
-// Translation models are downloaded by the user under Language & Region → Translation Languages
-#[tauri::command]
-pub fn open_translation_settings() -> Result<(), String> {
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("open")
-            .arg("x-apple.systempreferences:com.apple.Localization-Settings.extension")
-            .status()
-            .map(|_| ())
-            .map_err(|e| e.to_string())
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    {
-        Err("On-device translation is only available on macOS".into())
-    }
 }

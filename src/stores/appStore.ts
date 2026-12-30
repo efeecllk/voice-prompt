@@ -153,7 +153,7 @@ export const useAppStore = create<AppState>()(
 
       // Dictation settings
       engine: 'local',
-      mode: 'dictate',
+      mode: 'translate',
       typeAtCursor: true,
       pasteWhenDone: false,
       voiceCommands: true,

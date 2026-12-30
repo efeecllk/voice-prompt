@@ -3,7 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import Waveform from './Waveform';
 import Caret from './Caret';
-import { CheckIcon, SpinnerIcon } from './icons';
+import { IconButton } from './ui';
+import { CheckIcon, SettingsIcon, SpinnerIcon } from './icons';
 
 interface HudState {
   state: 'listening' | 'processing' | 'done' | 'error';
@@ -58,6 +59,16 @@ export default function Hud() {
           {state === 'done' && <CheckIcon size={16} className="flex-none text-amber" />}
           {state === 'error' && <span className="flex-none text-title font-bold text-amber">!</span>}
           <p role="status" className="text-label font-medium text-display-muted">{LABELS[state]}</p>
+          {/* Not while dictating: opening a window then would take the cursor away */}
+          {(state === 'done' || state === 'error') && (
+            <IconButton
+              label="Settings"
+              onClick={() => invoke('open_settings').catch(console.error)}
+              className="-mr-1.5 ml-auto text-display-muted hover:bg-display-raised hover:text-display-ink"
+            >
+              <SettingsIcon size={15} />
+            </IconButton>
+          )}
         </div>
         {text && (
           <div

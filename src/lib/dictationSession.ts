@@ -6,6 +6,7 @@ export type DictationEvent =
   | { type: 'ready' }
   | { type: 'partial'; text: string }
   | { type: 'final'; text: string; translation?: string }
+  | { type: 'preview'; translation: string }
   | { type: 'done' }
   | { type: 'error'; message: string };
 
@@ -49,7 +50,7 @@ export interface DictationPort {
   type: TypeText;
   onListening(): void;
   onStopping(): void;
-  onSpoken(text: string): void;
+  onLiveText(text: string): void;
 }
 
 export interface DictationOptions {
@@ -83,12 +84,20 @@ export async function runDictation(
   let finals = '';
   let translations = '';
   let partial = '';
+  let preview = '';
 
   const source = () => join(finals, partial);
   const spoken = () => (options.voiceCommands ? applyVoiceCommand(source()) : source());
   const output = () => {
     if (!options.translate) return spoken();
     return options.voiceCommands ? applyVoiceCommandTo(finals, translations) : translations;
+  };
+
+  // What the user sees: the translation as soon as there is one, unfinished words included
+  const live = () => {
+    const translation = options.translate ? join(translations, preview) : '';
+    if (!translation) return spoken();
+    return options.voiceCommands ? applyVoiceCommandTo(source(), translation) : translation;
   };
 
   const typer = createTyper(port.type);
@@ -112,6 +121,10 @@ export async function runDictation(
         finals = join(finals, event.text);
         translations = join(translations, event.translation ?? event.text);
         partial = '';
+        preview = '';
+        break;
+      case 'preview':
+        preview = event.translation;
         break;
       case 'done':
         return end(null);
@@ -120,7 +133,7 @@ export async function runDictation(
       default:
         return;
     }
-    port.onSpoken(spoken());
+    port.onLiveText(live());
     if (options.typeAtCursor) typer.update(output());
   });
 

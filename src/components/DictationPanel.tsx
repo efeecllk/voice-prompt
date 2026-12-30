@@ -1,5 +1,4 @@
 import { useEffect, ReactNode } from 'react';
-import { invoke } from '@tauri-apps/api/core';
 import { SUPPORTED_LANGUAGES, useAppStore } from '../stores/appStore';
 import { TOGGLE_RECORDING_EVENT } from '../hooks/useGlobalShortcut';
 import { MicrophoneIcon, SpinnerIcon, ChipIcon, CloudIcon } from './icons';
@@ -22,7 +21,7 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
   const template = useTemplate();
   const { isRecording, isProcessing, engine, setEngine, engineStatus, apiKey, mode, setMode, liveText, shortcut, sourceLanguage, typeAtCursor } =
     useAppStore();
-  const { progress, error: installError, install } = useEngineInstall();
+  const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
 
   // Anything missing is said here, with the button that fixes it, instead of failing later
@@ -47,11 +46,9 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
           ? { text: installError ?? `Download the ${language} speech model once, then it works offline.`, action: 'Download', onAction: install }
           : { text: `Downloading the ${language} speech model, ${Math.round(progress * 100)}% done` };
     } else if (engineStatus.translation === 'supported') {
-      setup = {
-        text: `Add ${language} and English to Translation Languages in System Settings.`,
-        action: 'Open settings',
-        onAction: () => invoke('open_translation_settings').catch(console.error),
-      };
+      setup = translationPending
+        ? { text: `Downloading ${language} and English. This can take a few minutes.` }
+        : { text: installError ?? `Download ${language} to English once, then it translates offline.`, action: 'Download', onAction: installTranslation };
     } else {
       setup = { text: `This Mac can't translate from ${language}, but it can type what you say.`, action: 'Switch to Dictate', onAction: () => setMode('dictate') };
     }

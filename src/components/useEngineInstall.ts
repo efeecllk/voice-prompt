@@ -6,11 +6,12 @@ import { localeFor } from '../lib/engine';
 
 interface EngineInstall {
   progress: number | null;
+  translationPending: boolean;
   error: string | null;
 }
 
 // Shared by every view, so one opened halfway through a download shows it and its outcome
-const useInstallState = create<EngineInstall>(() => ({ progress: null, error: null }));
+const useInstallState = create<EngineInstall>(() => ({ progress: null, translationPending: false, error: null }));
 
 async function install() {
   const { sourceLanguage, refreshEngineStatus } = useAppStore.getState();
@@ -28,6 +29,20 @@ async function install() {
   }
 }
 
+async function installTranslation() {
+  const { sourceLanguage, refreshEngineStatus } = useAppStore.getState();
+  const set = useInstallState.setState;
+  set({ translationPending: true, error: null });
+  try {
+    await invoke('install_translation', { locale: localeFor(sourceLanguage) });
+  } catch (err) {
+    set({ error: String(err) });
+  } finally {
+    await refreshEngineStatus();
+    set({ translationPending: false });
+  }
+}
+
 export function useEngineInstall() {
-  return { ...useInstallState(), install };
+  return { ...useInstallState(), install, installTranslation };
 }

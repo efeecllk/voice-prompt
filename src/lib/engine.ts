@@ -81,7 +81,7 @@ export function chooseRoute(input: RouteInput): Route {
   if (translate && status.translation !== 'installed') {
     return none(
       status.translation === 'supported'
-        ? 'Download this language and English under Translation Languages in System Settings > General > Language & Region.'
+        ? 'Open Voice Prompt from the menu bar and download the translation first. It takes one click.'
         : 'On-device translation is not available for this language. Switch to OpenAI in Settings, or switch to dictation.'
     );
   }

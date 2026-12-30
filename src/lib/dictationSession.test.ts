@@ -85,7 +85,7 @@ function setup(options: Partial<DictationOptions> = {}, port: { start?: () => Pr
       },
       onListening: () => log.push('listening'),
       onStopping: () => log.push('stopping'),
-      onSpoken: (text) => spoken.push(text),
+      onLiveText: (text) => spoken.push(text),
     },
     { translate: false, voiceCommands: true, typeAtCursor: true, timeoutMs: 50, ...options },
     stopRequested
@@ -196,6 +196,22 @@ test('nothing is typed when typing is off', async () => {
   await s.emit({ type: 'done' });
   assert.equal((await s.result).output, 'Merhaba');
   assert.equal(s.typed(), '');
+});
+
+test('translate shows English while speaking but types only finished sentences', async () => {
+  const s = setup({ translate: true });
+  await s.emit({ type: 'partial', text: 'Testleri' });
+  assert.equal(s.spoken.at(-1), 'Testleri');
+  await s.emit({ type: 'preview', translation: 'The tests' }, { type: 'partial', text: 'Testleri yaz' });
+  assert.equal(s.spoken.at(-1), 'The tests');
+  assert.equal(s.typed(), '');
+  await s.emit({ type: 'final', text: 'Testleri yaz.', translation: 'Write the tests.' });
+  await s.emit({ type: 'partial', text: 'Sonra' }, { type: 'preview', translation: 'Then' });
+  assert.equal(s.spoken.at(-1), 'Write the tests. Then');
+  assert.equal(s.typed(), 'Write the tests.');
+  s.stop();
+  await s.emit({ type: 'final', text: 'Sonra dur.', translation: 'Then stop.' }, { type: 'done' });
+  assert.equal((await s.result).output, 'Write the tests. Then stop.');
 });
 
 test('an engine error in translate mode keeps the untranslated rest', async () => {

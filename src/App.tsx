@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import MainView from './components/MainView';
 import Onboarding from './components/Onboarding';
 import UpdateBanner from './components/UpdateBanner';
@@ -26,10 +27,20 @@ function App() {
     loadApiKey();
   }, [loadApiKey]);
 
+  useEffect(() => {
+    const unlisten = listen('open-settings', () => setView('settings'));
+    return () => {
+      unlisten.then((stop) => stop());
+    };
+  }, []);
+
   // First run only; users who already saved a key skip it
   useEffect(() => {
     if (apiKeyLoaded && showOnboarding === null) {
-      setShowOnboarding(!onboardingDone && !apiKey);
+      const firstRun = !onboardingDone && !apiKey;
+      setShowOnboarding(firstRun);
+      // A menu bar icon alone is easy to miss
+      if (firstRun) invoke('open_app').catch(console.error);
     }
   }, [apiKeyLoaded, showOnboarding, onboardingDone, apiKey]);
 

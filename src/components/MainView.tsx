@@ -48,8 +48,8 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
             onChange={setMode}
             disabled={isRecording || isProcessing}
             options={[
+              { value: 'translate', label: 'Translate to English' },
               { value: 'dictate', label: 'Dictate' },
-              { value: 'translate', label: 'Translate' },
             ]}
           />
         )}

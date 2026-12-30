@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
 import { SUPPORTED_LANGUAGES, useAppStore } from '../../stores/appStore';
 import LanguageSelect from '../LanguageSelect';
 import { useEngineInstall } from '../useEngineInstall';
@@ -8,15 +6,9 @@ import { Button, ErrorText, Row, Section, Segmented } from '../ui';
 const Installed = () => <span className="text-label font-medium text-good">Installed</span>;
 
 export default function EngineSection({ onAddKey }: { onAddKey: () => void }) {
-  const { engine, setEngine, engineStatus, refreshEngineStatus, sourceLanguage, apiKey, isRecording, isProcessing } = useAppStore();
-  const { progress, error, install } = useEngineInstall();
+  const { engine, setEngine, engineStatus, sourceLanguage, apiKey, isRecording, isProcessing } = useAppStore();
+  const { progress, translationPending, error, install, installTranslation } = useEngineInstall();
   const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
-
-  // The translation pack is installed in System Settings, so look again on return
-  useEffect(() => {
-    window.addEventListener('focus', refreshEngineStatus);
-    return () => window.removeEventListener('focus', refreshEngineStatus);
-  }, [refreshEngineStatus]);
 
   let model;
   if (!engineStatus) {
@@ -73,14 +65,14 @@ export default function EngineSection({ onAddKey }: { onAddKey: () => void }) {
               hint={
                 {
                   installed: 'Works offline',
-                  supported: `Download ${language} and English under Translation Languages`,
+                  supported: translationPending ? 'Downloading, this can take a few minutes' : 'Not downloaded yet',
                   unsupported: `Not available for ${language}`,
                 }[engineStatus.translation]
               }
             >
               {engineStatus.translation === 'installed' && <Installed />}
-              {engineStatus.translation === 'supported' && (
-                <Button onClick={() => invoke('open_translation_settings').catch(console.error)}>Open settings</Button>
+              {engineStatus.translation === 'supported' && !translationPending && (
+                <Button variant="primary" onClick={installTranslation}>Download</Button>
               )}
             </Row>
           )}
