@@ -1,102 +1,87 @@
-import Recorder from './Recorder';
+import { useAppStore } from '../stores/appStore';
+import { VOICE_COMMANDS } from '../lib/voiceCommands';
+import { useAccessibility, useTemplate } from './hooks';
+import DictationPanel from './DictationPanel';
 import ResultCard from './ResultCard';
 import History from './History';
-import { useAppStore } from '../stores/appStore';
-import { SettingsIcon, AppLogoIcon, FileTextIcon } from './icons';
+import { AppLogoIcon, ChevronIcon, SettingsIcon } from './icons';
+import { Button, ErrorText, IconButton, Notice, Segmented } from './ui';
 
 interface MainViewProps {
   onSettingsClick: () => void;
-  onMyPromptsClick: () => void;
+  onAddKey: () => void;
+  onCommandsClick: () => void;
 }
 
-const RALPH_WIGGUM_ICON = 'https://static.simpsonswiki.com/images/1/14/Ralph_Wiggum.png';
-
-export default function MainView({ onSettingsClick, onMyPromptsClick }: MainViewProps) {
-  const { currentTurkish, currentEnglish, error, apiKey, outputPrompt, customOutputFormats } = useAppStore();
-  const isRalphMode = outputPrompt === 'ralph-wiggum';
-
-  // Check if a custom output format is selected
-  const activeCustomFormat = outputPrompt.startsWith('output-')
-    ? customOutputFormats.find(f => f.id === outputPrompt)
-    : null;
-
-  // Determine header display
-  const getHeaderDisplay = () => {
-    if (isRalphMode) {
-      return {
-        icon: <img src={RALPH_WIGGUM_ICON} alt="Ralph" className="w-6 h-6 rounded object-contain" />,
-        title: 'Ralph Mode'
-      };
-    }
-    if (activeCustomFormat) {
-      return {
-        icon: <span className="text-xl">{activeCustomFormat.icon || '✨'}</span>,
-        title: activeCustomFormat.name
-      };
-    }
-    return {
-      icon: <AppLogoIcon size={22} className="text-surface-600 dark:text-surface-300" />,
-      title: 'Voice Prompt'
-    };
-  };
-
-  const headerDisplay = getHeaderDisplay();
+export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }: MainViewProps) {
+  const {
+    mode, setMode, isRecording, isProcessing, currentTurkish, currentEnglish, error, typeAtCursor,
+    setOutputPrompt,
+  } = useAppStore();
+  const accessibility = useAccessibility();
+  const template = useTemplate();
 
   return (
-    <div className="flex flex-col h-full bg-surface-50 dark:bg-surface-900">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-surface-200 dark:border-surface-800">
-        <div className="flex items-center gap-2.5">
-          {headerDisplay.icon}
-          <span className="text-base font-medium text-surface-800 dark:text-surface-100">
-            {headerDisplay.title}
-          </span>
+    <div className="flex h-full flex-col">
+      <header className="flex h-12 flex-none items-center justify-between pl-4 pr-2.5">
+        <div className="flex items-center gap-2">
+          <AppLogoIcon size={18} />
+          <h1 className="text-body font-semibold">Voice Prompt</h1>
         </div>
-        <div className="flex items-center gap-1">
+        <IconButton label="Settings" onClick={onSettingsClick}>
+          <SettingsIcon size={16} />
+        </IconButton>
+      </header>
+
+      <main className="flex min-h-0 flex-1 flex-col gap-2.5 px-3">
+        <DictationPanel onEngineClick={onSettingsClick} onAddKey={onAddKey} />
+
+        {template ? (
+          // A template replaces both modes, so it takes their place
+          <Notice action={<Button onClick={() => setOutputPrompt('default-translation')}>Turn off</Button>}>
+            {template.name} rewrites everything you say.
+          </Notice>
+        ) : (
+          <Segmented
+            label="What to type"
+            value={mode}
+            onChange={setMode}
+            disabled={isRecording || isProcessing}
+            options={[
+              { value: 'dictate', label: 'Dictate' },
+              { value: 'translate', label: 'Translate' },
+            ]}
+          />
+        )}
+
+        <div className="-mx-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-3">
+          {error && <ErrorText>{error}</ErrorText>}
+
+          {typeAtCursor && !accessibility.granted && (
+            <Notice action={<Button onClick={accessibility.request}>Allow</Button>}>
+              macOS needs your permission before Voice Prompt can type for you.
+            </Notice>
+          )}
+
+          {(currentTurkish || currentEnglish) && <ResultCard />}
+
           <button
-            onClick={onMyPromptsClick}
-            className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-            title="My Prompts"
+            type="button"
+            onClick={onCommandsClick}
+            className="flex h-10 w-full items-center gap-2 rounded-xl bg-card px-3 transition-colors hover:bg-card/70"
           >
-            <FileTextIcon size={18} className="text-surface-400 dark:text-surface-500" />
+            <span className="flex-none text-body font-medium">Voice commands</span>
+            <span className="flex min-w-0 flex-1 justify-end gap-2.5 overflow-hidden font-mono text-label text-amber-ink">
+              {VOICE_COMMANDS.slice(0, 3).map((c) => (
+                <span key={c.command}>{c.command}</span>
+              ))}
+            </span>
+            <ChevronIcon size={12} className="flex-none -rotate-90 text-muted" />
           </button>
-          <button
-            onClick={onSettingsClick}
-            className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-            title="Settings"
-          >
-            <SettingsIcon size={18} className="text-surface-400 dark:text-surface-500" />
-          </button>
+
+          <History />
         </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {/* API Key Warning */}
-        {!apiKey && (
-          <div className="bg-warning/10 border border-warning/30 rounded-lg p-3 text-sm text-warning-dark dark:text-warning-light">
-            Please add your OpenAI API key in Settings
-          </div>
-        )}
-
-        {/* Recorder */}
-        <Recorder />
-
-        {/* Error */}
-        {error && (
-          <div className="bg-error/10 border border-error/30 rounded-lg p-3 text-sm text-error-dark dark:text-error-light">
-            {error}
-          </div>
-        )}
-
-        {/* Result */}
-        {(currentTurkish || currentEnglish) && (
-          <ResultCard turkish={currentTurkish} english={currentEnglish} />
-        )}
-
-        {/* History */}
-        <History />
-      </div>
+      </main>
     </div>
   );
 }

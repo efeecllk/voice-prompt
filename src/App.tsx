@@ -8,11 +8,11 @@ import { useGlobalShortcut } from './hooks/useGlobalShortcut';
 import { useDictation } from './hooks/useDictation';
 
 // Lazy load views - not needed at startup
-const Settings = lazy(() => import('./components/Settings'));
-const MyPrompts = lazy(() => import('./components/MyPrompts'));
+const Settings = lazy(() => import('./components/settings'));
+const CommandsView = lazy(() => import('./components/CommandsView'));
 
 function App() {
-  const [view, setView] = useState<'main' | 'settings' | 'my-prompts'>('main');
+  const [view, setView] = useState<'main' | 'settings' | 'api-key' | 'commands'>('main');
   const { theme, apiKey, apiKeyLoaded, loadApiKey, onboardingDone, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
   // Decided once the key has loaded, so saving the key mid-onboarding doesn't end it early
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
@@ -77,14 +77,20 @@ function App() {
     }
   }, [theme, applyTheme]);
 
+  const finishOnboarding = () => {
+    setOnboardingDone(true);
+    setShowOnboarding(false);
+  };
+
   const renderView = () => {
     if (showOnboarding) {
       return (
         <Onboarding
-          onFinish={() => {
-            setOnboardingDone(true);
-            setShowOnboarding(false);
+          onAddKey={() => {
+            finishOnboarding();
+            setView('api-key');
           }}
+          onFinish={finishOnboarding}
         />
       );
     }
@@ -93,27 +99,29 @@ function App() {
       return (
         <MainView
           onSettingsClick={() => setView('settings')}
-          onMyPromptsClick={() => setView('my-prompts')}
+          onAddKey={() => setView('api-key')}
+          onCommandsClick={() => setView('commands')}
         />
       );
     }
 
     return (
-      <Suspense
-        fallback={
-          <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-6 w-6 border-2 border-surface-300 border-t-surface-600" />
-          </div>
-        }
-      >
-        {view === 'settings' && <Settings onBack={() => setView('main')} />}
-        {view === 'my-prompts' && <MyPrompts onBack={() => setView('main')} />}
+      <Suspense fallback={null}>
+        {view === 'commands' ? (
+          <CommandsView onBack={() => setView('main')} />
+        ) : (
+          <Settings
+            showKey={view === 'api-key'}
+            onBack={() => setView('main')}
+            onCommandsClick={() => setView('commands')}
+          />
+        )}
       </Suspense>
     );
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100">
+    <div className="h-screen w-screen flex flex-col select-none bg-ground text-ink">
       <UpdateBanner />
       <div className="flex-1 min-h-0">{renderView()}</div>
     </div>

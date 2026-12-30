@@ -3,56 +3,75 @@
 @tailwind utilities;
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  font-weight: 400;
-  color-scheme: light dark;
-  font-synthesis: none;
+  --ground: 238 240 243;
+  --card: 255 255 255;
+  --well: 225 228 233;
+  --line: 217 221 227;
+  --ink: 22 25 31;
+  --muted: 88 95 107;
+  --danger: 181 43 33;
+  --good: 28 116 72;
+  --amber: 255 178 36;
+  --amber-ink: 138 84 0;
+  --display: 20 23 29;
+  --display-raised: 39 44 54;
+  --display-ink: 244 245 247;
+  --display-muted: 158 166 179;
+  color-scheme: light;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
+:root.dark {
+  --ground: 30 33 39;
+  --card: 41 45 53;
+  --well: 20 23 28;
+  --line: 56 61 71;
+  --ink: 240 242 245;
+  --muted: 160 167 179;
+  --danger: 255 141 128;
+  --good: 112 207 156;
+  --amber-ink: 255 190 72;
+  --display: 15 17 22;
+  color-scheme: dark;
+}
+
+/* The page itself stays transparent so the HUD window shows only its pill */
 body {
   margin: 0;
-  padding: 0;
-  min-height: 100vh;
+  @apply font-sans text-body;
 }
 
-/* Custom scrollbar */
+/* The app turns selection off; WebKit applies that to form fields too unless told otherwise */
+input,
+textarea {
+  user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--amber-ink));
+  outline-offset: 2px;
+}
+
+/* The display is dark in both themes, so its focus ring is always the bright amber */
+.on-display :focus-visible {
+  outline-color: rgb(var(--amber));
+}
+
 ::-webkit-scrollbar {
   width: 6px;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgb(var(--muted) / 0.35);
   border-radius: 3px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #475569;
-}
-
-/* Optimize dropdown scroll performance */
-[data-headlessui-state] {
-  contain: layout style;
-}
-
-/* GPU acceleration for scrollable lists */
-.overflow-auto {
-  will-change: scroll-position;
-  -webkit-overflow-scrolling: touch;
-  transform: translateZ(0);
-}
-
-/* Prevent text selection during recording */
-.no-select {
-  user-select: none;
-  -webkit-user-select: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
