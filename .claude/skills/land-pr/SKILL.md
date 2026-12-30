@@ -37,6 +37,16 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
   existing journey, and any new entry in `eslint-suppressions.json`. Stop and ask. Only when the owner has said yes to this change, land
   it with `--owner-approved "<their words>"`, which records them on the pull request.
 
+## What lands by itself
+
+Dependabot opens one pull request a week with the minor and patch updates of both npm and cargo.
+`land-dependencies.yml` runs hourly, brings it up to date with main, tests it and merges it when
+every check and main are green. It refuses anything else: another author's commit, or a file that is
+not a manifest or lockfile. Major versions and GitHub Actions updates wait for the owner.
+`node scripts/land-deps.mjs` shows what it would do and changes nothing.
+
+If one stays red, fix it on a branch of your own. A commit on Dependabot's branch stops it from landing.
+
 ## When the same mistake happens twice
 
 Do not write it down as advice. Make it fail: a lint rule in `eslint.config.js`, a journey, or a

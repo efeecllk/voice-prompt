@@ -29,7 +29,8 @@ Use pnpm, never npm.
 - Verify before claiming something works: run the build and `pnpm verify`, and for what it
   cannot reach (microphone, tray, typing into a terminal) run the app.
 - Changes land as `.claude/skills/land-pr/SKILL.md` describes: a second agent verifies, then
-  `node scripts/land-pr.mjs <number>` merges. Nothing else merges to main.
+  `node scripts/land-pr.mjs <number>` merges. Nothing else merges to main,
+  except `land-dependencies.yml`, which lands Dependabot's updates once every check is green.
 - In `src/`, CI rejects new effects, new comments, network calls outside `src/lib/openai.ts`,
   and imports that point up a layer. `eslint-suppressions.json` holds the violations from before
   the rules. It only shrinks: after removing some, run `pnpm lint --prune-suppressions`.
