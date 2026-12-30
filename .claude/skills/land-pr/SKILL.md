@@ -1,0 +1,36 @@
+---
+name: land-pr
+description: Take a voice-prompt change from request to merged without a human reviewing the code. Use when asked to fix, build or change something here and open or land the pull request.
+---
+
+# Land a pull request
+
+One agent writes, another verifies, a script decides. Green CI alone never lands anything.
+
+1. **Isolate.** `git fetch origin`, then a worktree and branch from `origin/main`. One concern per
+   pull request, so it can be reverted alone.
+2. **Prove it is broken, then fix it.** Follow the `verify-voice-prompt` skill. For behaviour, the
+   journey comes before the code.
+3. **Check locally:** `pnpm lint && pnpm build && pnpm verify`, and `cargo test --lib` in
+   `src-tauri/` for Rust.
+4. **Commit and open.** Conventional Commits, one concern each, body says why. Fill in the pull
+   request template with what was really run and what was not. Open it ready, not as a draft.
+5. **Verify independently,** while CI runs. Start the `pr-verifier` agent with the number only. Do
+   not tell it what you expect it to find.
+6. **Wait for CI:** `gh pr checks <n> --watch`. Fix real failures. Rerun a flake once.
+7. **Any new commit cancels the verdict.** Run the verifier again.
+8. **Land:** `node scripts/land-pr.mjs <n>`. It prints every reason it refuses. Fix the reason, never
+   the script. `gh pr merge` and pushes to main are blocked by a hook.
+9. **After landing,** watch the runs on main. If they fail, open a revert first and investigate second.
+
+## What needs the owner
+
+- **Releases.** The release-please pull request is always merged by the owner, by hand.
+- **The gates themselves:** workflows, lint rules, these skills, app permissions, and any new entry
+  in `eslint-suppressions.json`. Stop and ask. Only when the owner has said yes to this change, land
+  it with `--owner-approved "<their words>"`, which records them on the pull request.
+
+## When the same mistake happens twice
+
+Do not write it down as advice. Make it fail: a lint rule in `eslint.config.js`, a journey, or a
+check in `gates.yml`.
