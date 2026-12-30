@@ -119,6 +119,18 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
   return refusals;
 }
 
+export function cancelledRuns(checks) {
+  const cancelled = checks.filter((c) => REQUIRED_CHECKS.includes(c.name) && c.conclusion === 'cancelled');
+  return [...new Set(cancelled.map((c) => c.details_url.match(/\/actions\/runs\/(\d+)\//)[1]))];
+}
+
+// GitHub cancels a job when no runner is free for it. That says nothing about the change, and nobody
+// is there to start it again. Any job that did run keeps its result: a second try could hide a failure.
+export function onlyLackedARunner(jobs) {
+  const lacked = (job) => job.conclusion === 'cancelled' && !job.runner_id;
+  return jobs.some(lacked) && jobs.every((job) => lacked(job) || ['success', 'skipped', 'neutral'].includes(job.conclusion));
+}
+
 // Dependabot's updates land without a verifier: nobody wrote the change, so the checks are all there
 // is to judge. In return, nothing but the dependency files may differ.
 export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks, headChecks }) {
@@ -139,6 +151,7 @@ export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks
   // Not the pull request's own list: GitHub leaves out the checks that land-deps.mjs started
   const ran = headChecks.map((check) => check.name);
   if (REQUIRED_CHECKS.some((name) => !ran.includes(name))) return { action: 'test', refusals };
+  if (cancelledRuns(headChecks).length) return { action: 'rerun', refusals };
   const statusCheckRollup = headChecks.map(({ name, status, conclusion }) => ({
     name,
     conclusion: (conclusion ?? status).toUpperCase(),
