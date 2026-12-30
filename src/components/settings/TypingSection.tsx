@@ -4,7 +4,7 @@ import { useAccessibility } from '../hooks';
 import { Button, Row, Section, Toggle } from '../ui';
 
 export default function TypingSection({ onCommandsClick }: { onCommandsClick: () => void }) {
-  const { typeAtCursor, setTypeAtCursor, voiceCommands, setVoiceCommands } = useAppStore();
+  const { typeAtCursor, setTypeAtCursor, pasteWhenDone, setPasteWhenDone, voiceCommands, setVoiceCommands } = useAppStore();
   const accessibility = useAccessibility();
 
   return (
@@ -12,6 +12,11 @@ export default function TypingSection({ onCommandsClick }: { onCommandsClick: ()
       <Row title="Type at the cursor" hint="Puts your words into whichever app you're using">
         <Toggle label="Type at the cursor" checked={typeAtCursor} onChange={setTypeAtCursor} />
       </Row>
+      {typeAtCursor && (
+        <Row title="Paste when I finish" hint="Copies the full text, then pastes it wherever your cursor is. Off: types while you speak">
+          <Toggle label="Paste when I finish" checked={pasteWhenDone} onChange={setPasteWhenDone} />
+        </Row>
+      )}
       <Row
         title="Accessibility permission"
         hint={accessibility.granted ? 'Voice Prompt can type for you' : 'macOS blocks typing until you allow this'}

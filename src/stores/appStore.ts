@@ -77,6 +77,7 @@ interface AppState {
   engine: 'local' | 'openai';
   mode: 'dictate' | 'translate';
   typeAtCursor: boolean;
+  pasteWhenDone: boolean; // instead of typing while speaking
   voiceCommands: boolean;
 
   // Terminal settings
@@ -113,6 +114,7 @@ interface AppState {
   setEngine: (engine: 'local' | 'openai') => void;
   setMode: (mode: 'dictate' | 'translate') => void;
   setTypeAtCursor: (typeAtCursor: boolean) => void;
+  setPasteWhenDone: (pasteWhenDone: boolean) => void;
   setVoiceCommands: (voiceCommands: boolean) => void;
   refreshEngineStatus: () => Promise<void>;
   setLiveText: (liveText: string) => void;
@@ -153,6 +155,7 @@ export const useAppStore = create<AppState>()(
       engine: 'local',
       mode: 'dictate',
       typeAtCursor: true,
+      pasteWhenDone: false,
       voiceCommands: true,
 
       // Terminal settings
@@ -201,6 +204,7 @@ export const useAppStore = create<AppState>()(
       setEngine: (engine) => set({ engine }),
       setMode: (mode) => set({ mode }),
       setTypeAtCursor: (typeAtCursor) => set({ typeAtCursor }),
+      setPasteWhenDone: (pasteWhenDone) => set({ pasteWhenDone }),
       setVoiceCommands: (voiceCommands) => set({ voiceCommands }),
       refreshEngineStatus: async () => {
         const locale = localeFor(get().sourceLanguage);
@@ -307,6 +311,7 @@ export const useAppStore = create<AppState>()(
         engine: state.engine,
         mode: state.mode,
         typeAtCursor: state.typeAtCursor,
+        pasteWhenDone: state.pasteWhenDone,
         voiceCommands: state.voiceCommands,
         targetTerminal: state.targetTerminal,
         autoPaste: state.autoPaste,

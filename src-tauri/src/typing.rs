@@ -143,6 +143,66 @@ fn is_wayland() -> bool {
     cfg!(target_os = "linux") && std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland")
 }
 
+// Pastes the clipboard wherever the cursor is now, not where the recording started
+#[tauri::command]
+pub async fn paste(app: AppHandle) -> Result<(), String> {
+    if !crate::check_accessibility(false) {
+        return Err("accessibility".into());
+    }
+    if cfg!(not(target_os = "linux")) && frontmost(&app).is_none_or(|pid| pid == std::process::id()) {
+        return Err("focus-changed".into());
+    }
+    press_paste()
+}
+
+#[cfg(target_os = "macos")]
+fn press_paste() -> Result<(), String> {
+    use core_graphics::event::CGEventFlags;
+    const KEY_V: u16 = 0x09;
+
+    crate::post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand)?;
+    crate::post_key_event(KEY_V, false, CGEventFlags::CGEventFlagCommand)
+}
+
+#[cfg(target_os = "windows")]
+fn press_paste() -> Result<(), String> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
+        VIRTUAL_KEY, VK_CONTROL, VK_MENU, VK_SHIFT, VK_V,
+    };
+
+    let key = |virtual_key: VIRTUAL_KEY, flags: KEYBD_EVENT_FLAGS| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT { wVk: virtual_key, wScan: 0, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+        },
+    };
+    let down = KEYBD_EVENT_FLAGS(0);
+    let inputs = [
+        // The shortcut's own modifiers may still be held
+        key(VK_SHIFT, KEYEVENTF_KEYUP),
+        key(VK_MENU, KEYEVENTF_KEYUP),
+        key(VK_CONTROL, down),
+        key(VK_V, down),
+        key(VK_V, KEYEVENTF_KEYUP),
+        key(VK_CONTROL, KEYEVENTF_KEYUP),
+    ];
+    let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
+    if sent as usize != inputs.len() {
+        return Err("Windows blocked pasting into this app. It may be running as administrator.".into());
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn press_paste() -> Result<(), String> {
+    if is_wayland() {
+        run_tool("wtype", &["-M", "ctrl", "-k", "v", "-m", "ctrl"])
+    } else {
+        run_tool("xdotool", &["key", "--clearmodifiers", "ctrl+v"])
+    }
+}
+
 // Line breaks could submit a half-finished prompt and control characters could trigger
 // shortcuts. Breaks and tabs become one space each, so words stay apart and the caller's
 // count of typed characters stays right.
@@ -299,21 +359,22 @@ fn press_keys(
 }
 
 #[cfg(target_os = "linux")]
+fn run_tool(tool: &str, args: &[&str]) -> Result<(), String> {
+    let output = std::process::Command::new(tool).args(args).output().map_err(|_| {
+        format!("Typing at the cursor requires '{tool}'. Install it with: sudo apt install {tool}")
+    })?;
+    if !output.status.success() {
+        return Err(format!("{tool} failed: {}", String::from_utf8_lossy(&output.stderr).trim()));
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
 fn press_keys(
     backspaces: u32,
     text: &str,
     check_focus: impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
-    let run = |tool: &str, args: &[&str]| -> Result<(), String> {
-        let output = std::process::Command::new(tool).args(args).output().map_err(|_| {
-            format!("Typing at the cursor requires '{tool}'. Install it with: sudo apt install {tool}")
-        })?;
-        if !output.status.success() {
-            return Err(format!("{tool} failed: {}", String::from_utf8_lossy(&output.stderr).trim()));
-        }
-        Ok(())
-    };
-
     if is_wayland() {
         let mut args = ["-k", "BackSpace"].repeat(backspaces as usize);
         if !text.is_empty() {
@@ -322,19 +383,19 @@ fn press_keys(
         if args.is_empty() {
             return Ok(());
         }
-        return run("wtype", &args);
+        return run_tool("wtype", &args);
     }
 
     if backspaces > 0 {
         let count = backspaces.to_string();
-        run("xdotool", &["key", "--clearmodifiers", "--repeat", &count, "BackSpace"])?;
+        run_tool("xdotool", &["key", "--clearmodifiers", "--repeat", &count, "BackSpace"])?;
     }
     // Each call types one short piece, so a switch to another app is noticed in between
     let chars: Vec<char> = text.chars().collect();
     for piece in chars.chunks(20) {
         check_focus()?;
         let piece: String = piece.iter().collect();
-        run("xdotool", &["type", "--clearmodifiers", "--", &piece])?;
+        run_tool("xdotool", &["type", "--clearmodifiers", "--", &piece])?;
     }
     Ok(())
 }

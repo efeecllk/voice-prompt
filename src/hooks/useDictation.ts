@@ -12,14 +12,15 @@ import { chooseRoute, localeFor, NO_ENGINE, type Route } from '../lib/engine';
 import { transcribeAudio, processWithPrompt, type CustomTemplate } from '../lib/openai';
 import { sounds } from '../lib/sounds';
 import { sendToTerminal } from '../lib/terminal';
+import { withoutControls } from '../lib/liveText';
 import { applyVoiceCommand, matchVoiceCommand } from '../lib/voiceCommands';
 import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
 
 const DEFAULT_OUTPUT = 'default-translation';
 
-async function typeText(backspaces: number, text: string) {
+async function pressKeys(command: 'type_text' | 'paste', args?: { backspaces: number; text: string }) {
   try {
-    await invoke('type_text', { backspaces, text });
+    await invoke(command, args);
   } catch (err) {
     // Asked for at the first word, not after minutes of speech that never appeared
     if (err === 'accessibility') {
@@ -28,6 +29,8 @@ async function typeText(backspaces: number, text: string) {
     throw err;
   }
 }
+
+const typeText = (backspaces: number, text: string) => pressKeys('type_text', { backspaces, text });
 
 // Feedback for when the main window is hidden, so a failure here must not stop a dictation
 let hudTimer: ReturnType<typeof setTimeout> | undefined;
@@ -42,7 +45,7 @@ function showHud(state: HudState, text = '') {
   clearTimeout(hudTimer);
   updateHud(state, text);
   invoke('set_hud', { visible: true }).catch(console.error);
-  const lingerMs = { listening: 0, processing: 0, done: 1500, error: 5000 }[state];
+  const lingerMs = { listening: 0, processing: 0, done: 4000, error: 6000 }[state];
   if (lingerMs) {
     hudTimer = setTimeout(() => {
       invoke('set_hud', { visible: false }).catch(console.error);
@@ -161,8 +164,8 @@ async function dictateWithOpenAI(
 }
 
 async function deliver(result: DictationResult) {
-  const { source, output, error, typingError } = result;
-  const { setResult, addToHistory, typeAtCursor, autoPaste, autoSubmit, targetTerminal } =
+  const { source, output, error } = result;
+  const { setResult, addToHistory, typeAtCursor, pasteWhenDone, autoPaste, autoSubmit, targetTerminal } =
     useAppStore.getState();
 
   if (!output.trim()) return fail(error ?? 'No speech was recognised. Please try again.');
@@ -170,20 +173,32 @@ async function deliver(result: DictationResult) {
   setResult(source, output);
   addToHistory(source, output);
   // Copy before the done cue, so Cmd+V works the moment it sounds
-  await invoke('copy_text', { text: output });
+  await invoke('copy_text', { text: withoutControls(output) });
 
   if (error) return fail(`${error} The text so far was copied.`);
+
+  let { typingError } = result;
+  if (typeAtCursor && pasteWhenDone) {
+    typingError = await pressKeys('paste').then(() => null, String);
+  }
   if (typingError === 'accessibility') {
     return fail(
-      'The text was copied but not typed. Allow Voice Prompt in System Settings > Privacy & Security > Accessibility.'
+      'The text was copied but not inserted. Allow Voice Prompt in System Settings > Privacy & Security > Accessibility.'
     );
   }
   if (typingError && typingError !== 'focus-changed') {
-    return fail(`The text was copied but not typed: ${typingError}`);
+    return fail(`The text was copied but not inserted: ${typingError}`);
   }
 
   sounds.done();
-  showHud('done', typingError ? 'Typing stopped when you took over. The full text was copied.' : output);
+  showHud(
+    'done',
+    !typingError
+      ? output
+      : pasteWhenDone
+        ? 'Copied. There was no other app to paste into.'
+        : 'Typing stopped when you took over. The full text was copied.'
+  );
 
   if (!typeAtCursor && autoPaste && targetTerminal) {
     await sendToTerminal(output, targetTerminal, autoSubmit).catch((err) =>
@@ -193,11 +208,11 @@ async function deliver(result: DictationResult) {
 }
 
 async function dictate(stopRequested: Promise<void>) {
-  const { typeAtCursor, clearCurrent, setLiveText, setRecording, setProcessing } =
+  const { typeAtCursor, pasteWhenDone, clearCurrent, setLiveText, setRecording, setProcessing } =
     useAppStore.getState();
   // Started from our own window there is no cursor to type at, and a typed space would
   // toggle the recording. Read before the first await, while it is still true.
-  const typing = typeAtCursor && !document.hasFocus();
+  const typing = typeAtCursor && !pasteWhenDone && !document.hasFocus();
   clearCurrent();
   try {
     const route = await pickRoute();
