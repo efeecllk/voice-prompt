@@ -6,7 +6,8 @@ const ready: RouteInput = {
   engine: 'local',
   mode: 'dictate',
   outputPrompt: 'default-translation',
-  hasApiKey: false,
+  hasSpeechKey: false,
+  hasTextKey: false,
   locale: 'tr-TR',
   status: { supported: true, installed: true, translation: 'installed' },
 };
@@ -19,47 +20,58 @@ test('localeFor adds a region and resolves auto from the system', () => {
 });
 
 test('local engine is used when it can do the job', () => {
-  assert.deepEqual(route({}), { via: 'local', translate: false });
-  assert.deepEqual(route({ mode: 'translate' }), { via: 'local', translate: true });
-  assert.deepEqual(route({ mode: 'translate', locale: 'en-US' }), { via: 'local', translate: false });
+  assert.deepEqual(route({}), { via: 'local', translate: false, rewrite: false });
+  assert.deepEqual(route({ mode: 'translate' }), { via: 'local', translate: true, rewrite: false });
+  assert.deepEqual(route({ mode: 'translate', locale: 'en-US' }), { via: 'local', translate: false, rewrite: false });
 });
 
-test('on-device speech never goes to OpenAI on its own, even with a key', () => {
+test('on-device speech never goes to the cloud on its own, even with a key', () => {
   const noTranslation = { ...ready.status, translation: 'supported' as const };
   for (const change of [
     { status: NO_ENGINE },
     { status: { ...ready.status, installed: false } },
     { mode: 'translate' as const, status: noTranslation },
   ]) {
-    for (const hasApiKey of [true, false]) {
-      const chosen = route({ ...change, hasApiKey });
+    for (const hasKey of [true, false]) {
+      const chosen = route({ ...change, hasSpeechKey: hasKey, hasTextKey: hasKey });
       assert.ok(chosen.via === 'none' && /Settings|Open Voice Prompt/.test(chosen.reason));
     }
   }
 });
 
-test('OpenAI is used when chosen, or when the output format needs it', () => {
+test('the cloud engine needs a speech key, and a text key only when it rewrites', () => {
+  const cloud = { engine: 'cloud' as const, hasSpeechKey: true };
+  assert.deepEqual(route(cloud), { via: 'cloud' });
+  assert.deepEqual(route({ ...cloud, mode: 'translate', hasTextKey: true }), { via: 'cloud' });
+  assert.deepEqual(route({ ...cloud, mode: 'translate', locale: 'en-US' }), { via: 'cloud' });
   for (const change of [
-    { outputPrompt: 'ralph-wiggum' },
-    { engine: 'openai' as const },
+    { ...cloud, hasSpeechKey: false, hasTextKey: true },
+    { ...cloud, mode: 'translate' as const },
+    { ...cloud, outputPrompt: 'ralph-wiggum' },
   ]) {
-    assert.deepEqual(route({ ...change, hasApiKey: true }), { via: 'openai' });
-    const without = route(change);
-    assert.ok(without.via === 'none' && /Settings/.test(without.reason));
+    const chosen = route(change);
+    assert.ok(chosen.via === 'none' && /Settings/.test(chosen.reason));
   }
+});
+
+test('a prompt template keeps on-device speech on the device and only sends the text', () => {
+  const template = { outputPrompt: 'ralph-wiggum', mode: 'translate' as const };
+  assert.deepEqual(route({ ...template, hasTextKey: true }), { via: 'local', translate: false, rewrite: true });
+  assert.equal(route(template).via, 'none');
+  assert.equal(route({ ...template, hasTextKey: true, hasSpeechKey: true, status: NO_ENGINE }).via, 'none');
 });
 
 test('settings from before on-device dictation keep their behaviour', () => {
   assert.deepEqual(upgradeSettings({ sourceLanguage: 'tr', autoPaste: false }), {
     sourceLanguage: 'tr',
     autoPaste: false,
-    engine: 'openai',
+    engine: 'cloud',
     mode: 'translate',
     typeAtCursor: true,
   });
   assert.deepEqual(upgradeSettings({ autoPaste: true }), {
     autoPaste: true,
-    engine: 'openai',
+    engine: 'cloud',
     mode: 'translate',
     typeAtCursor: false,
   });

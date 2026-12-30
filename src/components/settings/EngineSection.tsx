@@ -5,8 +5,8 @@ import { Button, ErrorText, Row, Section, Segmented } from '../ui';
 
 const Installed = () => <span className="text-label font-medium text-good">Installed</span>;
 
-export default function EngineSection({ onAddKey }: { onAddKey: () => void }) {
-  const { engine, setEngine, engineStatus, sourceLanguage, apiKey, isRecording, isProcessing } = useAppStore();
+export default function EngineSection() {
+  const { engine, setEngine, engineStatus, sourceLanguage, isRecording, isProcessing } = useAppStore();
   const { progress, translationPending, error, install, installTranslation } = useEngineInstall();
   const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
 
@@ -39,23 +39,19 @@ export default function EngineSection({ onAddKey }: { onAddKey: () => void }) {
           disabled={isRecording || isProcessing}
           options={[
             { value: 'local', label: 'On-device' },
-            { value: 'openai', label: 'OpenAI' },
+            { value: 'cloud', label: 'Cloud' },
           ]}
         />
         <p className="px-1 pt-2 text-label text-muted">
           {engine === 'local'
             ? 'Free and private. Your voice stays on this computer, and words appear as you speak.'
-            : 'Uses your API key. Your voice is sent to OpenAI, and the text appears when you stop.'}
+            : 'Uses your API key. Your voice is sent to the service you pick, and the text appears when you stop.'}
         </p>
       </div>
       <Row title="Spoken language">
         <LanguageSelect />
       </Row>
-      {engine === 'openai' ? (
-        <Row title="API key" hint={apiKey ? 'Saved on this computer' : 'Needed before you can speak'}>
-          <Button onClick={onAddKey}>{apiKey ? 'Change' : 'Add key'}</Button>
-        </Row>
-      ) : (
+      {engine === 'local' && (
         <>
           {model}
           {error && <ErrorText>{error}</ErrorText>}

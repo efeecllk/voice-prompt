@@ -20,7 +20,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     }
   }
 
-  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null, focused: true };
+  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null, pasteError: null, focused: true };
   const callbacks = new Map();
   let nextId = 1;
 
@@ -68,6 +68,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     resize_hud: () => null,
     type_text: () => null,
     paste: () => null,
+    paste_into_last_app: () => { if (native.pasteError) throw native.pasteError; },
     engine_status: () => engine,
     start_dictation: () => null,
     stop_dictation: () => native.emit('dictation', { type: 'done' }),
@@ -149,6 +150,7 @@ export async function startApp(evidenceDir) {
 
     const openai = {
       validKeys: [API_KEY],
+      hosts: ['api.openai.com'],
       transcript: { text: 'Giriş sayfasındaki hatayı bul' },
       answer: 'Find the bug on the login page',
       failWith: null,
@@ -158,22 +160,23 @@ export async function startApp(evidenceDir) {
       const target = new URL(request.url());
       const reply = (status, body) =>
         route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
-      if (target.hostname !== 'api.openai.com') {
+      if (!openai.hosts.includes(target.hostname)) {
         problems.push(`unexpected request to ${target.host}`);
         return route.abort();
       }
       if (request.method() === 'OPTIONS') return reply(200, {});
       const body = request.postDataBuffer()?.toString('utf8') ?? '';
-      requests.push({ path: target.pathname, body });
-      const key = request.headers().authorization?.replace('Bearer ', '');
+      requests.push({ host: target.hostname, path: target.pathname, body });
+      const key = request.headers().authorization?.replace('Bearer ', '') ?? request.headers()['x-api-key'];
       if (!openai.validKeys.includes(key)) return reply(401, { error: { message: 'Incorrect API key' } });
       if (openai.failWith) return reply(500, { error: { message: openai.failWith } });
-      if (target.pathname === '/v1/models') return reply(200, { data: [] });
-      if (target.pathname === '/v1/audio/transcriptions') return reply(200, openai.transcript);
-      if (target.pathname === '/v1/chat/completions') {
+      if (target.pathname.endsWith('/models')) return reply(200, { data: [] });
+      if (target.pathname.endsWith('/v1/audio/transcriptions')) return reply(200, openai.transcript);
+      if (target.pathname === '/v1/messages') return reply(200, { content: [{ type: 'text', text: openai.answer }] });
+      if (target.pathname.endsWith('/chat/completions')) {
         return reply(200, { choices: [{ message: { content: openai.answer } }] });
       }
-      problems.push(`unexpected OpenAI path ${target.pathname}`);
+      problems.push(`unexpected path ${target.pathname}`);
       return reply(404, {});
     });
 
@@ -190,6 +193,7 @@ export async function startApp(evidenceDir) {
     const calls = (command) =>
       page.evaluate((name) => window.__native.calls.filter((call) => call.command === name), command);
     return {
+      open,
       page,
       openai,
       requests,
@@ -197,6 +201,7 @@ export async function startApp(evidenceDir) {
       uploads: () => page.evaluate(() => window.__native.uploads),
       pressShortcut: (shortcut) => page.evaluate((s) => window.__native.pressShortcut(s), shortcut),
       emit: (event, payload) => page.evaluate(([e, p]) => window.__native.emit(e, p), [event, payload]),
+      failPaste: (error) => page.evaluate((e) => { window.__native.pasteError = e; }, error),
       leaveWindow: () => page.evaluate(() => { window.__native.focused = false; }),
       failMicrophone: (message) => page.evaluate((m) => { window.__native.micError = m; }, message),
       shot: (label) =>

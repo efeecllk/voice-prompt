@@ -13,6 +13,6 @@ export default {
     await page.reload();
     await dictate(app);
     const audio = requests.find((request) => request.path.endsWith('/transcriptions'));
-    assert.match(audio.body, /name="language"\s+de/);
+    assert.match(audio.body, /name="languages\[\]"\s+de/);
   },
 };

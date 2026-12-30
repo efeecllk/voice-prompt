@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
-import { transcribeAudio } from '../../lib/openai';
+import { transcribeAudio, type Account } from '../../lib/cloud';
+import { PROVIDERS } from '../../lib/providers';
 import { useMicRecorder } from '../../hooks/useMicRecorder';
 import { Button, Row } from '../ui';
 
 interface VoiceFillProps<T> {
-  generate: (description: string, apiKey: string) => Promise<T>;
+  generate: (description: string, account: Account) => Promise<T>;
   onGenerated: (result: T) => void;
   onBusyChange: (busy: boolean) => void;
 }
 
-// Describe a prompt out loud and OpenAI writes it
+// Describe a prompt out loud and the text model writes it
 export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: VoiceFillProps<T>) {
-  const { apiKey, sourceLanguage } = useAppStore();
+  const { apiKeys, speechProvider, textProvider, sourceLanguage } = useAppStore();
+  const speech = { provider: speechProvider, apiKey: apiKeys[speechProvider] };
+  const writer = { provider: textProvider, apiKey: apiKeys[textProvider] };
+  const missing = [speech, writer].find((account) => !account.apiKey);
   const [phase, setPhase] = useState<'idle' | 'recording' | 'generating'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -28,9 +32,9 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
 
   const mic = useMicRecorder(async (audio) => {
     try {
-      const { text } = await transcribeAudio(audio, apiKey, sourceLanguage);
+      const { text } = await transcribeAudio(audio, speech, sourceLanguage);
       if (!text.trim()) return fail("Didn't catch that. Try again.");
-      onGenerated(await generate(text, apiKey));
+      onGenerated(await generate(text, writer));
       enter('idle');
     } catch (err) {
       fail(err instanceof Error ? err.message : String(err));
@@ -47,14 +51,14 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
     if (await mic.start()) enter('recording');
   };
 
-  const hint = !apiKey
-    ? 'Needs an OpenAI API key'
-    : { idle: 'Say what it should do and OpenAI writes it', recording: 'Listening', generating: 'Writing it' }[phase];
+  const hint = missing
+    ? `Needs a key for ${PROVIDERS[missing.provider].name}`
+    : { idle: 'Say what it should do and it is written for you', recording: 'Listening', generating: 'Writing it' }[phase];
 
   return (
     <div className="rounded-xl bg-card">
       <Row title="Describe it out loud" hint={error ? <span role="alert" className="text-danger">{error}</span> : hint}>
-        <Button onClick={toggle} disabled={!apiKey || phase === 'generating'}>
+        <Button onClick={toggle} disabled={!!missing || phase === 'generating'}>
           {phase === 'recording' ? 'Stop' : 'Speak'}
         </Button>
       </Row>

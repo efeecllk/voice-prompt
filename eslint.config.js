@@ -35,7 +35,7 @@ const oneNetworkDoor = {
     CallExpression(node) {
       const name = node.callee.property?.name ?? node.callee.name;
       if (name === 'fetch') {
-        context.report({ node, message: 'Network calls live in src/lib/openai.ts, where the API key is handled.' });
+        context.report({ node, message: 'Network calls live in src/lib/cloud.ts, where the API keys are handled.' });
       }
     },
   }),
@@ -72,5 +72,5 @@ export default [
   { files: ['src/stores/**', 'src/prompts/**'], rules: limit(KEY_STORE, UPWARD) },
   { files: ['src/lib/**'], rules: limit(KEY_STORE, UPWARD, STORE_FROM_LIB) },
   { files: ['src/lib/secureStorage.ts'], rules: limit(UPWARD, STORE_FROM_LIB) },
-  { files: ['src/lib/openai.ts'], rules: { 'app/one-network-door': 'off' } },
+  { files: ['src/lib/cloud.ts'], rules: { 'app/one-network-door': 'off' } },
 ];

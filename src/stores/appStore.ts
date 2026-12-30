@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { invoke } from '@tauri-apps/api/core';
 import { secureStorage } from '../lib/secureStorage';
 import { localeFor, NO_ENGINE, upgradeSettings, type EngineStatus } from '../lib/engine';
+import { NO_KEYS, type ApiKeys, type ProviderId } from '../lib/providers';
 
 export interface HistoryItem {
   id: string;
@@ -65,8 +66,10 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 
 interface AppState {
   // Settings
-  apiKey: string;
-  apiKeyLoaded: boolean;
+  apiKeys: ApiKeys;
+  apiKeysLoaded: boolean;
+  speechProvider: ProviderId;
+  textProvider: ProviderId;
   sourceLanguage: string;
   outputPrompt: string;
   shortcut: string;
@@ -74,7 +77,7 @@ interface AppState {
   onboardingDone: boolean;
 
   // Dictation settings
-  engine: 'local' | 'openai';
+  engine: 'local' | 'cloud';
   mode: 'dictate' | 'translate';
   typeAtCursor: boolean;
   pasteWhenDone: boolean; // instead of typing while speaking
@@ -104,14 +107,16 @@ interface AppState {
   liveText: string; // what is being said now
 
   // Actions
-  loadApiKey: () => Promise<void>;
-  setApiKey: (key: string) => Promise<void>;
+  loadApiKeys: () => Promise<void>;
+  setApiKey: (provider: ProviderId, key: string) => Promise<void>;
+  setSpeechProvider: (speechProvider: ProviderId) => void;
+  setTextProvider: (textProvider: ProviderId) => void;
   setSourceLanguage: (language: string) => void;
   setOutputPrompt: (promptId: string) => void;
   setShortcut: (shortcut: string) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
-  setEngine: (engine: 'local' | 'openai') => void;
+  setEngine: (engine: 'local' | 'cloud') => void;
   setMode: (mode: 'dictate' | 'translate') => void;
   setTypeAtCursor: (typeAtCursor: boolean) => void;
   setPasteWhenDone: (pasteWhenDone: boolean) => void;
@@ -143,8 +148,10 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       // Settings
-      apiKey: '',
-      apiKeyLoaded: false,
+      apiKeys: NO_KEYS,
+      apiKeysLoaded: false,
+      speechProvider: 'openai',
+      textProvider: 'openai',
       sourceLanguage: 'tr',
       outputPrompt: 'default-translation',
       shortcut: 'CommandOrControl+Shift+Space',
@@ -182,16 +189,16 @@ export const useAppStore = create<AppState>()(
       liveText: '',
 
       // Actions
-      loadApiKey: async () => {
-        const apiKey = await secureStorage.getApiKey();
-        set({ apiKey, apiKeyLoaded: true });
+      loadApiKeys: async () => {
+        set({ apiKeys: await secureStorage.getApiKeys(), apiKeysLoaded: true });
       },
-      setApiKey: async (apiKey) => {
-        const success = await secureStorage.setApiKey(apiKey);
-        if (success) {
-          set({ apiKey });
+      setApiKey: async (provider, apiKey) => {
+        if (await secureStorage.setApiKey(provider, apiKey)) {
+          set({ apiKeys: { ...get().apiKeys, [provider]: apiKey } });
         }
       },
+      setSpeechProvider: (speechProvider) => set({ speechProvider }),
+      setTextProvider: (textProvider) => set({ textProvider }),
       setSourceLanguage: (sourceLanguage) => {
         // The status belongs to one language, so the old one no longer applies
         set({ sourceLanguage, engineStatus: null });
@@ -302,13 +309,15 @@ export const useAppStore = create<AppState>()(
       name: 'voice-prompt-storage',
       merge: (saved, current) => ({ ...current, ...upgradeSettings(saved) }),
       partialize: (state) => ({
-        // Note: apiKey is stored separately via secureStorage (Tauri Store plugin)
+        // Note: apiKeys are stored separately via secureStorage (Tauri Store plugin)
         sourceLanguage: state.sourceLanguage,
         outputPrompt: state.outputPrompt,
         shortcut: state.shortcut,
         theme: state.theme,
         onboardingDone: state.onboardingDone,
         engine: state.engine,
+        speechProvider: state.speechProvider,
+        textProvider: state.textProvider,
         mode: state.mode,
         typeAtCursor: state.typeAtCursor,
         pasteWhenDone: state.pasteWhenDone,

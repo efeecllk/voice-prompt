@@ -58,15 +58,15 @@ export function useAutostart() {
   return [enabled, toggle] as const;
 }
 
-// Where the next dictation will go. It can differ from the chosen engine: templates always
-// run on OpenAI.
+// What the next dictation will do, or why it cannot start
 export function useRoute(): Route {
-  const { engine, mode, outputPrompt, apiKey, sourceLanguage, engineStatus } = useAppStore();
+  const { engine, mode, outputPrompt, apiKeys, speechProvider, textProvider, sourceLanguage, engineStatus } = useAppStore();
   return chooseRoute({
     engine,
     mode,
     outputPrompt,
-    hasApiKey: !!apiKey,
+    hasSpeechKey: !!apiKeys[speechProvider],
+    hasTextKey: !!apiKeys[textProvider],
     locale: localeFor(sourceLanguage),
     // Assume the best while the first check runs, so no warning flashes by
     status: engineStatus ?? { supported: true, installed: true, translation: 'installed' },

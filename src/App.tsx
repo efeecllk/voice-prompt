@@ -14,7 +14,7 @@ const CommandsView = lazy(() => import('./components/CommandsView'));
 
 function App() {
   const [view, setView] = useState<'main' | 'settings' | 'api-key' | 'commands'>('main');
-  const { theme, apiKey, apiKeyLoaded, loadApiKey, onboardingDone, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
+  const { theme, apiKeys, apiKeysLoaded, loadApiKeys, onboardingDone, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
   // Decided once the key has loaded, so saving the key mid-onboarding doesn't end it early
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
@@ -22,10 +22,10 @@ function App() {
   useGlobalShortcut();
   useDictation();
 
-  // Load API key from storage on app start
+  // Load API keys from storage on app start
   useEffect(() => {
-    loadApiKey();
-  }, [loadApiKey]);
+    loadApiKeys();
+  }, [loadApiKeys]);
 
   useEffect(() => {
     const unlisten = listen('open-settings', () => setView('settings'));
@@ -36,13 +36,13 @@ function App() {
 
   // First run only; users who already saved a key skip it
   useEffect(() => {
-    if (apiKeyLoaded && showOnboarding === null) {
-      const firstRun = !onboardingDone && !apiKey;
+    if (apiKeysLoaded && showOnboarding === null) {
+      const firstRun = !onboardingDone && !Object.values(apiKeys).some(Boolean);
       setShowOnboarding(firstRun);
       // A menu bar icon alone is easy to miss
       if (firstRun) invoke('open_app').catch(console.error);
     }
-  }, [apiKeyLoaded, showOnboarding, onboardingDone, apiKey]);
+  }, [apiKeysLoaded, showOnboarding, onboardingDone, apiKeys]);
 
   // Detect terminals on app start and auto-select the best one
   // Priority: ghostty > warp > iterm2 > terminal (dev terminals first)

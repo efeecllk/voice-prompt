@@ -1,75 +1,85 @@
 import { SUPPORTED_LANGUAGES } from '../stores/appStore';
 import { getPromptById } from '../prompts';
+import { PROVIDERS, type ProviderId } from './providers';
 
-const TRANSCRIBE_API_URL = 'https://api.openai.com/v1/audio/transcriptions';
-const CHAT_API_URL = 'https://api.openai.com/v1/chat/completions';
+export interface Account {
+  provider: ProviderId;
+  apiKey: string;
+}
 
-async function chat(apiKey: string, systemPrompt: string, userContent: string, temperature: number): Promise<string> {
-  const response = await fetch(CHAT_API_URL, {
+const MAX_TOKENS = 4000;
+
+function headers({ provider, apiKey }: Account): Record<string, string> {
+  if (provider !== 'anthropic') return { Authorization: `Bearer ${apiKey}` };
+  return {
+    'x-api-key': apiKey,
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true',
+  };
+}
+
+async function post(account: Account, path: string, body: FormData | object) {
+  const form = body instanceof FormData;
+  const response = await fetch(`${PROVIDERS[account.provider].baseUrl}${path}`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4.1-nano',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent },
-      ],
-      temperature,
-      max_tokens: 2000,
-    }),
+    headers: { ...headers(account), ...(form ? {} : { 'Content-Type': 'application/json' }) },
+    body: form ? body : JSON.stringify(body),
   });
-
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error?.message || `API error: ${response.status}`);
+    const details = Array.isArray(data) ? data[0] : data;
+    throw new Error(details?.error?.message || `${PROVIDERS[account.provider].name} error: ${response.status}`);
+  }
+  return data;
+}
+
+async function chat(account: Account, systemPrompt: string, userContent: string): Promise<string> {
+  const { textModel, textOptions } = PROVIDERS[account.provider];
+  const user = { role: 'user', content: userContent };
+
+  if (account.provider === 'anthropic') {
+    const data = await post(account, '/messages', {
+      model: textModel,
+      max_tokens: MAX_TOKENS,
+      system: systemPrompt,
+      messages: [user],
+    });
+    const blocks: { type: string; text?: string }[] = data.content ?? [];
+    return blocks.map((block) => (block.type === 'text' ? block.text : '')).join('').trim();
   }
 
-  const data = await response.json();
+  const data = await post(account, '/chat/completions', {
+    model: textModel,
+    messages: [{ role: 'system', content: systemPrompt }, user],
+    max_completion_tokens: MAX_TOKENS,
+    ...textOptions,
+  });
   return data.choices?.[0]?.message?.content?.trim() || '';
 }
 
 // Listing models is free, so it is a cheap way to check a key before saving it
-export async function validateApiKey(apiKey: string): Promise<boolean> {
-  const response = await fetch('https://api.openai.com/v1/models', {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
+export async function validateApiKey(account: Account): Promise<boolean> {
+  const response = await fetch(`${PROVIDERS[account.provider].baseUrl}/models`, { headers: headers(account) });
   return response.ok;
 }
 
 export async function transcribeAudio(
   audioBlob: Blob,
-  apiKey: string,
-  language: string = 'tr'
+  account: Account,
+  language: string
 ): Promise<{ text: string; detectedLanguage: string }> {
+  const { speech, name } = PROVIDERS[account.provider];
+  if (!speech) throw new Error(`${name} cannot turn speech into text.`);
+
   const formData = new FormData();
   formData.append('file', audioBlob, 'audio.wav');
-  formData.append('model', 'gpt-transcribe');
+  formData.append('model', speech.model);
+  if (language !== 'auto') formData.append(speech.languageField, language);
 
-  // Only set language if not auto-detect
-  if (language !== 'auto') {
-    formData.append('language', language);
-  }
-
-  const response = await fetch(TRANSCRIBE_API_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error?.message || `Transcription API error: ${response.status}`);
-  }
-
-  const data = await response.json();
+  const data = await post(account, '/audio/transcriptions', formData);
   return {
     text: data.text || '',
-    detectedLanguage: language === 'auto' ? (data.languages?.[0]?.code || 'auto') : language,
+    detectedLanguage: language === 'auto' ? data.languages?.[0]?.code || 'auto' : language,
   };
 }
 
@@ -94,7 +104,7 @@ export interface CustomTemplate {
 
 export async function processWithPrompt(
   sourceText: string,
-  apiKey: string,
+  account: Account,
   sourceLanguage: string = 'tr',
   promptId: string = 'default-translation',
   customTemplate?: CustomTemplate
@@ -116,7 +126,7 @@ export async function processWithPrompt(
   const languageName = getLanguageName(sourceLanguage);
   const systemPrompt = template.systemPrompt.replace(/{sourceLang}/g, languageName);
 
-  const text = await chat(apiKey, systemPrompt, sourceText, 0.3);
+  const text = await chat(account, systemPrompt, sourceText);
 
   return {
     text,
@@ -141,7 +151,7 @@ export interface GeneratedOutputFormat {
 
 export async function generatePromptFromVoice(
   voiceDescription: string,
-  apiKey: string
+  account: Account
 ): Promise<GeneratedPrompt> {
   const systemPrompt = `You are a prompt engineering assistant. The user will describe what kind of prompt template they want to create using voice input (possibly in any language). Your job is to generate a well-structured prompt template.
 
@@ -161,7 +171,7 @@ Respond ONLY with valid JSON, no markdown or code blocks.
 Example response:
 {"name":"Code Reviewer","description":"Reviews code and provides improvement suggestions","systemPrompt":"You are an expert code reviewer. Analyze the following {sourceLang} code and provide:\\n\\n1. Code quality assessment\\n2. Potential bugs or issues\\n3. Suggestions for improvement\\n4. Best practices recommendations\\n\\nBe constructive and specific in your feedback."}`;
 
-  const content = await chat(apiKey, systemPrompt, voiceDescription, 0.7);
+  const content = await chat(account, systemPrompt, voiceDescription);
 
   try {
     // Parse the JSON response
@@ -179,7 +189,7 @@ Example response:
 
 export async function generateOutputFormatFromVoice(
   voiceDescription: string,
-  apiKey: string
+  account: Account
 ): Promise<GeneratedOutputFormat> {
   const systemPrompt = `You are an expert prompt engineer specializing in voice-to-text processing systems. Your task is to generate high-quality system prompts based on voice descriptions from users (potentially in any language).
 
@@ -236,7 +246,7 @@ Voice: "convert to a git commit message"
 Voice: "create bullet points for presentation"
 {"name":"Presentation Bullets","description":"Converts ideas into presentation bullet points","systemPrompt":"You are a presentation specialist. Transform {sourceLang} input into clear, concise bullet points.\\n\\n## RULES\\n1. Extract key ideas hierarchically\\n2. Keep bullets under 10 words\\n3. Use parallel structure\\n4. Maximum 5-7 main points\\n\\nOnly output the bullet points, nothing else.","outputFormat":"text"}`;
 
-  const content = await chat(apiKey, systemPrompt, voiceDescription, 0.7);
+  const content = await chat(account, systemPrompt, voiceDescription);
 
   try {
     const parsed = JSON.parse(content);

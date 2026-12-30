@@ -61,7 +61,7 @@
   },
   "src/components/hooks.ts": {
     "app/no-comments": {
-      "count": 8
+      "count": 7
     },
     "app/no-effect": {
       "count": 3
@@ -131,6 +131,14 @@
       "count": 4
     }
   },
+  "src/lib/cloud.ts": {
+    "app/no-comments": {
+      "count": 6
+    },
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
   "src/lib/dictationSession.test.ts": {
     "app/no-comments": {
       "count": 1
@@ -156,17 +164,9 @@
       "count": 5
     }
   },
-  "src/lib/openai.ts": {
-    "app/no-comments": {
-      "count": 7
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/lib/secureStorage.ts": {
     "app/no-comments": {
-      "count": 5
+      "count": 2
     }
   },
   "src/lib/sounds.ts": {

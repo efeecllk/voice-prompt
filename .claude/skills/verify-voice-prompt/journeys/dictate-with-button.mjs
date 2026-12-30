@@ -17,7 +17,7 @@ export default {
     await shot('result');
     const [audio, chat] = requests;
     assert.equal(audio.path, '/v1/audio/transcriptions');
-    assert.match(audio.body, /name="language"\s+tr/);
+    assert.match(audio.body, /name="languages\[\]"\s+tr/);
     assert.deepEqual(await app.uploads(), ['RIFF-verify-audio']);
     assert.equal(JSON.parse(chat.body).messages[1].content, 'Giriş sayfasındaki hatayı bul');
     assert.deepEqual((await calls('copy_text')).map((call) => call.args.text), ['Find the bug on the login page']);

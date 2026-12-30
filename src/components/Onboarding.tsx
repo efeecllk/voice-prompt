@@ -7,6 +7,8 @@ import Waveform from './Waveform';
 import DictationPanel from './DictationPanel';
 import LanguageSelect from './LanguageSelect';
 import ApiKeyField from './settings/ApiKeyField';
+import ProviderSelect from './settings/ProviderSelect';
+import { PROVIDERS, SPEECH_PROVIDERS } from '../lib/providers';
 import { CheckIcon } from './icons';
 import { Button, ErrorText, Row, Shortcut, Toggle, isMac } from './ui';
 
@@ -24,7 +26,7 @@ interface OnboardingProps {
 }
 
 export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
-  const { engineStatus, sourceLanguage, engine, setEngine, apiKey, shortcut } = useAppStore();
+  const { engineStatus, sourceLanguage, engine, setEngine, apiKeys, speechProvider, setSpeechProvider, setTextProvider, shortcut } = useAppStore();
   const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const accessibility = useAccessibility();
   const [autostart, setAutostart] = useAutostart();
@@ -49,7 +51,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
     }
   };
 
-  const engineReady = engineStatus?.supported ? engineStatus.installed && engineStatus.translation !== 'supported' : engine === 'openai' && !!apiKey;
+  const engineReady = engineStatus?.supported ? engineStatus.installed && engineStatus.translation !== 'supported' : engine === 'cloud' && !!apiKeys[speechProvider];
   const ready = [engineReady, micGranted && accessibility.granted, true][step];
 
   const heading = ['Speak, and it types', 'Two permissions', 'Try it'][step];
@@ -122,9 +124,20 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
                 <>
                   <Row
                     title="On-device speech isn't available"
-                    hint={`${language} needs macOS 26 or later. You can use OpenAI with your own key instead.`}
+                    hint={`${language} needs macOS 26 or later. You can use your own API key instead.`}
                   />
-                  <ApiKeyField onSaved={() => setEngine('openai')} />
+                  <Row title="Service" hint={PROVIDERS[speechProvider].speech?.price}>
+                    <ProviderSelect
+                      label="Service"
+                      value={speechProvider}
+                      options={SPEECH_PROVIDERS}
+                      onChange={(provider) => {
+                        setSpeechProvider(provider);
+                        setTextProvider(provider);
+                      }}
+                    />
+                  </Row>
+                  <ApiKeyField key={speechProvider} provider={speechProvider} onSaved={() => setEngine('cloud')} />
                 </>
               )}
             </div>

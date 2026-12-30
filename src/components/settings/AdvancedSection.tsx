@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { ChevronIcon } from '../icons';
 import { Row } from '../ui';
-import ApiKeyField from './ApiKeyField';
 import PromptSelect from './PromptSelect';
 import type { LibraryKind } from './PromptLibrary';
 
@@ -38,8 +37,7 @@ export default function AdvancedSection({ open, onToggle, onOpenLibrary }: Advan
       </button>
       {open && (
         <div className="divide-y divide-line rounded-xl bg-card">
-          <ApiKeyField />
-          <Row title="Prompt template" hint="Always uses OpenAI, even in on-device mode">
+          <Row title="Prompt template" hint="Sends your words, as text, to the service chosen above">
             <PromptSelect />
           </Row>
           {libraries.map(([kind, title, hint, count]) => (

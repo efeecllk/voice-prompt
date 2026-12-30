@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-shell';
 import { useAppStore } from '../../stores/appStore';
-import { validateApiKey } from '../../lib/openai';
+import { validateApiKey } from '../../lib/cloud';
+import { PROVIDERS, type ProviderId } from '../../lib/providers';
 import { EyeIcon, EyeOffIcon } from '../icons';
 import { Button, IconButton } from '../ui';
 
-export default function ApiKeyField({ onSaved }: { onSaved?: () => void }) {
-  const { apiKey, setApiKey } = useAppStore();
+interface ApiKeyFieldProps {
+  provider: ProviderId;
+  focused?: boolean;
+  onSaved?: () => void;
+}
+
+export default function ApiKeyField({ provider, focused, onSaved }: ApiKeyFieldProps) {
+  const { apiKeys, setApiKey } = useAppStore();
+  const { name, keyHint, keyUrl } = PROVIDERS[provider];
+  const apiKey = apiKeys[provider];
   const [draft, setDraft] = useState(apiKey);
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,14 +27,14 @@ export default function ApiKeyField({ onSaved }: { onSaved?: () => void }) {
     setError(null);
     try {
       // An empty field removes the saved key
-      if (key && !(await validateApiKey(key))) {
-        setError('OpenAI rejected this key. Check that you copied all of it.');
+      if (key && !(await validateApiKey({ provider, apiKey: key }))) {
+        setError(`${name} rejected this key. Check that you copied all of it.`);
         return;
       }
-      await setApiKey(key);
+      await setApiKey(provider, key);
       onSaved?.();
     } catch {
-      setError("Couldn't reach OpenAI. Check your internet connection.");
+      setError(`Couldn't reach ${name}. Check your internet connection.`);
     } finally {
       setBusy(false);
     }
@@ -39,15 +48,16 @@ export default function ApiKeyField({ onSaved }: { onSaved?: () => void }) {
         save();
       }}
     >
-      <label htmlFor="openai-key" className="text-body font-medium">OpenAI API key</label>
+      <label htmlFor={`${provider}-key`} className="text-body font-medium">{name} API key</label>
       <div className="mt-1.5 flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <input
-            id="openai-key"
+            id={`${provider}-key`}
+            autoFocus={focused}
             type={visible ? 'text' : 'password'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="sk-..."
+            placeholder={keyHint}
             autoComplete="off"
             spellCheck={false}
             className="h-8 w-full rounded-lg bg-well pl-2.5 pr-9 text-body placeholder:text-muted"
@@ -67,7 +77,7 @@ export default function ApiKeyField({ onSaved }: { onSaved?: () => void }) {
         Stored only on this computer.{' '}
         <button
           type="button"
-          onClick={() => open('https://platform.openai.com/api-keys')}
+          onClick={() => open(keyUrl)}
           className="font-medium text-ink underline underline-offset-2"
         >
           Get a key

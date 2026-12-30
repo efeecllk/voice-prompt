@@ -2,6 +2,7 @@ import { useEffect, ReactNode } from 'react';
 import { SUPPORTED_LANGUAGES, useAppStore } from '../stores/appStore';
 import { TOGGLE_RECORDING_EVENT } from '../hooks/useGlobalShortcut';
 import { MicrophoneIcon, SpinnerIcon, ChipIcon, CloudIcon } from './icons';
+import { PROVIDERS } from '../lib/providers';
 import { useEngineInstall } from './useEngineInstall';
 import { useRoute, useTemplate } from './hooks';
 import { Shortcut } from './ui';
@@ -19,7 +20,7 @@ interface DictationPanelProps {
 export default function DictationPanel({ onEngineClick, onAddKey }: DictationPanelProps) {
   const route = useRoute();
   const template = useTemplate();
-  const { isRecording, isProcessing, engine, setEngine, engineStatus, apiKey, mode, setMode, liveText, shortcut, sourceLanguage, typeAtCursor } =
+  const { isRecording, isProcessing, engine, setEngine, engineStatus, apiKeys, speechProvider, textProvider, mode, setMode, liveText, shortcut, sourceLanguage, typeAtCursor } =
     useAppStore();
   const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
@@ -27,17 +28,16 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
   // Anything missing is said here, with the button that fixes it, instead of failing later
   let setup: { text: string; action?: string; onAction?: () => void } | null = null;
   if (route.via === 'none') {
-    if (template) {
-      setup = { text: 'Prompt templates need an OpenAI API key.', action: 'Add key', onAction: onAddKey };
-    } else if (engine === 'openai') {
-      setup = { text: 'OpenAI needs an API key before you can speak.', action: 'Add key', onAction: onAddKey };
+    if (engine === 'cloud') {
+      const missing = PROVIDERS[apiKeys[speechProvider] ? textProvider : speechProvider];
+      setup = { text: `${missing.name} needs an API key before you can speak.`, action: 'Add key', onAction: onAddKey };
     } else if (!engineStatus?.supported) {
       setup = {
-        text: `On-device speech in ${language} isn't available here. You can use OpenAI with your own key.`,
-        action: 'Use OpenAI',
+        text: `On-device speech in ${language} isn't available here. You can use a cloud service with your own key.`,
+        action: 'Use the cloud',
         onAction: () => {
-          setEngine('openai');
-          if (!apiKey) onAddKey();
+          setEngine('cloud');
+          if (!apiKeys[speechProvider] || !apiKeys[textProvider]) onAddKey();
         },
       };
     } else if (!engineStatus.installed) {
@@ -45,6 +45,8 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
         progress === null
           ? { text: installError ?? `Download the ${language} speech model once, then it works offline.`, action: 'Download', onAction: install }
           : { text: `Downloading the ${language} speech model, ${Math.round(progress * 100)}% done` };
+    } else if (template) {
+      setup = { text: `This template needs an API key for ${PROVIDERS[textProvider].name}.`, action: 'Add key', onAction: onAddKey };
     } else if (engineStatus.translation === 'supported') {
       setup = translationPending
         ? { text: `Downloading ${language} and English. This can take a few minutes.` }
@@ -54,7 +56,7 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
     }
   }
 
-  const onDevice = engine === 'local' && !template;
+  const onDevice = engine === 'local';
   const ready = !setup && !isProcessing;
 
   useEffect(() => {
@@ -98,10 +100,10 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
           className="flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-label font-medium text-display-muted transition-colors hover:bg-display-raised hover:text-display-ink"
         >
           {onDevice ? <ChipIcon size={13} /> : <CloudIcon size={13} />}
-          {onDevice ? 'On-device' : 'OpenAI'}
+          {onDevice ? 'On-device' : PROVIDERS[speechProvider].name}
           {template && <span className="truncate text-display-ink">{template.name}</span>}
         </button>
-        {engine === 'openai' && !template && engineStatus?.supported && (
+        {!onDevice && engineStatus?.supported && (
           <button
             type="button"
             onClick={() => setEngine('local')}

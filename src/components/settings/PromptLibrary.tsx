@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
-import { generateOutputFormatFromVoice, generatePromptFromVoice } from '../../lib/openai';
+import { generateOutputFormatFromVoice, generatePromptFromVoice } from '../../lib/cloud';
 import { useFlash } from '../hooks';
 import { CheckIcon, CopyIcon, PlusIcon, TrashIcon } from '../icons';
 import { Button, IconButton, ViewHeader } from '../ui';
@@ -32,7 +32,7 @@ const COPY = {
   formats: {
     title: 'Custom templates',
     item: 'template',
-    empty: 'A template tells OpenAI how to rewrite what you say, such as turning it into a commit message.',
+    empty: 'A template says how to rewrite what you say, such as turning it into a commit message.',
   },
   prompts: {
     title: 'My prompts',

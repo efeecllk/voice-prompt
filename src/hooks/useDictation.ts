@@ -9,7 +9,7 @@ import {
   type DictationResult,
 } from '../lib/dictationSession';
 import { chooseRoute, localeFor, NO_ENGINE, type Route } from '../lib/engine';
-import { transcribeAudio, processWithPrompt, type CustomTemplate } from '../lib/openai';
+import { transcribeAudio, processWithPrompt } from '../lib/cloud';
 import { sounds } from '../lib/sounds';
 import { sendToTerminal } from '../lib/terminal';
 import { singleLine, withoutControls } from '../lib/liveText';
@@ -85,7 +85,8 @@ async function pickRoute(): Promise<Route> {
     engine,
     mode,
     outputPrompt: state.outputPrompt,
-    hasApiKey: !!state.apiKey,
+    hasSpeechKey: !!state.apiKeys[state.speechProvider],
+    hasTextKey: !!state.apiKeys[state.textProvider],
     locale: localeFor(state.sourceLanguage),
     status: state.engineStatus ?? NO_ENGINE,
   });
@@ -118,12 +119,37 @@ function dictateLocally(
   );
 }
 
-async function dictateWithOpenAI(
+function rewrite(text: string, language: string): Promise<string> {
+  const { apiKeys, textProvider, outputPrompt, customOutputFormats } = useAppStore.getState();
+  const account = { provider: textProvider, apiKey: apiKeys[textProvider] };
+  const template = customOutputFormats.find((f) => f.id === outputPrompt);
+  return processWithPrompt(text, account, language, outputPrompt, template).then((result) => result.text);
+}
+
+async function typeWhole(text: string): Promise<string | null> {
+  const typer = createTyper(typeText);
+  typer.update(text);
+  return typer.flush();
+}
+
+async function dictateWithTemplate(typeAtCursor: boolean, stopRequested: Promise<void>): Promise<DictationResult> {
+  const spoken = await dictateLocally(false, false, stopRequested);
+  if (spoken.error || !spoken.source.trim()) return spoken;
+  let output: string;
+  try {
+    output = await rewrite(spoken.source, useAppStore.getState().sourceLanguage);
+  } catch (err) {
+    return { ...spoken, error: err instanceof Error ? err.message : String(err) };
+  }
+  const typingError = typeAtCursor && output ? await typeWhole(output) : null;
+  return { ...spoken, output, typingError };
+}
+
+async function dictateInCloud(
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { apiKey, sourceLanguage, voiceCommands, mode, outputPrompt, customOutputFormats } =
-    useAppStore.getState();
+  const { apiKeys, speechProvider, sourceLanguage, voiceCommands, mode, outputPrompt } = useAppStore.getState();
 
   await invoke('start_recording');
   onListening();
@@ -132,34 +158,26 @@ async function dictateWithOpenAI(
   const wav = await invoke<ArrayBuffer>('stop_recording');
   const { text: source, detectedLanguage } = await transcribeAudio(
     new Blob([wav], { type: 'audio/wav' }),
-    apiKey,
+    { provider: speechProvider, apiKey: apiKeys[speechProvider] },
     sourceLanguage
   );
-
-  const process = async (text: string, template?: CustomTemplate) =>
-    (await processWithPrompt(text, apiKey, detectedLanguage, outputPrompt, template)).text;
 
   let output = source;
   if (!source.trim()) {
     output = '';
   } else if (outputPrompt !== DEFAULT_OUTPUT) {
-    output = await process(source, customOutputFormats.find((f) => f.id === outputPrompt));
+    output = await rewrite(source, detectedLanguage);
   } else if (mode === 'translate') {
     // Cut the command out first, or its phrase would be translated away
     const match = voiceCommands ? matchVoiceCommand(source) : null;
     const text = match ? match.rest : source;
-    const translated = text && (await process(text));
+    const translated = text && (await rewrite(text, detectedLanguage));
     output = match ? `${match.command.command} ${translated}`.trim() : translated;
   } else if (voiceCommands) {
     output = applyVoiceCommand(source);
   }
 
-  let typingError: string | null = null;
-  if (typeAtCursor && output) {
-    const typer = createTyper(typeText);
-    typer.update(output);
-    typingError = await typer.flush();
-  }
+  const typingError = typeAtCursor && output ? await typeWhole(output) : null;
   return { source, output, error: null, typingError };
 }
 
@@ -221,8 +239,10 @@ async function dictate(stopRequested: Promise<void>) {
     if (route.via === 'none') return fail(route.reason);
     const result =
       route.via === 'local'
-        ? await dictateLocally(route.translate, typing, stopRequested)
-        : await dictateWithOpenAI(typing, stopRequested);
+        ? await (route.rewrite
+            ? dictateWithTemplate(typing, stopRequested)
+            : dictateLocally(route.translate, typing, stopRequested))
+        : await dictateInCloud(typing, stopRequested);
     await deliver(result);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
