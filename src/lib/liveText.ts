@@ -15,3 +15,9 @@ export function diffText(typed: string, next: string): { backspaces: number; tex
 export function singleLine(text: string): string {
   return text.replace(/\s*[\r\n\t\u2028\u2029]\s*/g, ' ');
 }
+
+// For pasting into a terminal, where line breaks are wanted. An escape sequence in the text
+// could end the terminal's bracketed paste early, and the rest would then run as typed input.
+export function withoutControls(text: string): string {
+  return text.replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n\t]/gu, '');
+}

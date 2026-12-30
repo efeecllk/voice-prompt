@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diffText, singleLine } from './liveText.ts';
+import { diffText, singleLine, withoutControls } from './liveText.ts';
 
 test('diffText keeps the common prefix', () => {
   assert.deepEqual(diffText('', 'merhaba'), { backspaces: 0, text: 'merhaba' });
@@ -21,4 +21,8 @@ test('diffText counts what one backspace deletes', () => {
 test('singleLine never leaves a character that could submit', () => {
   assert.equal(singleLine('a\n\n- b\r\nc\td\u2028e'), 'a - b c d e');
   assert.equal(singleLine('a  b'), 'a  b');
+});
+
+test('withoutControls drops escape sequences but keeps lines', () => {
+  assert.equal(withoutControls('a\r\nb\tç\u001b[201~\u0000\u009b'), 'a\nb\tç[201~');
 });
