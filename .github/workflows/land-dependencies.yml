@@ -1,0 +1,32 @@
+name: Land dependencies
+
+# Merges Dependabot's pull requests once every check has passed. The rules are in
+# scripts/land-rules.mjs. Only main's own copy of them runs, never the pull request's.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency: land-dependencies
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  land:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node scripts/land-deps.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
