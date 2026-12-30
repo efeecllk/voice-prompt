@@ -6,11 +6,10 @@ export default {
   options: ready,
   async run(app) {
     const { page, shot, requests } = app;
-    await page.getByTitle('Settings').click();
-    await page.getByRole('button', { name: /Turkish/ }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Spoken language: Turkish' }).click();
     await page.getByRole('option', { name: /German/ }).click();
-    await page.getByRole('button', { name: /^Save/ }).click();
-    await shot('saved');
+    await shot('chosen');
     await page.reload();
     await dictate(app);
     const audio = requests.find((request) => request.path.endsWith('/transcriptions'));

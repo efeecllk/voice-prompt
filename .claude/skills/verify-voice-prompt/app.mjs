@@ -9,7 +9,7 @@ export const API_KEY = 'sk-verify-not-a-real-key';
 
 // Runs inside the page before the app loads. It stands in for the Rust process only: the
 // React code, the store and the plugin packages above it are the real ones.
-function installNativeSide({ apiKey, settings, accessibility }) {
+function installNativeSide({ apiKey, settings, accessibility, engine, window: label }) {
   const STORE = 'verify:native-store';
   const readStore = () => JSON.parse(localStorage.getItem(STORE) ?? '{}');
   const writeStore = (value) => localStorage.setItem(STORE, JSON.stringify(value));
@@ -20,11 +20,25 @@ function installNativeSide({ apiKey, settings, accessibility }) {
     }
   }
 
-  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null };
+  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null, focused: true };
   const callbacks = new Map();
   let nextId = 1;
 
+  const listeners = new Map();
+  native.emit = (event, payload) => {
+    for (const [id, listener] of listeners) {
+      if (listener.event === event) callbacks.get(listener.handler)?.({ event, id, payload });
+    }
+  };
+  document.hasFocus = () => native.focused;
+
   const handlers = {
+    'plugin:event|listen': ({ event, handler }) => {
+      listeners.set(nextId, { event, handler });
+      return nextId++;
+    },
+    'plugin:event|unlisten': ({ eventId }) => listeners.delete(eventId),
+    'plugin:event|emit': ({ event, payload }) => native.emit(event, payload),
     'plugin:store|load': () => 1,
     'plugin:store|get': ({ key }) => [readStore()[key] ?? null, key in readStore()],
     'plugin:store|set': ({ key, value }) => writeStore({ ...readStore(), [key]: value }),
@@ -48,6 +62,15 @@ function installNativeSide({ apiKey, settings, accessibility }) {
     copy_text: () => null,
     hide_window: () => null,
     send_to_terminal: () => null,
+    open_app: () => null,
+    open_settings: () => null,
+    set_hud: () => null,
+    resize_hud: () => null,
+    type_text: () => null,
+    paste: () => null,
+    engine_status: () => engine,
+    start_dictation: () => null,
+    stop_dictation: () => native.emit('dictation', { type: 'done' }),
     start_recording: () => {
       if (native.micError) throw native.micError;
     },
@@ -64,7 +87,7 @@ function installNativeSide({ apiKey, settings, accessibility }) {
 
   window.__native = native;
   window.__TAURI_INTERNALS__ = {
-    metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main' } },
+    metadata: { currentWindow: { label }, currentWebview: { label } },
     transformCallback: (callback) => {
       callbacks.set(nextId, callback);
       return nextId++;
@@ -79,6 +102,7 @@ function installNativeSide({ apiKey, settings, accessibility }) {
       return handlers[command](args) ?? null;
     },
   };
+  window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: (_, id) => listeners.delete(id) };
   Object.defineProperty(navigator, 'mediaDevices', {
     value: { getUserMedia: async () => ({ getTracks: () => [] }) },
   });
@@ -116,7 +140,7 @@ export async function startApp(evidenceDir) {
       : await playwright[engine].launch();
 
   async function open(name, options = {}) {
-    const context = await browser.newContext({ viewport: { width: 380, height: 560 } });
+    const context = await browser.newContext({ viewport: options.viewport ?? { width: 380, height: 560 }, colorScheme: options.colorScheme ?? 'light' });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const problems = [];
@@ -157,6 +181,8 @@ export async function startApp(evidenceDir) {
       apiKey: options.apiKey ?? null,
       settings: options.settings ?? null,
       accessibility: options.accessibility ?? true,
+      engine: options.engine ?? { supported: true, installed: true, translation: 'installed' },
+      window: options.window ?? 'main',
     });
     await page.goto(url, { timeout: 45_000 });
 
@@ -170,6 +196,8 @@ export async function startApp(evidenceDir) {
       calls,
       uploads: () => page.evaluate(() => window.__native.uploads),
       pressShortcut: (shortcut) => page.evaluate((s) => window.__native.pressShortcut(s), shortcut),
+      emit: (event, payload) => page.evaluate(([e, p]) => window.__native.emit(e, p), [event, payload]),
+      leaveWindow: () => page.evaluate(() => { window.__native.focused = false; }),
       failMicrophone: (message) => page.evaluate((m) => { window.__native.micError = m; }, message),
       shot: (label) =>
         page.screenshot({ path: join(evidenceDir, `${name}-${String(++shots).padStart(2, '0')}-${label}.png`) }),

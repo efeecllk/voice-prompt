@@ -1,28 +1,29 @@
 import { API_KEY } from '../app.mjs';
 import { expect } from '../expect.mjs';
+import { startButton } from '../steps.mjs';
 
 export default {
   feature: 'onboarding.md',
+  options: { accessibility: false, engine: { supported: false, installed: false, translation: 'unsupported' } },
   async run(app) {
     const { page, shot } = app;
-    await expect(page.getByRole('heading', { name: 'Connect OpenAI' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
-    await page.getByPlaceholder('sk-...').fill('sk-wrong');
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('heading', { name: 'Speak, and it types' })).toBeVisible();
+    const key = page.getByLabel('OpenAI API key');
+    await key.fill('sk-wrong');
+    await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('OpenAI rejected this key')).toBeVisible();
     await shot('rejected-key');
-    await page.getByPlaceholder('sk-...').fill(API_KEY);
+    await key.fill(API_KEY);
+    await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('button', { name: 'Allow microphone' }).click();
-    await expect(page.getByText('Microphone allowed')).toBeVisible();
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('button', { name: "Skip, I'll only copy results" }).click();
-    await shot('done');
-    await page.getByRole('button', { name: 'Start using Voice Prompt' }).click();
-    await expect(page.getByText('Click to record')).toBeVisible();
+    await page.getByRole('button', { name: 'Allow' }).first().click();
+    await expect(page.getByText('Allowed')).toBeVisible();
+    await shot('permissions');
+    await page.getByRole('button', { name: 'Skip for now' }).click();
+    await page.getByRole('button', { name: 'Start using it' }).click();
+    await expect(startButton(page)).toBeEnabled();
     await page.reload();
-    await expect(page.getByText('Click to record')).toBeVisible();
+    await expect(startButton(page)).toBeEnabled();
     await shot('after-reload');
   },
-  options: { accessibility: false },
 };
