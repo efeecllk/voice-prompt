@@ -78,6 +78,7 @@ try {
 
   app = await launch();
   await until('onboarding', async () => (await app.text()).includes('Connect OpenAI'));
+  await sleep(1000);
   await app.shot('first-run');
 
   const terminals = await app.invoke('detect_terminals');

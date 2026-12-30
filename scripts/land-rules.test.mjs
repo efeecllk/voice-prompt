@@ -32,6 +32,7 @@ test('needs a PASS from the owner account for this exact head', () => {
   refuses({ comments: [verdict('PASS', 'b'.repeat(40))] }, /no verdict/);
   refuses({ comments: [verdict('PASS', HEAD, 'NONE')] }, /no verdict/);
   refuses({ comments: [verdict('PASS'), verdict('FAIL')] }, /said FAIL/);
+  refuses({ comments: [verdict('PASS'), { authorAssociation: 'OWNER', body: '## **Verdict:** FAIL' }] }, /said FAIL/);
   assert.deepEqual(refusals({ comments: [verdict('FAIL'), verdict('PASS')] }), []);
 });
 

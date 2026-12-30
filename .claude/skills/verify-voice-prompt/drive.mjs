@@ -2,6 +2,13 @@ import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { ROOT, startApp } from './app.mjs';
 
+let finished = false;
+process.on('exit', () => {
+  if (finished) return;
+  console.error('FAIL  the run ended before every journey did');
+  process.exitCode = 1;
+});
+
 const journeys = {};
 for (const file of readdirSync(new URL('journeys/', import.meta.url)).sort()) {
   journeys[basename(file, '.mjs')] = (await import(`./journeys/${file}`)).default;
@@ -10,6 +17,7 @@ for (const file of readdirSync(new URL('journeys/', import.meta.url)).sort()) {
 const wanted = process.argv.slice(2);
 if (wanted.includes('--list')) {
   for (const [name, { feature }] of Object.entries(journeys)) console.log(`${name}  (${feature})`);
+  finished = true;
   process.exit(0);
 }
 const missing = wanted.filter((name) => !(name in journeys));
@@ -48,4 +56,5 @@ try {
   await app.close();
 }
 console.log(`\n${failed ? `${failed} failed` : 'All passed'} on ${app.engine}. Evidence: ${evidence}`);
+finished = true;
 process.exit(failed ? 1 : 0);

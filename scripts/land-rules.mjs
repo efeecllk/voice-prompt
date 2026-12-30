@@ -32,12 +32,17 @@ function loosened(before, after) {
     .map(([key]) => key);
 }
 
+// PASS has to be exact. FAIL counts however it is written, because missing one would land a bad change.
 export function latestVerdict(comments, head) {
   return comments
     .filter((c) => c.authorAssociation === 'OWNER')
-    .map((c) => c.body.match(/^VERDICT: (PASS|FAIL)\r?\nHead: ([0-9a-f]{40})/))
-    .filter((m) => m && m[2] === head)
-    .at(-1)?.[1];
+    .map(({ body }) => {
+      const pass = body.match(/^VERDICT: PASS\r?\nHead: ([0-9a-f]{40})/);
+      if (pass) return pass[1] === head ? 'PASS' : null;
+      return /verdict\W*fail/i.test(body) ? 'FAIL' : null;
+    })
+    .filter(Boolean)
+    .at(-1);
 }
 
 export function decide({ pr, files: changes, behindBy, suppressionsBefore, suppressionsAfter, ownerApproved }) {

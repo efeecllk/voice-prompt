@@ -20,7 +20,8 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
 6. **Wait for CI:** `gh pr checks <n> --watch`. Fix real failures. Rerun a flake once.
 7. **Any new commit cancels the verdict.** Run the verifier again.
 8. **Land,** from an up-to-date checkout of main: `node scripts/land-pr.mjs <n>`. It prints every reason it refuses. Fix the reason, never
-   the script. `gh pr merge` and pushes to main are blocked by a hook.
+   the script. A hook stops the usual ways around it (`gh pr merge`, a push to main), but not every
+   spelling. Do not look for one it misses.
 9. **After landing,** watch the runs on main. If they fail, open a revert first and investigate second.
 
 ## What needs the owner

@@ -9,7 +9,7 @@ global shortcut (`CommandOrControl+Shift+Space` by default), which works with th
 Journeys: `dictate-with-button`, `dictate-with-shortcut-and-space`, `dictation-failures-recover`,
 `no-key-blocks-recording`.
 
-**Proof:** the result card shows both texts, `copy_text` was called once with the translation, and
+**Proof:** the result card shows both texts, `copy_text` was called with the translation (once, or twice with auto-paste on), and
 the request carried the recorded audio and the chosen language.
 
 **Watch for**
