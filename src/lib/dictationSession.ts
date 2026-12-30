@@ -128,6 +128,8 @@ export async function runDictation(
     clearTimeout(watchdog);
     unlisten();
     const typingError = await typer.flush();
+    // Words the engine never got to finalise have no translation; untranslated beats lost
+    if (error !== null && options.translate) translations = join(translations, partial);
     return { source: source(), output: output(), error, typingError };
   };
 

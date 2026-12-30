@@ -197,3 +197,13 @@ test('nothing is typed when typing is off', async () => {
   assert.equal((await s.result).output, 'Merhaba');
   assert.equal(s.typed(), '');
 });
+
+test('an engine error in translate mode keeps the untranslated rest', async () => {
+  const s = setup({ translate: true });
+  await s.emit(
+    { type: 'final', text: 'Testleri yaz', translation: 'Write the tests' },
+    { type: 'partial', text: ' sonra' },
+    { type: 'error', message: 'boom' }
+  );
+  assert.equal((await s.result).output, 'Write the tests sonra');
+});

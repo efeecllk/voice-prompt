@@ -23,7 +23,6 @@ export const PROMPT_TEMPLATES: PromptTemplate[] = [
     name: 'Ralph Wiggum Loop',
     description: 'Convert voice commands into Claude Code Ralph loop prompts',
     author: 'efeecllk',
-    icon: 'https://static.simpsonswiki.com/images/1/14/Ralph_Wiggum.png',
     systemPrompt: `You are a Voice-to-Task Converter for Claude Code's Ralph loop system.
 
 ## YOUR ROLE

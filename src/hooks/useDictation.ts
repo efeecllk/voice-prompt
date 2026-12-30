@@ -160,9 +160,9 @@ async function dictateWithOpenAI(
   return { source, output, error: null, typingError };
 }
 
-async function deliver(result: DictationResult, typeAtCursor: boolean) {
+async function deliver(result: DictationResult) {
   const { source, output, error, typingError } = result;
-  const { setResult, addToHistory, autoPaste, autoSubmit, targetTerminal } =
+  const { setResult, addToHistory, typeAtCursor, autoPaste, autoSubmit, targetTerminal } =
     useAppStore.getState();
 
   if (!output.trim()) return fail(error ?? 'No speech was recognised. Please try again.');
@@ -183,7 +183,7 @@ async function deliver(result: DictationResult, typeAtCursor: boolean) {
   }
 
   sounds.done();
-  showHud('done', typingError ? 'You switched apps, so the full text was copied.' : output);
+  showHud('done', typingError ? 'Typing stopped when you took over. The full text was copied.' : output);
 
   if (!typeAtCursor && autoPaste && targetTerminal) {
     await sendToTerminal(output, targetTerminal, autoSubmit).catch((err) =>
@@ -206,7 +206,7 @@ async function dictate(stopRequested: Promise<void>) {
       route.via === 'local'
         ? await dictateLocally(route.translate, typing, stopRequested)
         : await dictateWithOpenAI(typing, stopRequested);
-    await deliver(result, typing);
+    await deliver(result);
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   } finally {
