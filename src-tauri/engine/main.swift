@@ -40,6 +40,13 @@ func isInstalled(_ transcriber: DictationTranscriber) async -> Bool {
     return transcriber.selectedLocales.contains { installed.contains($0.identifier) }
 }
 
+/// English coding terms that Turkish recognition otherwise mishears: "pul request" for "pull request",
+/// "komik" for "commit", or "by the way" dropped entirely.
+let vocabulary = [
+    "by the way", "slash", "ultrathink", "Claude Code", "commit", "pull request", "compact", "clear", "review", "plan",
+    "branch", "merge", "main", "backend", "frontend", "endpoint", "bug", "test", "deploy", "refactor", "API",
+]
+
 let english = Locale.Language(identifier: "en")
 
 func translationStatus(_ locale: Locale) async -> LanguageAvailability.Status {
@@ -135,6 +142,9 @@ func stream(_ locale: Locale, translate: Bool) async throws {
     readAudio(into: input, as: format)
 
     let analyzer = SpeechAnalyzer(modules: [transcriber])
+    let context = AnalysisContext()
+    context.contextualStrings[.general] = vocabulary
+    try await analyzer.setContext(context)
     try await analyzer.prepareToAnalyze(in: format)
     emit(["type": "ready"])
 

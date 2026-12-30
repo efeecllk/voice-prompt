@@ -14,7 +14,7 @@ has() { grep -q "$1" "$2" || fail "expected $1" "$2"; }
 "$engine" status --locale tr-TR > "$dir/status"
 has '"installed":true' "$dir/status"
 
-say -v Yelda -o "$dir/speech.aiff" "Giriş sayfasındaki hatayı bul. [[slnc 1500]] Sonra testleri çalıştır."
+say -v Yelda -o "$dir/speech.aiff" "Giriş sayfasındaki hatayı bul. [[slnc 2500]] Sonra testleri çalıştır."
 ffmpeg -loglevel error -i "$dir/speech.aiff" -ar 16000 -ac 1 -f s16le "$dir/speech.pcm"
 
 # Speech: partials arrive while audio is still being sent, and the pause splits it into two finals.
@@ -28,9 +28,9 @@ has 'testleri çalıştır' "$dir/out"
 tail -1 "$dir/out" | grep -q '"type":"done"' || fail "expected done last" "$dir/out"
 
 # A muted microphone and an empty stream produce no text.
-for bytes in 128000 0; do
-  head -c "$bytes" /dev/zero | "$engine" stream --locale tr-TR > "$dir/silent"
-  ! grep -q '"text"' "$dir/silent" || fail "expected no text from $bytes silent bytes" "$dir/silent"
+for blocks in 4 0; do
+  dd if=/dev/zero bs=32000 count="$blocks" 2> /dev/null | "$engine" stream --locale tr-TR > "$dir/silent"
+  ! grep -q '"text"' "$dir/silent" || fail "expected no text from $blocks s of silence" "$dir/silent"
   has '"type":"done"' "$dir/silent"
 done
 

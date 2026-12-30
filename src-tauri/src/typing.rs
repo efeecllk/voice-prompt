@@ -38,6 +38,10 @@ pub async fn type_text(
             Err("focus-changed".to_string())
         }
     };
+    // Without xdotool there is no target either, and blaming a switch of apps would mislead
+    if cfg!(target_os = "linux") && !is_wayland() && target.is_none() {
+        return Err("Typing at the cursor requires 'xdotool'. Install it with: sudo apt install xdotool".into());
+    }
     check_focus()?;
     press_keys(backspaces, &sanitize(&text), check_focus)
 }
