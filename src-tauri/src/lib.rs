@@ -302,7 +302,8 @@ pub fn run() {
             dictation::stop_dictation,
             dictation::install_translation,
             typing::type_text,
-            typing::paste
+            typing::paste,
+            typing::paste_into_last_app
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {

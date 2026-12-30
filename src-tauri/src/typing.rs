@@ -155,6 +155,49 @@ pub async fn paste(app: AppHandle) -> Result<(), String> {
     press_paste()
 }
 
+// Pastes into the app the user was in before opening our window
+#[tauri::command]
+pub async fn paste_into_last_app(app: AppHandle, window: tauri::WebviewWindow) -> Result<(), String> {
+    if !crate::check_accessibility(false) {
+        return Err("accessibility".into());
+    }
+    let _ = window.hide();
+    #[cfg(target_os = "macos")]
+    activate_menu_bar_owner(&app);
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    // Nothing is in front at all for a moment while macOS switches
+    let arrived = || frontmost(&app).is_some_and(|pid| pid != std::process::id());
+    while !arrived() && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(30));
+    }
+    // The window is in front before its text field has focus again
+    std::thread::sleep(std::time::Duration::from_millis(150));
+
+    let pasted = paste(app).await;
+    if pasted.is_err() {
+        let _ = window.show();
+    }
+    pasted
+}
+
+// An app without a Dock icon never takes over the menu bar, so while our window is open the
+// menu bar still belongs to the app the user came from
+#[cfg(target_os = "macos")]
+fn activate_menu_bar_owner(app: &AppHandle) {
+    use objc::runtime::{Object, BOOL};
+    use objc::{class, msg_send, sel, sel_impl};
+    const IGNORING_OTHER_APPS: usize = 1 << 1;
+
+    let _ = app.run_on_main_thread(|| unsafe {
+        let workspace: *mut Object = msg_send![class!(NSWorkspace), sharedWorkspace];
+        let owner: *mut Object = msg_send![workspace, menuBarOwningApplication];
+        if !owner.is_null() {
+            let _: BOOL = msg_send![owner, activateWithOptions: IGNORING_OTHER_APPS];
+        }
+    });
+}
+
 #[cfg(target_os = "macos")]
 fn press_paste() -> Result<(), String> {
     use core_graphics::event::CGEventFlags;

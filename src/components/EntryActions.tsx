@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { HistoryItem, useAppStore } from '../stores/appStore';
-import { sendToTerminal } from '../lib/terminal';
+import { insertAtCursor } from '../lib/insert';
 import { useFlash } from './hooks';
 import { IconButton } from './ui';
-import { CheckIcon, CopyIcon, FileTextIcon, StarFilledIcon, StarIcon, TerminalIcon } from './icons';
+import { AppLogoIcon, CheckIcon, CopyIcon, FileTextIcon, StarFilledIcon, StarIcon } from './icons';
 
 interface EntryActionsProps {
   text: string;
@@ -12,7 +12,7 @@ interface EntryActionsProps {
 }
 
 export default function EntryActions({ text, item, onError }: EntryActionsProps) {
-  const { targetTerminal, toggleFavorite, addCustomPrompt } = useAppStore();
+  const { toggleFavorite, addCustomPrompt } = useAppStore();
   const [done, flash] = useFlash();
   const [sending, setSending] = useState(false);
 
@@ -25,13 +25,13 @@ export default function EntryActions({ text, item, onError }: EntryActionsProps)
     }
   };
 
-  const send = async () => {
+  const insert = async () => {
     setSending(true);
     try {
-      await sendToTerminal(text, targetTerminal, false);
-      flash('send');
+      await insertAtCursor(text);
+      flash('insert');
     } catch (err) {
-      onError(`Couldn't send to the terminal: ${err instanceof Error ? err.message : err}`);
+      onError(`Couldn't insert it: ${err instanceof Error ? err.message : err}`);
     } finally {
       setSending(false);
     }
@@ -61,11 +61,9 @@ export default function EntryActions({ text, item, onError }: EntryActionsProps)
           {item.isFavorite ? <StarFilledIcon size={14} className="text-amber-ink" /> : <StarIcon size={14} />}
         </IconButton>
       )}
-      {targetTerminal && (
-        <IconButton label={done === 'send' ? 'Sent' : 'Send to terminal'} onClick={send} disabled={sending}>
-          {done === 'send' ? check : <TerminalIcon size={14} />}
-        </IconButton>
-      )}
+      <IconButton label={done === 'insert' ? 'Inserted' : 'Insert at your cursor'} onClick={insert} disabled={sending}>
+        {done === 'insert' ? check : <AppLogoIcon size={15} />}
+      </IconButton>
       <IconButton label={done === 'copy' ? 'Copied' : 'Copy'} onClick={copy}>
         {done === 'copy' ? check : <CopyIcon size={14} />}
       </IconButton>

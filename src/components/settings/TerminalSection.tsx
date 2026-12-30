@@ -28,7 +28,7 @@ export default function TerminalSection() {
 
   return (
     <Section title="Terminal">
-      <Row title="Send results to" hint="Used by the terminal button on each result">
+      <Row title="Send results to" hint="Used when results are sent automatically">
         <select
           aria-label="Terminal"
           value={targetTerminal}
