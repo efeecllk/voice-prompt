@@ -1,0 +1,194 @@
+import { readFileSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import * as playwright from 'playwright';
+import { createServer } from 'vite';
+
+export const ROOT = new URL('../../../', import.meta.url).pathname;
+export const API_KEY = 'sk-verify-not-a-real-key';
+
+// Runs inside the page before the app loads. It stands in for the Rust process only: the
+// React code, the store and the plugin packages above it are the real ones.
+function installNativeSide({ apiKey, settings, accessibility }) {
+  const STORE = 'verify:native-store';
+  const readStore = () => JSON.parse(localStorage.getItem(STORE) ?? '{}');
+  const writeStore = (value) => localStorage.setItem(STORE, JSON.stringify(value));
+  if (!localStorage.getItem(STORE)) {
+    writeStore(apiKey ? { apiKey } : {});
+    if (settings) {
+      localStorage.setItem('voice-prompt-storage', JSON.stringify({ state: settings, version: 0 }));
+    }
+  }
+
+  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null };
+  const callbacks = new Map();
+  let nextId = 1;
+
+  const handlers = {
+    'plugin:store|load': () => 1,
+    'plugin:store|get': ({ key }) => [readStore()[key] ?? null, key in readStore()],
+    'plugin:store|set': ({ key, value }) => writeStore({ ...readStore(), [key]: value }),
+    'plugin:store|delete': ({ key }) => {
+      const { [key]: _, ...rest } = readStore();
+      writeStore(rest);
+      return true;
+    },
+    'plugin:store|save': () => null,
+    'plugin:global-shortcut|register': ({ shortcuts, handler }) => {
+      for (const shortcut of shortcuts) native.shortcuts[shortcut] = handler.id;
+    },
+    'plugin:global-shortcut|unregister': ({ shortcuts }) => {
+      for (const shortcut of shortcuts) delete native.shortcuts[shortcut];
+    },
+    'plugin:updater|check': () => null,
+    'plugin:autostart|is_enabled': () => false,
+    'plugin:shell|open': () => null,
+    detect_terminals: () => [],
+    check_accessibility: () => accessibility,
+    copy_text: () => null,
+    hide_window: () => null,
+    send_to_terminal: () => null,
+    start_recording: () => {
+      if (native.micError) throw native.micError;
+    },
+    stop_recording: () => new TextEncoder().encode('RIFF-verify-audio').buffer,
+  };
+
+  const channelIndex = {};
+  native.pressShortcut = (shortcut) => {
+    const id = native.shortcuts[shortcut];
+    if (!id) throw new Error(`${shortcut} is not registered`);
+    channelIndex[id] ??= 0;
+    callbacks.get(id)({ index: channelIndex[id]++, message: { shortcut, id: 1, state: 'Pressed' } });
+  };
+
+  window.__native = native;
+  window.__TAURI_INTERNALS__ = {
+    metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main' } },
+    transformCallback: (callback) => {
+      callbacks.set(nextId, callback);
+      return nextId++;
+    },
+    unregisterCallback: (id) => callbacks.delete(id),
+    invoke: async (command, args = {}) => {
+      native.calls.push({ command, args: JSON.parse(JSON.stringify(args)) });
+      if (!(command in handlers)) {
+        native.unknown.push(command);
+        throw `no such command: ${command}`;
+      }
+      return handlers[command](args) ?? null;
+    },
+  };
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: { getUserMedia: async () => ({ getTracks: () => [] }) },
+  });
+
+  // Playwright does not report file contents of a WebKit upload, so read them here
+  const send = window.fetch;
+  window.fetch = async (url, init) => {
+    const file = init?.body instanceof FormData ? init.body.get('file') : null;
+    if (file) native.uploads.push(await file.text());
+    return send(url, init);
+  };
+}
+
+// A command the frontend calls has to exist in Rust, or a green run would prove nothing.
+export function rustCommands() {
+  const source = readFileSync(join(ROOT, 'src-tauri/src/lib.rs'), 'utf8');
+  const list = source.match(/generate_handler!\[([\s\S]*?)\]/)[1];
+  return new Set(list.split(',').map((name) => name.trim().split('::').pop()).filter(Boolean));
+}
+
+export async function startApp(evidenceDir) {
+  await mkdir(evidenceDir, { recursive: true });
+  const server = await createServer({
+    root: ROOT,
+    configFile: join(ROOT, 'vite.config.ts'),
+    logLevel: 'error',
+    server: { port: 0, strictPort: false, host: '127.0.0.1', hmr: false },
+  });
+  await server.listen();
+  const url = `http://127.0.0.1:${server.httpServer.address().port}/`;
+  const engine = process.env.VERIFY_BROWSER ?? 'webkit';
+  const browser =
+    engine === 'chrome'
+      ? await playwright.chromium.launch({ channel: 'chrome' })
+      : await playwright[engine].launch();
+
+  async function open(name, options = {}) {
+    const context = await browser.newContext({ viewport: { width: 380, height: 560 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    const problems = [];
+    const requests = [];
+    page.on('pageerror', (error) => problems.push(`uncaught: ${error.message}`));
+
+    const openai = {
+      validKeys: [API_KEY],
+      transcript: { text: 'Giriş sayfasındaki hatayı bul' },
+      answer: 'Find the bug on the login page',
+      failWith: null,
+    };
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
+      const request = route.request();
+      const target = new URL(request.url());
+      const reply = (status, body) =>
+        route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+      if (target.hostname !== 'api.openai.com') {
+        problems.push(`unexpected request to ${target.host}`);
+        return route.abort();
+      }
+      if (request.method() === 'OPTIONS') return reply(200, {});
+      const body = request.postDataBuffer()?.toString('utf8') ?? '';
+      requests.push({ path: target.pathname, body });
+      const key = request.headers().authorization?.replace('Bearer ', '');
+      if (!openai.validKeys.includes(key)) return reply(401, { error: { message: 'Incorrect API key' } });
+      if (openai.failWith) return reply(500, { error: { message: openai.failWith } });
+      if (target.pathname === '/v1/models') return reply(200, { data: [] });
+      if (target.pathname === '/v1/audio/transcriptions') return reply(200, openai.transcript);
+      if (target.pathname === '/v1/chat/completions') {
+        return reply(200, { choices: [{ message: { content: openai.answer } }] });
+      }
+      problems.push(`unexpected OpenAI path ${target.pathname}`);
+      return reply(404, {});
+    });
+
+    await page.addInitScript(installNativeSide, {
+      apiKey: options.apiKey ?? null,
+      settings: options.settings ?? null,
+      accessibility: options.accessibility ?? true,
+    });
+    await page.goto(url, { timeout: 45_000 });
+
+    let shots = 0;
+    const calls = (command) =>
+      page.evaluate((name) => window.__native.calls.filter((call) => call.command === name), command);
+    return {
+      page,
+      openai,
+      requests,
+      calls,
+      uploads: () => page.evaluate(() => window.__native.uploads),
+      pressShortcut: (shortcut) => page.evaluate((s) => window.__native.pressShortcut(s), shortcut),
+      failMicrophone: (message) => page.evaluate((m) => { window.__native.micError = m; }, message),
+      shot: (label) =>
+        page.screenshot({ path: join(evidenceDir, `${name}-${String(++shots).padStart(2, '0')}-${label}.png`) }),
+      async finish() {
+        const native = await page.evaluate(() => ({ calls: window.__native.calls, unknown: window.__native.unknown }));
+        const known = rustCommands();
+        for (const command of native.unknown) problems.push(`unknown native command ${command}`);
+        for (const { command } of native.calls) {
+          if (!command.startsWith('plugin:') && !known.has(command)) {
+            problems.push(`${command} is not registered in src-tauri/src/lib.rs`);
+          }
+        }
+        const text = JSON.stringify({ native: native.calls, requests, problems }, null, 2);
+        await writeFile(join(evidenceDir, `${name}.json`), text.replaceAll(API_KEY, '<key>'));
+        await context.close();
+        return problems;
+      },
+    };
+  }
+
+  return { engine, open, close: async () => { await browser.close(); await server.close(); } };
+}
