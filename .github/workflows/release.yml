@@ -228,16 +228,16 @@ jobs:
 
             url "https://github.com/efeecllk/voice-prompt/releases/download/v#{version}/Voice.Prompt_#{version}_#{arch}.dmg"
             name "Voice Prompt"
-            desc "Cross-platform speech-to-text app with English translation"
+            desc "Dictation at the cursor with live translation to English"
             homepage "https://github.com/efeecllk/voice-prompt"
 
             app "Voice Prompt.app"
 
             caveats <<~EOS
-              Voice Prompt requires an OpenAI API key to function.
-              Get your API key from: https://platform.openai.com/api-keys
+              Click the menu bar icon, allow the microphone and Accessibility, and speak.
 
-              After installation, click the menu bar icon and go to Settings to enter your API key.
+              On macOS 26 and later speech is recognised on your Mac, without an API key.
+              On earlier versions, add a key from OpenAI or Groq in Settings.
             EOS
 
             zap trash: [
@@ -259,7 +259,7 @@ jobs:
 
             url "https://github.com/efeecllk/voice-prompt/releases/download/v#{version}/Voice.Prompt_#{version}_aarch64.dmg"
             name "Voice Prompt"
-            desc "Cross-platform speech-to-text app with English translation"
+            desc "Dictation at the cursor with live translation to English"
             homepage "https://github.com/efeecllk/voice-prompt"
 
             depends_on arch: :arm64
@@ -267,10 +267,10 @@ jobs:
             app "Voice Prompt.app"
 
             caveats <<~EOS
-              Voice Prompt requires an OpenAI API key to function.
-              Get your API key from: https://platform.openai.com/api-keys
+              Click the menu bar icon, allow the microphone and Accessibility, and speak.
 
-              After installation, click the menu bar icon and go to Settings to enter your API key.
+              On macOS 26 and later speech is recognised on your Mac, without an API key.
+              On earlier versions, add a key from OpenAI or Groq in Settings.
             EOS
 
             zap trash: [

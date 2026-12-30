@@ -3,9 +3,9 @@
 Talk, and your words appear at the cursor in whatever app you are using. Voice Prompt lives in the menu bar, runs speech recognition on your Mac without an API key, and turns spoken phrases into Claude Code commands.
 
 <div align="center">
-<img width="380" alt="The popover while dictating: live text, waveform and the Translate / Dictate switch" src="docs/images/dictation.png" />
-&nbsp;
-<img width="380" alt="The list of voice commands" src="docs/images/voice-commands.png" />
+<a href="docs/demo.mp4"><img width="820" alt="Speaking Turkish while English is typed into Claude Code, a spoken phrase becoming a command, and a past result inserted into a message" src="docs/images/demo.gif" /></a>
+
+<sub>A staged scene around the app's own interface, with made-up text. Click for the sharper <a href="docs/demo.mp4">video</a> (35 seconds, no sound).</sub>
 </div>
 
 ![macOS](https://img.shields.io/badge/macOS-10.15+-blue?logo=apple)
@@ -87,6 +87,12 @@ With the on-device engine the text is typed **while you speak** and corrected in
 Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. Nothing is typed while you speak; when you stop, the full text is copied and pasted wherever your cursor is at that moment.
 
 **Translate to English** is the default: speak your own language and watch the English appear as you talk. It is typed sentence by sentence. Pick **Dictate** to type what you say as it is.
+
+<div align="center">
+<img width="380" alt="The popover while dictating: live text, waveform and the Translate / Dictate switch" src="docs/images/dictation.png" />
+&nbsp;
+<img width="380" alt="The list of voice commands" src="docs/images/voice-commands.png" />
+</div>
 
 ### Two speech engines
 
