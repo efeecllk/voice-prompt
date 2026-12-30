@@ -9,6 +9,8 @@ result into a terminal.
 - `pnpm install`, `pnpm build` (type-check + frontend build)
 - `pnpm tauri dev` to run the app
 - `pnpm tauri build --debug --no-bundle` compiles everything, as CI does
+- `pnpm lint` enforces the rules below that a machine can check
+- `pnpm verify` drives every user journey (`.claude/skills/verify-voice-prompt/SKILL.md`)
 
 Use pnpm, never npm.
 
@@ -24,8 +26,13 @@ Use pnpm, never npm.
   `src-tauri/Cargo.toml`; release-please updates both.
 - Tauri Rust crates and their `@tauri-apps/*` npm packages must share major.minor
   (the tauri CLI refuses to build otherwise; CI builds through it). Upgrade them together.
-- Verify before claiming something works: run the build, and for UI or Rust changes run
-  the app.
+- Verify before claiming something works: run the build and `pnpm verify`, and for what it
+  cannot reach (microphone, tray, typing into a terminal) run the app.
+- Changes land as `.claude/skills/land-pr/SKILL.md` describes: a second agent verifies, then
+  `node scripts/land-pr.mjs <number>` merges. Nothing else merges to main.
+- In `src/`, CI rejects new effects, new comments, network calls outside `src/lib/openai.ts`,
+  and imports that point up a layer. `eslint-suppressions.json` holds the violations from before
+  the rules. It only shrinks: after removing some, run `pnpm lint --prune-suppressions`.
 
 ## Where things are
 
@@ -35,3 +42,4 @@ Use pnpm, never npm.
   send-to-terminal (CGEvent on macOS, xdotool/wtype on Linux)
 - `.github/workflows/release.yml`: release-please, then signed builds for all platforms
   and the Homebrew tap update
+- `.claude/skills/verify-voice-prompt/features/`: what each feature is and how to reach it

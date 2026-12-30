@@ -6,5 +6,6 @@
 
 <!-- Commands run, output, screenshots. "Should work" is not verification. -->
 
-- [ ] `pnpm build` passes
+- [ ] `pnpm lint`, `pnpm build` and `pnpm verify` pass
+- [ ] Not covered, and why:
 - [ ] Tried in the running app (`pnpm tauri dev`) if it touches UI or the Rust side
