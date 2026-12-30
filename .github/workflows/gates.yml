@@ -76,7 +76,11 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm tauri build --debug --no-bundle
+      # The window starts hidden and opens from the tray, which a headless session lacks
+      - name: Build with the window open
+        run: |
+          jq '{app: {windows: (.app.windows | map(.visible = true))}}' src-tauri/tauri.conf.json > "$RUNNER_TEMP/open.json"
+          pnpm tauri build --debug --no-bundle --config "$RUNNER_TEMP/open.json"
       - name: Drive the real app
         run: xvfb-run -a dbus-run-session -- node .claude/skills/verify-voice-prompt/native-smoke.mjs
       - name: Upload evidence

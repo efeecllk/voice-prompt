@@ -56,7 +56,7 @@ async function launch() {
   return {
     state: () =>
       call('POST', `${path}/execute/sync`, {
-        script: 'return { url: location.href, ready: document.readyState, tauri: "__TAURI_INTERNALS__" in window, html: document.documentElement.outerHTML.slice(0, 1500) }',
+        script: 'return { url: location.href, ready: document.readyState, visibility: document.visibilityState, text: document.body.innerText }',
         args: [],
       }),
     text: () => call('POST', `${path}/execute/sync`, { script: 'return document.body.innerText', args: [] }),
@@ -100,6 +100,7 @@ try {
   console.error(`FAIL  native-smoke\n      ${error.stack}`);
   if (app) {
     console.error(await app.state().catch(String));
+    console.error('store:', await app.invoke('plugin:store|load', { path: 'settings.json' }).catch(String));
     await app.shot('failure').catch(() => {});
   }
   process.exitCode = 1;
