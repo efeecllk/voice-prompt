@@ -25,17 +25,18 @@ async function hearOnDevice(onListening: () => void, stopRequested: Promise<void
   return source;
 }
 
-async function hearInCloud(onListening: () => void, stopRequested: Promise<void>): Promise<string> {
+async function hearInCloud(onListening: () => void, stopRequested: Promise<void>, left: AbortSignal): Promise<string> {
   const { apiKeys, speechProvider, sourceLanguage } = useAppStore.getState();
   await invoke('start_recording');
   onListening();
   await stopRequested;
   const wav = await invoke<ArrayBuffer>('stop_recording');
+  left.throwIfAborted();
   const account = { provider: speechProvider, apiKey: apiKeys[speechProvider] };
   return (await transcribeAudio(new Blob([wav], { type: 'audio/wav' }), account, sourceLanguage)).text;
 }
 
-export function describeAloud(onListening: () => void, stopRequested: Promise<void>): Promise<string> {
+export function describeAloud(onListening: () => void, stopRequested: Promise<void>, left: AbortSignal): Promise<string> {
   const hear = useAppStore.getState().engine === 'local' ? hearOnDevice : hearInCloud;
-  return hear(onListening, stopRequested);
+  return hear(onListening, stopRequested, left);
 }

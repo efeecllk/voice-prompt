@@ -21,11 +21,13 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
   const noModel = engine === 'local' && !(engineStatus ?? NO_ENGINE).installed;
   const stop = useRef<() => void>();
   const active = useRef(false);
-  const abandoned = useRef(false);
+  const leave = useRef(new AbortController());
   const stopWhenClosed = useCallback((row: HTMLDivElement | null) => {
-    abandoned.current = !row;
-    if (!row) stop.current?.();
-  }, []);
+    if (row) return;
+    leave.current.abort();
+    stop.current?.();
+    onBusyChange(false);
+  }, [onBusyChange]);
   const [phase, setPhase] = useState<'idle' | 'recording' | 'generating'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -37,22 +39,27 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
   const speak = async () => {
     if (active.current) return;
     active.current = true;
+    const left = leave.current.signal;
     setError(null);
     onBusyChange(true);
     try {
       const text = await describeAloud(
         () => enter('recording'),
-        new Promise<void>((resolve) => (stop.current = resolve))
+        new Promise<void>((resolve) => (stop.current = resolve)),
+        left
       );
-      if (abandoned.current) return;
+      left.throwIfAborted();
       if (!text.trim()) throw new Error("Didn't catch that. Try again.");
       enter('generating');
-      onGenerated(await generate(text, writer));
+      const result = await generate(text, writer);
+      left.throwIfAborted();
+      onGenerated(result);
     } catch (err) {
+      if (left.aborted) return;
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       active.current = false;
-      enter('idle');
+      if (!left.aborted) enter('idle');
     }
   };
 

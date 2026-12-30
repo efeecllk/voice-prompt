@@ -155,6 +155,7 @@ export async function startApp(evidenceDir) {
       answer: 'Find the bug on the login page',
       failWith: null,
       failTextWith: null,
+      delayMs: 0,
     };
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
       const request = route.request();
@@ -169,6 +170,7 @@ export async function startApp(evidenceDir) {
       const body = request.postDataBuffer()?.toString('utf8') ?? '';
       requests.push({ host: target.hostname, path: target.pathname, body });
       const key = request.headers().authorization?.replace('Bearer ', '') ?? request.headers()['x-api-key'];
+      if (openai.delayMs) await new Promise((resolve) => setTimeout(resolve, openai.delayMs));
       if (!openai.validKeys.includes(key)) return reply(401, { error: { message: 'Incorrect API key' } });
       if (openai.failWith) return reply(500, { error: { message: openai.failWith } });
       if (target.pathname.endsWith('/models')) return reply(200, { data: [] });
