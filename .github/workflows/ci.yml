@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  # land-deps.mjs starts it: GitHub starts nothing for what a workflow itself pushes
+  # land-deps.mjs starts it: what a workflow pushes or merges gets no run without someone's approval
   workflow_dispatch:
 
 concurrency:

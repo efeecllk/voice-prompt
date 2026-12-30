@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
 export const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const checksOf = (sha) => all(`commits/${sha}/check-runs`).flatMap((page) => page.check_runs);
 const all = (path) => JSON.parse(gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/${path}?per_page=100`)).flat();
 
 export function readPullRequest(number, extraFields = []) {
@@ -14,7 +15,8 @@ export function readPullRequest(number, extraFields = []) {
     pr,
     files: all(`pulls/${number}/files`),
     behindBy: compared.behind_by,
-    mainChecks: all(`commits/${compared.base_commit.sha}/check-runs`).flatMap((page) => page.check_runs),
+    mainChecks: checksOf(compared.base_commit.sha),
+    headChecks: checksOf(pr.headRefOid),
   };
 }
 
@@ -30,6 +32,10 @@ export function merge(number, pr) {
   gh('pr', 'merge', String(number), '--merge', '--match-head-commit', pr.headRefOid);
   const after = JSON.parse(gh('pr', 'view', String(number), '--json', 'state,mergeCommit'));
   if (after.state !== 'MERGED') throw new Error(`GitHub accepted the merge but #${number} is ${after.state}.`);
-  gh('api', '-X', 'DELETE', `repos/{owner}/{repo}/git/refs/heads/${pr.headRefName}`);
   console.log(`Landed #${number} as ${after.mergeCommit.oid}.`);
+  try {
+    gh('api', '-X', 'DELETE', `repos/{owner}/{repo}/git/refs/heads/${pr.headRefName}`);
+  } catch (error) {
+    console.error(`Its branch ${pr.headRefName} is still there: ${error.stderr}`);
+  }
 }

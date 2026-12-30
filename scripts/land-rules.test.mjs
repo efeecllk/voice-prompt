@@ -146,6 +146,7 @@ const update = ({ files = [{ filename: 'pnpm-lock.yaml' }, { filename: 'src-taur
     commits: [signed('dependabot[bot]'), signed('github-actions[bot]')],
     behindBy: 0,
     mainChecks,
+    headChecks: mainChecks,
     ...rest,
   });
 const leaves = (changes, pattern, rest) => {
@@ -170,14 +171,16 @@ test('only Dependabot, and only its dependency files, land that way', () => {
 });
 
 test('an update waits for its own checks and for main', () => {
-  const [first, ...others] = good().statusCheckRollup;
-  leaves({ statusCheckRollup: [{ ...first, conclusion: 'FAILURE' }, ...others] }, /is FAILURE/);
-  leaves({ statusCheckRollup: [{ ...first, conclusion: '', status: 'QUEUED' }, ...others] }, /is QUEUED/);
+  const [first, ...others] = mainChecks;
+  leaves({}, /is FAILURE/, { headChecks: [{ ...first, conclusion: 'failure' }, ...others] });
+  leaves({}, /is QUEUED/, { headChecks: [{ ...first, conclusion: null, status: 'queued' }, ...others] });
+  leaves({}, /was skipped/, { headChecks: [{ ...first, conclusion: 'skipped' }, ...others] });
   leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1) });
   leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1), behindBy: 2 });
 });
 
 test('an update is brought up to date and tested again before it lands', () => {
   assert.equal(update({}, { behindBy: 1 }).action, 'update');
-  assert.equal(update({ statusCheckRollup: [] }).action, 'test');
+  assert.equal(update({}, { headChecks: [] }).action, 'test');
+  assert.equal(update({ statusCheckRollup: [] }).action, 'merge', 'checks it started are missing from the pull request');
 });

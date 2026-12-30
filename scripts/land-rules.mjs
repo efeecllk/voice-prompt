@@ -121,7 +121,7 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
 
 // Dependabot's updates land without a verifier: nobody wrote the change, so the checks are all there
 // is to judge. In return, nothing but the dependency files may differ.
-export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks }) {
+export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks, headChecks }) {
   const refusals = [...problemsWithTheRequest(pr, changes), ...problemsWithMain(mainChecks)];
   if (pr.author.login !== 'app/dependabot') refusals.push(`it is by ${pr.author.login}, not Dependabot`);
   // Anyone can name a bot as the author and sign with a key of their own. Only GitHub signs as web-flow.
@@ -136,8 +136,13 @@ export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks
   if (refusals.length) return { action: 'leave', refusals };
 
   if (behindBy > 0) return { action: 'update', refusals };
-  const ran = pr.statusCheckRollup.map((check) => check.name);
+  // Not the pull request's own list: GitHub leaves out the checks that land-deps.mjs started
+  const ran = headChecks.map((check) => check.name);
   if (REQUIRED_CHECKS.some((name) => !ran.includes(name))) return { action: 'test', refusals };
-  refusals.push(...problemsWithItsChecks(pr));
+  const statusCheckRollup = headChecks.map(({ name, status, conclusion }) => ({
+    name,
+    conclusion: (conclusion ?? status).toUpperCase(),
+  }));
+  refusals.push(...problemsWithItsChecks({ statusCheckRollup }));
   return { action: refusals.length ? 'leave' : 'merge', refusals };
 }
