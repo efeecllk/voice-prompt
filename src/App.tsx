@@ -5,7 +5,7 @@ import Onboarding from './components/Onboarding';
 import UpdateBanner from './components/UpdateBanner';
 import { useAppStore } from './stores/appStore';
 import { useGlobalShortcut } from './hooks/useGlobalShortcut';
-import { useAudioRecorder } from './hooks/useAudioRecorder';
+import { useDictation } from './hooks/useDictation';
 
 // Lazy load views - not needed at startup
 const Settings = lazy(() => import('./components/Settings'));
@@ -19,7 +19,7 @@ function App() {
 
   // Register global shortcut; recording works from it even with the window hidden
   useGlobalShortcut();
-  useAudioRecorder();
+  useDictation();
 
   // Load API key from storage on app start
   useEffect(() => {

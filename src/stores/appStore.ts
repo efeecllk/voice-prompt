@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { invoke } from '@tauri-apps/api/core';
 import { secureStorage } from '../lib/secureStorage';
+import { localeFor, NO_ENGINE, upgradeSettings, type EngineStatus } from '../lib/engine';
 
 export interface HistoryItem {
   id: string;
@@ -71,6 +73,12 @@ interface AppState {
   theme: 'light' | 'dark' | 'system';
   onboardingDone: boolean;
 
+  // Dictation settings
+  engine: 'local' | 'openai';
+  mode: 'dictate' | 'translate';
+  typeAtCursor: boolean;
+  voiceCommands: boolean;
+
   // Terminal settings
   targetTerminal: string;
   autoPaste: boolean;
@@ -91,6 +99,8 @@ interface AppState {
   currentTurkish: string;
   currentEnglish: string;
   error: string | null;
+  engineStatus: EngineStatus | null;
+  liveText: string; // what is being said now
 
   // Actions
   loadApiKey: () => Promise<void>;
@@ -100,6 +110,12 @@ interface AppState {
   setShortcut: (shortcut: string) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
+  setEngine: (engine: 'local' | 'openai') => void;
+  setMode: (mode: 'dictate' | 'translate') => void;
+  setTypeAtCursor: (typeAtCursor: boolean) => void;
+  setVoiceCommands: (voiceCommands: boolean) => void;
+  refreshEngineStatus: () => Promise<void>;
+  setLiveText: (liveText: string) => void;
   setTargetTerminal: (terminal: string) => void;
   setAutoPaste: (autoPaste: boolean) => void;
   setAutoSubmit: (autoSubmit: boolean) => void;
@@ -133,6 +149,12 @@ export const useAppStore = create<AppState>()(
       theme: 'system',
       onboardingDone: false,
 
+      // Dictation settings
+      engine: 'local',
+      mode: 'dictate',
+      typeAtCursor: true,
+      voiceCommands: true,
+
       // Terminal settings
       targetTerminal: '',
       autoPaste: false,
@@ -153,6 +175,8 @@ export const useAppStore = create<AppState>()(
       currentTurkish: '',
       currentEnglish: '',
       error: null,
+      engineStatus: null,
+      liveText: '',
 
       // Actions
       loadApiKey: async () => {
@@ -165,11 +189,28 @@ export const useAppStore = create<AppState>()(
           set({ apiKey });
         }
       },
-      setSourceLanguage: (sourceLanguage) => set({ sourceLanguage }),
+      setSourceLanguage: (sourceLanguage) => {
+        // The status belongs to one language, so the old one no longer applies
+        set({ sourceLanguage, engineStatus: null });
+        void get().refreshEngineStatus();
+      },
       setOutputPrompt: (outputPrompt) => set({ outputPrompt }),
       setShortcut: (shortcut) => set({ shortcut }),
       setTheme: (theme) => set({ theme }),
       setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
+      setEngine: (engine) => set({ engine }),
+      setMode: (mode) => set({ mode }),
+      setTypeAtCursor: (typeAtCursor) => set({ typeAtCursor }),
+      setVoiceCommands: (voiceCommands) => set({ voiceCommands }),
+      refreshEngineStatus: async () => {
+        const locale = localeFor(get().sourceLanguage);
+        const engineStatus = await invoke<EngineStatus>('engine_status', { locale }).catch(
+          () => NO_ENGINE
+        );
+        // The language may have changed while the check ran
+        if (localeFor(get().sourceLanguage) === locale) set({ engineStatus });
+      },
+      setLiveText: (liveText) => set({ liveText }),
       setTargetTerminal: (targetTerminal) => set({ targetTerminal }),
       setAutoPaste: (autoPaste) => set({ autoPaste }),
       setAutoSubmit: (autoSubmit) => set({ autoSubmit }),
@@ -195,7 +236,7 @@ export const useAppStore = create<AppState>()(
       clearHistory: () => set({ history: [] }),
 
       clearCurrent: () =>
-        set({ currentTurkish: '', currentEnglish: '', error: null }),
+        set({ currentTurkish: '', currentEnglish: '', liveText: '', error: null }),
 
       toggleFavorite: (id) => {
         const history = get().history;
@@ -255,6 +296,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'voice-prompt-storage',
+      merge: (saved, current) => ({ ...current, ...upgradeSettings(saved) }),
       partialize: (state) => ({
         // Note: apiKey is stored separately via secureStorage (Tauri Store plugin)
         sourceLanguage: state.sourceLanguage,
@@ -262,6 +304,10 @@ export const useAppStore = create<AppState>()(
         shortcut: state.shortcut,
         theme: state.theme,
         onboardingDone: state.onboardingDone,
+        engine: state.engine,
+        mode: state.mode,
+        typeAtCursor: state.typeAtCursor,
+        voiceCommands: state.voiceCommands,
         targetTerminal: state.targetTerminal,
         autoPaste: state.autoPaste,
         autoSubmit: state.autoSubmit,
