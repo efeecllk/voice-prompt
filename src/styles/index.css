@@ -36,6 +36,15 @@
   color-scheme: dark;
 }
 
+/* The overlay is the opposite of the theme, so it stands out from the windows behind it */
+.light-display {
+  --display: 255 255 255;
+  --display-raised: 225 228 233;
+  --display-ink: 22 25 31;
+  --display-muted: 88 95 107;
+  --amber: 178 108 0;
+}
+
 /* The page itself stays transparent so the HUD window shows only its pill */
 body {
   margin: 0;

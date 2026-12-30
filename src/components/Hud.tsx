@@ -9,6 +9,7 @@ import { CheckIcon, SettingsIcon, SpinnerIcon } from './icons';
 interface HudState {
   state: 'listening' | 'processing' | 'done' | 'error';
   text: string;
+  dark?: boolean;
 }
 
 const LABELS: Record<HudState['state'], string> = {
@@ -21,7 +22,7 @@ const LABELS: Record<HudState['state'], string> = {
 // Rendered alone in the "hud" window, from events only: that window has no app state.
 // The card grows with the text up to a limit and scrolls after that.
 export default function Hud() {
-  const [{ state, text }, setHud] = useState<HudState>({ state: 'listening', text: '' });
+  const [{ state, text, dark }, setHud] = useState<HudState>({ state: 'listening', text: '' });
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   // Follow the newest words until the user scrolls up to read
@@ -51,14 +52,14 @@ export default function Hud() {
   const listening = state === 'listening';
 
   return (
-    <div ref={root} className="p-2.5">
+    <div ref={root} className={`p-2.5 ${dark ? 'light-display' : ''}`}>
       <div className="rounded-[22px] bg-display px-4 py-3 text-display-ink ring-1 ring-inset ring-display-ink/15">
         <div className="flex h-6 items-center gap-3">
           {listening && <Waveform active bars={14} className="h-5 w-20 flex-none" />}
           {state === 'processing' && <SpinnerIcon size={16} className="flex-none animate-spin text-amber" />}
           {state === 'done' && <CheckIcon size={16} className="flex-none text-amber" />}
           {state === 'error' && <span className="flex-none text-title font-bold text-amber">!</span>}
-          <p role="status" className="text-label font-medium text-display-muted">{LABELS[state]}</p>
+          <p role="status" className="text-body font-semibold">{LABELS[state]}</p>
           {/* Not while dictating: opening a window then would take the cursor away */}
           {(state === 'done' || state === 'error') && (
             <IconButton

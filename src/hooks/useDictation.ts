@@ -38,7 +38,8 @@ let hudTimer: ReturnType<typeof setTimeout> | undefined;
 type HudState = 'listening' | 'processing' | 'done' | 'error';
 
 function updateHud(state: HudState, text: string) {
-  emit('hud-state', { state, text }).catch(console.error);
+  const dark = document.documentElement.classList.contains('dark');
+  emit('hud-state', { state, text, dark }).catch(console.error);
 }
 
 function showHud(state: HudState, text = '') {
