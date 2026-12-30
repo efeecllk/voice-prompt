@@ -18,14 +18,15 @@ We take all security reports seriously and will respond promptly.
 
 ### Data Privacy
 
-- All voice recordings are processed locally before being sent to OpenAI
-- No data is stored on external servers
+- With the on-device engine, voice never leaves the computer, and text only does if you pick a prompt template or describe a new one out loud
+- With the cloud engine, recordings go to the speech service you chose, and text to the text service you chose
+- API keys are stored unencrypted in the app's settings file, and each is only sent to its own service
 - History and favorites are stored locally on your device
 
 ### Network Security
 
 - All API communications use HTTPS/TLS encryption
-- The app only connects to `api.openai.com`
+- The app connects to the services you chose (`api.openai.com`, `api.groq.com`, `api.anthropic.com` or `generativelanguage.googleapis.com`), and to GitHub to check for updates
 
 ## Responsible Disclosure
 

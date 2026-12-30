@@ -2,13 +2,15 @@ import { API_KEY } from './app.mjs';
 import { expect } from './expect.mjs';
 
 export const SHORTCUT = 'CommandOrControl+Shift+Space';
-export const ready = { apiKey: API_KEY, settings: { onboardingDone: true } };
+export const cloudSettings = { onboardingDone: true, engine: 'cloud', mode: 'translate' };
+export const ready = { apiKey: API_KEY, settings: cloudSettings };
+export const onDevice = { settings: { onboardingDone: true, engine: 'local', mode: 'translate' } };
 
-export const recordButton = (page) => page.locator('p', { hasText: /Click to record|Recording\.\.\./ }).locator('xpath=preceding-sibling::div//button');
+export const startButton = (page) => page.getByRole('button', { name: 'Start dictation' });
+export const stopButton = (page) => page.getByRole('button', { name: 'Stop dictation' });
 
 export async function dictate({ page }) {
-  await recordButton(page).click();
-  await expect(page.getByText('Recording... (click to stop)')).toBeVisible();
-  await recordButton(page).click();
-  await expect(page.getByText('Click to record')).toBeVisible();
+  await startButton(page).click();
+  await stopButton(page).click();
+  await expect(startButton(page)).toBeEnabled();
 }

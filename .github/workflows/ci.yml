@@ -49,7 +49,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install Rust stable
@@ -63,8 +63,35 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Frontend tests
+        run: pnpm test
+
       # Runs `pnpm build` (type-check + dist/) and compiles the Rust side. Going through
       # the tauri CLI rather than cargo also fails on mismatched Rust/npm plugin versions,
       # which otherwise only surfaces in the release build.
       - name: Build app
+        if: runner.os != 'macOS'
         run: pnpm tauri build --debug --no-bundle
+
+      # Bundling is what places the speech engine sidecar next to the app
+      - name: Build app (macOS bundle)
+        if: runner.os == 'macOS'
+        run: pnpm tauri build --debug --bundles app
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      # Lets a reviewer try the change without a local Rust toolchain. Zipped with ditto
+      # because upload-artifact drops the executable bits.
+      - name: Zip macOS app
+        if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        run: ditto -c -k --keepParent "src-tauri/target/debug/bundle/macos/Voice Prompt.app" voice-prompt-macos.zip
+
+      - name: Upload macOS app
+        if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: voice-prompt-macos-arm64-debug
+          path: voice-prompt-macos.zip
+          retention-days: 7

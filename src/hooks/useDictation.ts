@@ -1,0 +1,281 @@
+import { useEffect, useRef } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { emit, listen } from '@tauri-apps/api/event';
+import { useAppStore } from '../stores/appStore';
+import {
+  createTyper,
+  runDictation,
+  type DictationEvent,
+  type DictationResult,
+} from '../lib/dictationSession';
+import { chooseRoute, localeFor, NO_ENGINE, type Route } from '../lib/engine';
+import { transcribeAudio, processWithPrompt } from '../lib/cloud';
+import { sounds } from '../lib/sounds';
+import { sendToTerminal } from '../lib/terminal';
+import { singleLine, withoutControls } from '../lib/liveText';
+import { applyVoiceCommand, matchVoiceCommand } from '../lib/voiceCommands';
+import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
+
+const DEFAULT_OUTPUT = 'default-translation';
+
+async function pressKeys(command: 'type_text' | 'paste', args?: { backspaces: number; text: string }) {
+  try {
+    await invoke(command, args);
+  } catch (err) {
+    // Asked for at the first word, not after minutes of speech that never appeared
+    if (err === 'accessibility') {
+      invoke('check_accessibility', { prompt: true }).catch(console.error);
+    }
+    throw err;
+  }
+}
+
+const typeText = (backspaces: number, text: string) => pressKeys('type_text', { backspaces, text });
+
+// Feedback for when the main window is hidden, so a failure here must not stop a dictation
+let hudTimer: ReturnType<typeof setTimeout> | undefined;
+
+type HudState = 'listening' | 'processing' | 'done' | 'error';
+
+function updateHud(state: HudState, text: string) {
+  const dark = document.documentElement.classList.contains('dark');
+  emit('hud-state', { state, text, dark }).catch(console.error);
+}
+
+function showHud(state: HudState, text = '') {
+  clearTimeout(hudTimer);
+  updateHud(state, text);
+  invoke('set_hud', { visible: true }).catch(console.error);
+  const lingerMs = { listening: 0, processing: 0, done: 4000, error: 6000 }[state];
+  if (lingerMs) {
+    hudTimer = setTimeout(() => {
+      invoke('set_hud', { visible: false }).catch(console.error);
+    }, lingerMs);
+  }
+}
+
+function onListening() {
+  useAppStore.getState().setRecording(true);
+  sounds.start();
+  showHud('listening');
+}
+
+function onStopping() {
+  const { setRecording, setProcessing, liveText } = useAppStore.getState();
+  setRecording(false);
+  setProcessing(true);
+  sounds.stop();
+  showHud('processing', liveText);
+}
+
+function fail(message: string) {
+  useAppStore.getState().setError(message);
+  sounds.error();
+  showHud('error', message);
+}
+
+async function pickRoute(): Promise<Route> {
+  const { engine, mode, engineStatus, refreshEngineStatus } = useAppStore.getState();
+  // Models are downloaded outside the app too, so anything missing is checked again
+  const ready =
+    engineStatus?.installed && (mode === 'dictate' || engineStatus.translation === 'installed');
+  if (engine === 'local' && !ready) await refreshEngineStatus();
+
+  const state = useAppStore.getState();
+  return chooseRoute({
+    engine,
+    mode,
+    outputPrompt: state.outputPrompt,
+    hasSpeechKey: !!state.apiKeys[state.speechProvider],
+    hasTextKey: !!state.apiKeys[state.textProvider],
+    language: state.sourceLanguage,
+    status: state.engineStatus ?? NO_ENGINE,
+  });
+}
+
+function dictateLocally(
+  translate: boolean,
+  typeAtCursor: boolean,
+  stopRequested: Promise<void>
+): Promise<DictationResult> {
+  const { sourceLanguage, voiceCommands, setLiveText } = useAppStore.getState();
+  return runDictation(
+    {
+      listen: (handler) =>
+        listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
+      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate }),
+      stop: () => invoke('stop_dictation'),
+      type: typeText,
+      onListening,
+      onStopping,
+      onLiveText: (text) => {
+        setLiveText(text);
+        updateHud(useAppStore.getState().isRecording ? 'listening' : 'processing', text);
+      },
+    },
+    // Rust kills a hung engine after 30 s and frees the session with an error event. Giving
+    // up before that would make the next dictation fail with "Already dictating".
+    { translate, voiceCommands, typeAtCursor, timeoutMs: 35_000 },
+    stopRequested
+  );
+}
+
+function rewrite(text: string, language: string): Promise<string> {
+  const { apiKeys, textProvider, outputPrompt, customOutputFormats } = useAppStore.getState();
+  const account = { provider: textProvider, apiKey: apiKeys[textProvider] };
+  const template = customOutputFormats.find((f) => f.id === outputPrompt);
+  return processWithPrompt(text, account, language, outputPrompt, template).then((result) => result.text);
+}
+
+async function typeWhole(text: string): Promise<string | null> {
+  const typer = createTyper(typeText);
+  typer.update(text);
+  return typer.flush();
+}
+
+async function dictateWithTemplate(typeAtCursor: boolean, stopRequested: Promise<void>): Promise<DictationResult> {
+  const spoken = await dictateLocally(false, false, stopRequested);
+  if (spoken.error || !spoken.source.trim()) return spoken;
+  let output: string;
+  try {
+    output = await rewrite(spoken.source, useAppStore.getState().sourceLanguage);
+  } catch (err) {
+    return { ...spoken, error: err instanceof Error ? err.message : String(err) };
+  }
+  const typingError = typeAtCursor && output ? await typeWhole(output) : null;
+  return { ...spoken, output, typingError };
+}
+
+async function dictateInCloud(
+  typeAtCursor: boolean,
+  stopRequested: Promise<void>
+): Promise<DictationResult> {
+  const { apiKeys, speechProvider, sourceLanguage, voiceCommands, mode, outputPrompt } = useAppStore.getState();
+
+  await invoke('start_recording');
+  onListening();
+  await stopRequested;
+  onStopping();
+  const wav = await invoke<ArrayBuffer>('stop_recording');
+  const { text: source, detectedLanguage } = await transcribeAudio(
+    new Blob([wav], { type: 'audio/wav' }),
+    { provider: speechProvider, apiKey: apiKeys[speechProvider] },
+    sourceLanguage
+  );
+
+  let output = source;
+  try {
+    if (!source.trim()) {
+      output = '';
+    } else if (outputPrompt !== DEFAULT_OUTPUT) {
+      output = await rewrite(source, detectedLanguage);
+    } else if (mode === 'translate') {
+      // Cut the command out first, or its phrase would be translated away
+      const match = voiceCommands ? matchVoiceCommand(source) : null;
+      const text = match ? match.rest : source;
+      const translated = text && (await rewrite(text, detectedLanguage));
+      output = match ? `${match.command.command} ${translated}`.trim() : translated;
+    } else if (voiceCommands) {
+      output = applyVoiceCommand(source);
+    }
+  } catch (err) {
+    return { source, output: source, error: err instanceof Error ? err.message : String(err), typingError: null };
+  }
+
+  const typingError = typeAtCursor && output ? await typeWhole(output) : null;
+  return { source, output, error: null, typingError };
+}
+
+async function deliver(result: DictationResult) {
+  const { source, output, error } = result;
+  const { setResult, addToHistory, typeAtCursor, pasteWhenDone, autoPaste, autoSubmit, targetTerminal } =
+    useAppStore.getState();
+
+  if (!output.trim()) return fail(error ?? 'No speech was recognised. Please try again.');
+
+  setResult(source, output);
+  addToHistory(source, output);
+  // Copy before the done cue, so Cmd+V works the moment it sounds
+  // Nobody checks an automatic paste first, so like typed text it must not hold a line break
+  const pasting = typeAtCursor && pasteWhenDone;
+  await invoke('copy_text', { text: withoutControls(pasting ? singleLine(output) : output) });
+
+  if (error) return fail(`${error} The text so far was copied.`);
+
+  let { typingError } = result;
+  if (pasting) {
+    typingError = await pressKeys('paste').then(() => null, String);
+  }
+  if (typingError === 'accessibility') {
+    return fail(
+      'The text was copied but not inserted. Allow Voice Prompt in System Settings > Privacy & Security > Accessibility.'
+    );
+  }
+  if (typingError && typingError !== 'focus-changed') {
+    return fail(`The text was copied but not inserted: ${typingError}`);
+  }
+
+  sounds.done();
+  showHud(
+    'done',
+    !typingError
+      ? output
+      : pasteWhenDone
+        ? 'Copied. There was no other app to paste into.'
+        : 'Typing stopped when you took over. The full text was copied.'
+  );
+
+  if (!typeAtCursor && autoPaste && targetTerminal) {
+    await sendToTerminal(output, targetTerminal, autoSubmit).catch((err) =>
+      console.error('Auto-paste to terminal failed:', err)
+    );
+  }
+}
+
+async function dictate(stopRequested: Promise<void>) {
+  const { typeAtCursor, pasteWhenDone, clearCurrent, setLiveText, setRecording, setProcessing } =
+    useAppStore.getState();
+  // Started from our own window there is no cursor to type at, and a typed space would
+  // toggle the recording. Read before the first await, while it is still true.
+  const typing = typeAtCursor && !pasteWhenDone && !document.hasFocus();
+  clearCurrent();
+  try {
+    const route = await pickRoute();
+    if (route.via === 'none') return fail(route.reason);
+    const result =
+      route.via === 'local'
+        ? await (route.rewrite
+            ? dictateWithTemplate(typing, stopRequested)
+            : dictateLocally(route.translate, typing, stopRequested))
+        : await dictateInCloud(typing, stopRequested);
+    await deliver(result);
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err));
+  } finally {
+    setRecording(false);
+    setProcessing(false);
+    setLiveText('');
+  }
+}
+
+// Mounted once in App, so the global shortcut works whichever view is open (or none).
+// The record button, Space and the global shortcut all dispatch the same event.
+export function useDictation() {
+  const stop = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    void useAppStore.getState().refreshEngineStatus();
+
+    const toggle = () => {
+      // Set until the result is delivered, so extra presses while processing do nothing
+      if (stop.current) return stop.current();
+      const stopRequested = new Promise<void>((resolve) => (stop.current = resolve));
+      void dictate(stopRequested).finally(() => (stop.current = null));
+    };
+    window.addEventListener(TOGGLE_RECORDING_EVENT, toggle);
+    return () => {
+      window.removeEventListener(TOGGLE_RECORDING_EVENT, toggle);
+      stop.current?.();
+    };
+  }, []);
+}

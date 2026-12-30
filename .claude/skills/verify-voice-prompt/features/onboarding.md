@@ -2,15 +2,14 @@
 
 Shown on the first run only: no saved key and onboarding never finished.
 
-**Get there:** start with an empty profile. Steps: key, microphone, accessibility, done.
+**Get there:** start with an empty profile. Steps: language and engine, permissions, try it.
 
-**Drive:** the key field is found by its placeholder `sk-...`, everything else by button name.
-Journey: `onboarding-first-run`.
+**Drive:** everything by button name. The key field only shows when on-device speech is not
+available. Journey: `onboarding-first-run`.
 
-**Proof:** after "Start using Voice Prompt" and a reload, the main view shows "Click to record".
+**Proof:** after "Start using it" and a reload, the main view shows "Start dictation".
 
 **Watch for**
-- The accessibility step skips itself when permission is already granted, and always outside macOS.
-  The journey sets `accessibility: false` to see it.
+- The journey sets `accessibility: false` and an unsupported engine to see every control.
 - A rejected key and an unreachable network show different messages.
 - The journey fakes the macOS microphone prompt.

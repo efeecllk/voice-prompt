@@ -8,17 +8,20 @@ export default {
     const { page, shot } = app;
     await dictate(app);
     await page.reload();
-    const row = page.getByTitle('Copy English');
+    const history = page.getByRole('region', { name: 'History' });
+    const row = history.getByRole('listitem');
     await expect(row).toHaveCount(1);
-    await page.getByTitle('Add to favorites').click();
-    await page.getByRole('button', { name: /Favorites/ }).click();
+    await row.hover();
+    await row.getByRole('button', { name: 'Favorite' }).click();
+    await history.getByRole('button', { name: 'Favorites' }).click();
     await expect(row).toHaveCount(1);
     await shot('favorite');
-    await page.getByTitle('Remove from favorites').click();
-    await expect(page.getByText('No favorites yet')).toBeVisible();
-    await page.getByRole('button', { name: /^History/ }).click();
-    await page.getByRole('button', { name: /Clear/ }).click();
-    await expect(row).toHaveCount(0);
+    await row.hover();
+    await row.getByRole('button', { name: 'Favorite' }).click();
+    await expect(history.getByText('Star a result to keep it here.')).toBeVisible();
+    await history.getByRole('button', { name: 'Recent' }).click();
+    await history.getByRole('button', { name: 'Clear' }).click();
+    await expect(history).toHaveCount(0);
     await shot('cleared');
   },
 };

@@ -46,7 +46,7 @@ not a manifest or lockfile. Major versions and GitHub Actions updates wait for t
 `node scripts/land-deps.mjs` shows what it would do and changes nothing.
 
 The job itself fails when GitHub refuses the update from main, which it may do after a workflow file
-changed there. The owner then comments `@dependabot rebase` on it once.
+changed there. The owner then comments `@dependabot recreate` on it once.
 
 If an update stays red, fix it on a branch of your own. A commit on Dependabot's branch stops it from landing.
 

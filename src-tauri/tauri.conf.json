@@ -10,16 +10,32 @@
     "frontendDist": "../dist"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "title": "Voice Prompt",
         "label": "main",
-        "width": 360,
-        "height": 480,
+        "width": 380,
+        "height": 560,
         "resizable": false,
         "decorations": true,
         "visible": false,
         "alwaysOnTop": false,
+        "skipTaskbar": true
+      },
+      {
+        "title": "Voice Prompt",
+        "label": "hud",
+        "width": 440,
+        "height": 72,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "alwaysOnTop": true,
         "skipTaskbar": true
       }
     ],
