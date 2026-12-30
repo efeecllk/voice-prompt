@@ -124,8 +124,10 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
 export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks }) {
   const refusals = [...problemsWithTheRequest(pr, changes), ...problemsWithMain(mainChecks)];
   if (pr.author.login !== 'app/dependabot') refusals.push(`it is by ${pr.author.login}, not Dependabot`);
-  // Anyone can put any name on a commit. Only GitHub can sign one for its bots.
-  const others = commits.filter(({ author, verified }) => !verified || !DEPENDENCY_AUTHORS.includes(author));
+  // Anyone can name a bot as the author and sign with a key of their own. Only GitHub signs as web-flow.
+  const others = commits.filter(
+    ({ author, committer, verified }) => !verified || committer !== 'web-flow' || !DEPENDENCY_AUTHORS.includes(author)
+  );
   if (!commits.length || others.length) {
     refusals.push(`not every commit is a signed one by Dependabot: ${others.map(({ sha }) => sha.slice(0, 7)).join(', ')}`);
   }

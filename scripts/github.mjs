@@ -19,9 +19,10 @@ export function readPullRequest(number, extraFields = []) {
 }
 
 export const commitsOf = (number) =>
-  all(`pulls/${number}/commits`).map(({ sha, author, commit }) => ({
+  all(`pulls/${number}/commits`).map(({ sha, author, committer, commit }) => ({
     sha,
     author: author?.login,
+    committer: committer?.login,
     verified: commit.verification.verified,
   }));
 
