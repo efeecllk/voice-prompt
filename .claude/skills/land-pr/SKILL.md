@@ -41,7 +41,8 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
 
 Dependabot opens one pull request a week with the minor and patch updates of both npm and cargo.
 `land-dependencies.yml` runs hourly, brings it up to date with main, tests it and merges it when
-every check and main are green. It refuses anything else: another author's commit, or a file that is
+every check and main are green. A check that GitHub cancelled for lack of a runner it starts again.
+It refuses anything else: another author's commit, or a file that is
 not a manifest or lockfile. Major versions and GitHub Actions updates wait for the owner.
 `node scripts/land-deps.mjs` shows what it would do and changes nothing.
 

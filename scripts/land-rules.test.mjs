@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { decide, decideUpdate, REQUIRED_CHECKS } from './land-rules.mjs';
+import { cancelledRuns, decide, decideUpdate, onlyLackedARunner, REQUIRED_CHECKS } from './land-rules.mjs';
 
 const HEAD = 'a'.repeat(40);
 const verdict = (word, head = HEAD, authorAssociation = 'OWNER') => ({
@@ -183,4 +183,27 @@ test('an update is brought up to date and tested again before it lands', () => {
   assert.equal(update({}, { behindBy: 1 }).action, 'update');
   assert.equal(update({}, { headChecks: [] }).action, 'test');
   assert.equal(update({ statusCheckRollup: [] }).action, 'merge', 'checks it started are missing from the pull request');
+});
+
+test('a check that never got a runner is started again', () => {
+  const [first, ...others] = mainChecks.map((check) => ({ ...check, details_url: 'https://github.com/o/r/actions/runs/7/job/1' }));
+  const headChecks = [{ ...first, conclusion: 'cancelled' }, ...others];
+  assert.deepEqual(cancelledRuns(headChecks), ['7']);
+  assert.deepEqual(cancelledRuns([first, ...others]), []);
+  assert.deepEqual(cancelledRuns([{ ...headChecks[0], name: 'review' }]), [], 'nothing waits for it');
+  assert.equal(update({}, { headChecks }).action, 'rerun');
+  assert.equal(update({}, { headChecks, commits: [signed('someone')] }).action, 'leave');
+});
+
+test('nothing that ran gets a second try', () => {
+  const passed = { conclusion: 'success', runner_id: 5 };
+  const noRunner = { conclusion: 'cancelled', runner_id: 0 };
+  assert.equal(onlyLackedARunner([passed, noRunner, { conclusion: 'skipped', runner_id: 0 }]), true);
+  for (const [job, why] of [
+    [{ conclusion: 'failure', runner_id: 6 }, 'a rerun takes the failed jobs along'],
+    [{ conclusion: 'timed_out', runner_id: 6 }, 'it hung'],
+    [{ conclusion: 'cancelled', runner_id: 6 }, 'GitHub calls a job that ran into its time limit cancelled'],
+    [{ conclusion: null, runner_id: 6 }, 'the run is still going'],
+  ]) assert.equal(onlyLackedARunner([passed, noRunner, job]), false, why);
+  assert.equal(onlyLackedARunner([passed]), false);
 });

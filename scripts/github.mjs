@@ -4,6 +4,8 @@ export const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdi
 const checksOf = (sha) => all(`commits/${sha}/check-runs`).flatMap((page) => page.check_runs);
 const all = (path) => JSON.parse(gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/${path}?per_page=100`)).flat();
 
+export const jobsOf = (run) => all(`actions/runs/${run}/jobs`).flatMap((page) => page.jobs);
+
 export function readPullRequest(number, extraFields = []) {
   const fields = [
     'state', 'isDraft', 'isCrossRepository', 'baseRefName', 'headRefName', 'headRefOid', 'mergeable',
