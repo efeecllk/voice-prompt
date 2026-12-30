@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { decide, REQUIRED_CHECKS } from './land-rules.mjs';
+import { decide, decideUpdate, REQUIRED_CHECKS } from './land-rules.mjs';
 
 const HEAD = 'a'.repeat(40);
 const verdict = (word, head = HEAD, authorAssociation = 'OWNER') => ({
@@ -21,8 +22,9 @@ const good = (changes = {}) => ({
   changedFiles: 1,
   ...changes,
 });
+const mainChecks = REQUIRED_CHECKS.map((name) => ({ name, status: 'completed', conclusion: 'success' }));
 const refusals = ({ files = [{ filename: 'src/stores/appStore.ts' }], ...changes }, rest = {}) =>
-  decide({ pr: good({ changedFiles: files.length, ...changes }), files, behindBy: 0, ...rest });
+  decide({ pr: good({ changedFiles: files.length, ...changes }), files, behindBy: 0, mainChecks, ...rest });
 const refuses = (changes, pattern, rest) => assert.match(refusals(changes, rest).join('\n'), pattern);
 
 test('lands a green, verified pull request', () => assert.deepEqual(refusals({}), []));
@@ -42,6 +44,22 @@ test('needs every required check to have really passed', () => {
   refuses({ statusCheckRollup: [{ ...checks[0], conclusion: 'SKIPPED' }, ...checks.slice(1)] }, /was skipped/);
   refuses({ statusCheckRollup: [{ ...checks[0], conclusion: '', status: 'IN_PROGRESS' }, ...checks.slice(1)] }, /IN_PROGRESS/);
   refuses({ statusCheckRollup: [...checks, { name: 'extra', conclusion: 'FAILURE' }] }, /"extra" is FAILURE/);
+});
+
+test('waits for main to be green, even with approval', () => {
+  const macos = (change) => ({ mainChecks: [{ ...mainChecks[0], ...change }, ...mainChecks.slice(1)] });
+  refuses({}, /main is not green: "build \(macos-latest\)" is cancelled/, macos({ conclusion: 'cancelled' }));
+  refuses({}, /is failure/, { ...macos({ conclusion: 'failure' }), ownerApproved: 'yes' });
+  refuses({}, /is skipped/, macos({ conclusion: 'skipped' }));
+  refuses({}, /is in_progress/, macos({ status: 'in_progress', conclusion: null }));
+  refuses({}, /has not run/, { mainChecks: mainChecks.slice(1) });
+  refuses({}, /is failure/, { mainChecks: [{ ...mainChecks[0], conclusion: 'failure' }, ...mainChecks] });
+  assert.deepEqual(refusals({}, { mainChecks: [...mainChecks, { name: 'publish', conclusion: 'failure' }] }), []);
+});
+
+test('a release upload cannot pass for a required check', () => {
+  const build = readFileSync('.github/workflows/release.yml', 'utf8').match(/^  build:\n(?: {4}.*\n|\n)+/m)[0];
+  assert.match(build, /^    name: release \(/m);
 });
 
 test('refuses drafts, forks, other bases, conflicts and stale branches', () => {
@@ -118,4 +136,51 @@ test('the hook blocks direct merges, asks before an approval, and ignores the re
     'grep -rn "gh pr merge" .claude',
     'git commit -m "explain gh pr merge"',
   ]) assert.equal(run(command), 'pass', command);
+});
+
+const signed = (author, verified = true, committer = 'web-flow') => ({ sha: HEAD, author, committer, verified });
+const update = ({ files = [{ filename: 'pnpm-lock.yaml' }, { filename: 'src-tauri/Cargo.lock' }], ...changes } = {}, rest = {}) =>
+  decideUpdate({
+    pr: good({ author: { login: 'app/dependabot' }, comments: [], changedFiles: files.length, ...changes }),
+    files,
+    commits: [signed('dependabot[bot]'), signed('github-actions[bot]')],
+    behindBy: 0,
+    mainChecks,
+    headChecks: mainChecks,
+    ...rest,
+  });
+const leaves = (changes, pattern, rest) => {
+  const { action, refusals } = update(changes, rest);
+  assert.equal(action, 'leave');
+  assert.match(refusals.join('\n'), pattern);
+};
+
+test('a green Dependabot update lands without a verdict', () => assert.equal(update().action, 'merge'));
+
+test('only Dependabot, and only its dependency files, land that way', () => {
+  leaves({ author: { login: 'someone' } }, /not Dependabot/);
+  for (const commits of [[signed('dependabot[bot]'), signed('someone')], [signed('dependabot[bot]', false)], [signed('dependabot[bot]', true, 'someone')], [signed(undefined)], []]) {
+    leaves({}, /not every commit/, { commits });
+  }
+  for (const path of ['src/App.tsx', '.github/workflows/ci.yml', 'eslint-suppressions.json', 'package.json.mjs']) {
+    leaves({ files: [{ filename: 'package.json' }, { filename: path }] }, /more than dependencies/);
+  }
+  leaves({ files: [{ filename: 'package.json', previous_filename: 'src/x.ts' }] }, /more than dependencies/);
+  leaves({ changedFiles: 9 }, /went unchecked/);
+  leaves({ isCrossRepository: true }, /fork/);
+});
+
+test('an update waits for its own checks and for main', () => {
+  const [first, ...others] = mainChecks;
+  leaves({}, /is FAILURE/, { headChecks: [{ ...first, conclusion: 'failure' }, ...others] });
+  leaves({}, /is QUEUED/, { headChecks: [{ ...first, conclusion: null, status: 'queued' }, ...others] });
+  leaves({}, /was skipped/, { headChecks: [{ ...first, conclusion: 'skipped' }, ...others] });
+  leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1) });
+  leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1), behindBy: 2 });
+});
+
+test('an update is brought up to date and tested again before it lands', () => {
+  assert.equal(update({}, { behindBy: 1 }).action, 'update');
+  assert.equal(update({}, { headChecks: [] }).action, 'test');
+  assert.equal(update({ statusCheckRollup: [] }).action, 'merge', 'checks it started are missing from the pull request');
 });

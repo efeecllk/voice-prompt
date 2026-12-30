@@ -78,6 +78,12 @@ from commit messages (`feat` bumps minor, `fix` bumps patch). Merging that PR bu
 and publishes every platform and updates the Homebrew tap. Don't bump versions or push tags
 by hand.
 
+## Dependency Updates
+
+Dependabot opens one pull request a week with the minor and patch updates of both npm and cargo.
+It merges itself once every check passes. Major versions and GitHub Actions updates are merged by
+hand.
+
 ## Tech Stack
 
 Understanding the stack helps with contributions:
