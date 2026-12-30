@@ -47,7 +47,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install Rust stable
@@ -60,6 +60,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Frontend tests
+        run: pnpm test
 
       # Runs `pnpm build` (type-check + dist/) and compiles the Rust side. Going through
       # the tauri CLI rather than cargo also fails on mismatched Rust/npm plugin versions,
