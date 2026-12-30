@@ -75,9 +75,10 @@ Homebrew users can also run `brew upgrade --cask voice-prompt`.
 2. Press `Cmd/Ctrl + Shift + Space` and talk.
 3. Press it again to stop.
 
-With the on-device engine the text is typed **while you speak** and corrected in place as the recogniser changes its mind. An overlay at the top of the screen, also over full-screen apps, shows everything you have said. It grows with the text and scrolls once it is full:
+With the on-device engine the text is typed **while you speak** and corrected in place as the recogniser changes its mind. An overlay at the top of the screen, also over full-screen apps, shows what the app is doing and everything you have said. It is light in dark mode and dark in light mode, so it stands out. It grows with the text and scrolls once it is full:
 
-<img width="440" alt="Overlay with a waveform and the words being spoken" src="docs/images/overlay.png" />
+<img width="380" alt="In dark mode the overlay is white" src="docs/images/overlay-dark-mode.png" />
+<img width="380" alt="In light mode the overlay is dark" src="docs/images/overlay-light-mode.png" />
 
 - **It never presses Enter while typing at the cursor**, so nothing is submitted until you do it.
 - **It gets out of your way.** Type, click or switch to another app while it is typing and it stops, then copies the full text to the clipboard.
@@ -89,15 +90,15 @@ Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. No
 
 ### Two speech engines
 
-| | On-device | OpenAI |
+| | On-device | Cloud |
 |---|---|---|
 | Works on | macOS 26 or newer | macOS, Windows, Linux |
 | API key | Not needed | Your own key |
-| Your voice | Stays on your Mac | Is sent to OpenAI |
+| Your voice | Stays on your Mac | Is sent to OpenAI or Groq |
 | Text appears | While you speak | After you stop |
-| Cost | Free | See [API costs](#api-costs) |
+| Cost | Free | See [API keys](#api-keys) |
 
-The on-device engine uses the speech models built into macOS. If the model for your language is missing, Voice Prompt offers to download it. It never switches to OpenAI on its own.
+The on-device engine uses the speech models built into macOS. If the model for your language is missing, Voice Prompt offers to download it. It never switches to the cloud on its own.
 
 Translating on-device needs Apple's language pack. Voice Prompt offers the download during setup and in Settings; it is a few hundred megabytes and only needed once.
 
@@ -122,9 +123,10 @@ Phrases count only at the start of what you say. Commands that take no text need
 
 ### And also
 
-- **History and favorites**: the last 20 results, with copy and star
-- **Send to terminal** (macOS and Linux): paste a result into Ghostty, Warp, iTerm2, Terminal.app and common Linux terminals, optionally on its own and followed by Enter
-- **Prompt templates** (Settings → Advanced): have OpenAI rewrite what you say. Includes the Ralph loop template, and you can write your own or describe one out loud
+- **History and favorites**: the last 20 results, plus every favorite
+- **Insert at your cursor**: the button next to Copy goes back to the app you were in and pastes a past result there
+- **Send to terminal** (macOS and Linux): have every result pasted into Ghostty, Warp, iTerm2, Terminal.app or a common Linux terminal, optionally followed by Enter
+- **Prompt templates** (Settings → Advanced): have an AI model rewrite what you say. With the on-device engine only the text is sent, never the recording. Includes the Ralph loop template, and you can write your own or describe one out loud
 - **My prompts** (Settings → Advanced): a library for results worth keeping
 - **Light and dark**, launch at login, signed automatic updates
 
@@ -150,31 +152,30 @@ Wayland does not tell apps which window is in front, so there the text goes to w
 
 ---
 
-## OpenAI
+## API keys
 
-Only needed for the OpenAI engine and for prompt templates.
+Only needed for the cloud engine and for prompt templates. Choose the services under **Settings → AI services**, follow **Get a key** and paste it. Voice Prompt checks a key before saving it.
 
-1. Get a key from [platform.openai.com](https://platform.openai.com/api-keys)
-2. Paste it under Settings → Advanced
+| Service | Speech to text | Translation and templates | Get a key |
+|---|---|---|---|
+| OpenAI | `gpt-transcribe`, about $0.27 per hour | `gpt-6-luna` | [platform.openai.com](https://platform.openai.com/api-keys) |
+| Groq | `whisper-large-v3-turbo`, about $0.04 per hour | `openai/gpt-oss-20b` | [console.groq.com](https://console.groq.com/keys) |
+| Claude | Not available | `claude-haiku-5-5` | [platform.claude.com](https://platform.claude.com/keys/api-keys) |
+| Gemini | Not available | `gemini-3.5-flash-lite` | [aistudio.google.com](https://aistudio.google.com/apikey) |
 
-The key is stored in the app's settings file on your computer and is only sent to OpenAI.
+You can mix them, such as Groq for speech and Claude for text. Translating one dictation costs a small fraction of a cent. Prices are from December 2026, so check the service's own page. Groq bills at least 10 seconds per recording. Google may use what you send on Gemini's free tier to improve its products.
 
-### API costs
-
-| Service | Cost |
-|---------|------|
-| gpt-transcribe (speech to text) | ~$0.0045/minute |
-| GPT-4.1-nano (translation and templates) | ~$0.0001/request |
+Keys are stored in the app's settings file on your computer, and each one is only sent to its own service.
 
 ---
 
 ## Supported languages
 
-On-device availability depends on what Apple offers for your version of macOS. OpenAI supports all of these.
+On-device availability depends on what Apple offers for your version of macOS. The cloud engine supports all of these.
 
 | Language | Code | Language | Code |
 |----------|------|----------|------|
-| Auto-detect (OpenAI only) | auto | Korean | ko |
+| Auto-detect (cloud only) | auto | Korean | ko |
 | Turkish | tr | Chinese | zh |
 | English | en | Arabic | ar |
 | Spanish | es | Hindi | hi |
@@ -210,7 +211,7 @@ pnpm tauri build    # production build
 | App | Tauri 2, Rust |
 | Interface | React 18, TypeScript, Tailwind CSS, Zustand |
 | On-device speech | Swift sidecar using Apple's SpeechAnalyzer and Translation |
-| Cloud speech and text | OpenAI gpt-transcribe, GPT-4.1-nano |
+| Cloud speech and text | OpenAI, Groq, Claude, Gemini |
 
 ---
 
@@ -222,7 +223,7 @@ pnpm tauri build    # production build
 
 **There is no punctuation.** Apple's recogniser does not add any for some languages, Turkish included. Claude understands it fine without.
 
-**On-device is not available.** It needs macOS 26 or newer and a language Apple supports. Use the OpenAI engine otherwise.
+**On-device is not available.** It needs macOS 26 or newer and a language Apple supports. Use the cloud engine otherwise.
 
 **No sound is recorded.** Check the microphone permission: System Settings → Privacy & Security → Microphone on macOS, Settings → Privacy → Microphone on Windows. On Linux, check the default input device.
 

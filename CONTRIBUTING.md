@@ -64,7 +64,7 @@ pnpm tauri build
 ## Pull Request Guidelines
 
 1. **Test locally** - Ensure your changes work on your platform
-2. **Check the build** - `pnpm lint`, `pnpm build`, `pnpm test`, `pnpm verify`, and `cargo clippy` in `src-tauri/` for Rust changes (CI runs both on macOS, Windows and Linux)
+2. **Check the build** - `pnpm lint`, `pnpm build`, `pnpm test`, `pnpm verify`, and `cargo clippy` in `src-tauri/` for Rust changes (CI builds on macOS, Windows and Linux)
 3. **Keep PRs focused** - One issue/feature per PR
 4. **Write clear descriptions** - Explain what changed and why
 5. **Update documentation** - If your change affects user-facing features
@@ -90,7 +90,7 @@ Understanding the stack helps with contributions:
 | State | Zustand |
 | Backend | Rust |
 | On-device speech | Swift (SpeechAnalyzer) |
-| APIs | OpenAI gpt-transcribe & GPT |
+| APIs | OpenAI, Groq, Claude, Gemini (`src/lib/providers.ts`) |
 
 ## AI-Generated Code Policy
 

@@ -4,7 +4,7 @@
 overlay after a dictation.
 
 **Drive:** the language list is a listbox: click "Spoken language: …", then the option.
-Journey: `settings-language-reaches-openai`.
+The AI services are plain selects. Journeys: `settings-language-reaches-openai`, `cloud-services`.
 
 **Proof:** after a reload, the next transcription request uses the new language.
 

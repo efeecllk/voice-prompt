@@ -18,14 +18,15 @@ We take all security reports seriously and will respond promptly.
 
 ### Data Privacy
 
-- With the on-device engine, voice and text never leave the computer
-- With the OpenAI engine or a prompt template, recordings and text are sent to OpenAI
+- With the on-device engine, voice never leaves the computer, and text only does if you pick a prompt template
+- With the cloud engine, recordings go to the speech service you chose, and text to the text service you chose
+- API keys are stored unencrypted in the app's settings file, and each is only sent to its own service
 - History and favorites are stored locally on your device
 
 ### Network Security
 
 - All API communications use HTTPS/TLS encryption
-- The app connects to `api.openai.com` when OpenAI is used, and to GitHub to check for updates
+- The app connects to the services you chose (`api.openai.com`, `api.groq.com`, `api.anthropic.com` or `generativelanguage.googleapis.com`), and to GitHub to check for updates
 
 ## Responsible Disclosure
 

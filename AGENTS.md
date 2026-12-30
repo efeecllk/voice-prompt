@@ -1,8 +1,8 @@
 # Voice Prompt: notes for agents
 
 Tauri v2 tray app: React/TypeScript frontend in `src/`, Rust backend in `src-tauri/`.
-Types what you say at the cursor, using an on-device speech engine (macOS 26+) or the
-OpenAI API, and turns spoken phrases into Claude Code commands.
+Types what you say at the cursor, using an on-device speech engine (macOS 26+) or a
+cloud API, and turns spoken phrases into Claude Code commands.
 
 ## Commands
 
@@ -32,7 +32,7 @@ Use pnpm, never npm.
   cannot reach (microphone, tray, typing into a terminal) run the app.
 - Changes land as `.claude/skills/land-pr/SKILL.md` describes: a second agent verifies, then
   `node scripts/land-pr.mjs <number>` merges. Nothing else merges to main.
-- In `src/`, CI rejects new effects, new comments, network calls outside `src/lib/openai.ts`,
+- In `src/`, CI rejects new effects, new comments, network calls outside `src/lib/cloud.ts`,
   and imports that point up a layer. `eslint-suppressions.json` holds the violations from before
   the rules. It only shrinks: after removing some, run `pnpm lint --prune-suppressions`.
 
@@ -43,7 +43,8 @@ Use pnpm, never npm.
 
 ## Where things are
 
-- `src/lib/openai.ts`: transcription (`gpt-transcribe`) and chat calls
+- `src/lib/providers.ts`: the AI services, their models and key pages
+- `src/lib/cloud.ts`: transcription and chat calls to those services
 - `src/hooks/useDictation.ts`: runs a dictation; its logic is in `src/lib/dictationSession.ts`
 - `src/lib/voiceCommands.ts`: spoken phrases and the commands they become
 - `src-tauri/engine/main.swift`: speech engine sidecar, compiled by `build.rs`
