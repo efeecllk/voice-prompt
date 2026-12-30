@@ -24,7 +24,7 @@ VERIFY_BROWSER=chrome pnpm verify use the installed Chrome instead of downloadin
 First time with WebKit, the engine the app uses on macOS and Linux: `pnpm exec playwright install webkit`.
 
 Each run picks a free port and a clean profile, so runs do not collide with each other, with
-`pnpm tauri dev`, or with the installed app. It needs no API key and never calls OpenAI.
+`pnpm tauri dev`, or with the installed app. It needs no API key and never calls an AI service.
 Screenshots and every native call and request go to `.verify/<time>/`. Open the screenshots.
 
 ## What is real and what is not
@@ -33,7 +33,7 @@ Screenshots and every native call and request go to `.verify/<time>/`. Open the 
 |---|---|---|
 | React, store, plugin packages | real | real |
 | Rust commands, permissions, settings file | replaced in `app.mjs` | real, on Linux |
-| OpenAI | replaced | not called |
+| AI services | replaced | not called |
 | Microphone, typing into a terminal, tray, shortcut in the OS | not covered | not covered |
 
 A command missing from `generate_handler!`, an unexpected host or an uncaught error fails the run.

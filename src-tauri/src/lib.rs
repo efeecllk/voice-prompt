@@ -1,9 +1,12 @@
+mod audio;
+mod dictation;
 mod recorder;
+mod typing;
 
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, PhysicalPosition,
+    AppHandle, Emitter, Manager, PhysicalPosition,
 };
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
@@ -18,7 +21,7 @@ use objc::{msg_send, sel, sel_impl, runtime::Object};
 #[cfg(target_os = "windows")]
 use windows::Win32::UI::WindowsAndMessaging::{
     SetWindowPos, SetForegroundWindow, ShowWindow,
-    HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_SHOW,
+    HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOW, SW_SHOWNOACTIVATE,
 };
 
 // macOS NSWindow constants
@@ -47,6 +50,30 @@ fn configure_macos_window(window: &tauri::WebviewWindow) {
 
             // Set window level to popup menu level (appears over fullscreen apps)
             let _: () = msg_send![ns_win, setLevel: NS_POPUP_MENU_WINDOW_LEVEL];
+        }
+    }
+}
+
+// Clicking or scrolling the overlay must not activate this app, or the one being typed into
+// loses focus. Only an NSPanel can have that style, and Tauri creates plain windows. Changing
+// the class is safe because NSPanel adds no storage of its own to NSWindow.
+#[cfg(target_os = "macos")]
+fn make_nonactivating_panel(window: &tauri::WebviewWindow) {
+    use objc::class;
+    const NONACTIVATING_PANEL: u64 = 1 << 7;
+    // Part of the Objective-C runtime the objc crate links, which has no binding for it
+    extern "C" {
+        fn object_setClass(object: *mut Object, class: *const objc::runtime::Class) -> *const objc::runtime::Class;
+    }
+
+    if let Ok(ns_window) = window.ns_window() {
+        let ns_window = ns_window as *mut Object;
+        unsafe {
+            object_setClass(ns_window, class!(NSPanel));
+            let style: u64 = msg_send![ns_window, styleMask];
+            let _: () = msg_send![ns_window, setStyleMask: style | NONACTIVATING_PANEL];
+            // Panels hide with their app by default, and this app is never the active one
+            let _: () = msg_send![ns_window, setHidesOnDeactivate: objc::runtime::NO];
         }
     }
 }
@@ -146,7 +173,8 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    #[allow(unused_mut)]
+    let mut app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
@@ -159,10 +187,14 @@ pub fn run() {
             None,
         ))
         .manage(recorder::Recording::default())
+        .manage(dictation::Dictation::default())
+        .manage(typing::Target::default())
         .setup(|app| {
             // Create tray menu
             let quit_item = MenuItem::with_id(app, "quit", "Quit Voice Prompt", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&quit_item])?;
+            let open_item = MenuItem::with_id(app, "open", "Open Voice Prompt", true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open_item, &settings_item, &quit_item])?;
 
             // Create tray icon - use platform-specific icon
             #[cfg(target_os = "macos")]
@@ -188,6 +220,12 @@ pub fn run() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| {
+                    if event.id == "open" {
+                        open_app(app.clone());
+                    }
+                    if event.id == "settings" {
+                        open_settings(app.clone());
+                    }
                     if event.id == "quit" {
                         let confirmed = app
                             .dialog()
@@ -216,7 +254,7 @@ pub fn run() {
                                 let _ = window.hide();
                             } else {
                                 // Position window below tray icon
-                                let width = 360.0;
+                                let width = window.outer_size().map_or(380.0, |size| size.width as f64);
                                 let x = (position.x - width / 2.0).max(0.0);
                                 let y = position.y + 5.0;
                                 show_window(&window, Some((x, y)));
@@ -226,14 +264,15 @@ pub fn run() {
                 })
                 .build(app)?;
 
-            // Hide from dock on macOS
+            // Keep the hidden windows' pages running
             #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-
-            // Keep the hidden window's page running
-            #[cfg(target_os = "macos")]
-            if let Some(window) = app.get_webview_window("main") {
+            for window in app.webview_windows().values() {
                 let _ = window.with_webview(|webview| keep_webview_awake(webview.inner()));
+            }
+
+            #[cfg(target_os = "macos")]
+            if let Some(hud) = app.get_webview_window("hud") {
+                make_nonactivating_panel(&hud);
             }
 
             // On Linux, keep the app visible in taskbar as a fallback
@@ -245,7 +284,27 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![hide_window, check_accessibility, copy_text, detect_terminals, send_to_terminal, recorder::start_recording, recorder::stop_recording])
+        .invoke_handler(tauri::generate_handler![
+            hide_window,
+            open_app,
+            open_settings,
+            set_hud,
+            resize_hud,
+            check_accessibility,
+            copy_text,
+            detect_terminals,
+            send_to_terminal,
+            recorder::start_recording,
+            recorder::stop_recording,
+            dictation::engine_status,
+            dictation::install_engine_model,
+            dictation::start_dictation,
+            dictation::stop_dictation,
+            dictation::install_translation,
+            typing::type_text,
+            typing::paste,
+            typing::paste_into_last_app
+        ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 // Prevent default close behavior
@@ -268,8 +327,37 @@ pub fn run() {
                 }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    // Hide from the Dock. This has to happen before run() creates the windows: macOS never
+    // shows a window over another app's full-screen space if it was created while its own
+    // app was a regular one.
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
+    app.run(|_app, _event| {
+        // Opened again from Finder, Spotlight or Launchpad: the menu bar icon may be hidden
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            open_app(_app.clone());
+        }
+    });
+}
+
+// For when there was no click on the tray icon to place the window at
+#[tauri::command]
+fn open_app(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.center();
+        show_window(&window, None);
+    }
+}
+
+#[tauri::command]
+fn open_settings(app: AppHandle) {
+    let _ = app.emit("open-settings", ());
+    open_app(app);
 }
 
 // Command to hide window before sending to terminal
@@ -278,7 +366,87 @@ fn hide_window(window: tauri::WebviewWindow) {
     let _ = window.hide();
 }
 
-// Send-to-terminal posts synthetic keystrokes, which macOS silently drops unless the app
+// Shows or hides the dictation overlay. Not async, so it runs on the main thread, which the
+// AppKit calls need.
+#[tauri::command]
+fn set_hud(app: AppHandle, visible: bool) {
+    let Some(hud) = app.get_webview_window("hud") else {
+        return;
+    };
+    if visible {
+        position_hud(&hud);
+    }
+
+    // Tauri's show() would make it the key window
+    #[cfg(target_os = "macos")]
+    if visible {
+        configure_macos_window(&hud);
+        if let Ok(ns_window) = hud.ns_window() {
+            let _: () = unsafe { msg_send![ns_window as *mut Object, orderFrontRegardless] };
+        }
+    } else {
+        let _ = hud.hide();
+    }
+
+    // Tauri's show() would activate it. Hiding has to bypass Tauri too, which still
+    // considers the window hidden and would do nothing.
+    #[cfg(target_os = "windows")]
+    if let Ok(hwnd) = hud.hwnd() {
+        let hwnd = windows::Win32::Foundation::HWND(hwnd.0);
+        let _ = unsafe { ShowWindow(hwnd, if visible { SW_SHOWNOACTIVATE } else { SW_HIDE }) };
+    }
+
+    #[cfg(target_os = "linux")]
+    let _ = if visible { hud.show() } else { hud.hide() };
+}
+
+// The overlay grows with its text. It reports the height it needs, and its top edge stays put.
+#[tauri::command]
+fn resize_hud(app: AppHandle, height: f64) {
+    let Some(hud) = app.get_webview_window("hud") else {
+        return;
+    };
+    let position = hud.outer_position();
+    let _ = hud.set_size(tauri::LogicalSize::new(440.0, height));
+    if let Ok(position) = position {
+        let _ = hud.set_position(position);
+    }
+}
+
+// Top centre of the screen the pointer is on, below the menu bar
+fn position_hud(hud: &tauri::WebviewWindow) {
+    const WIDTH: f64 = 440.0;
+
+    let primary = hud.primary_monitor().ok().flatten();
+    // On macOS the pointer comes scaled by the primary screen's factor while monitors are
+    // looked up in unscaled points
+    let pointer_scale = match &primary {
+        Some(monitor) if cfg!(target_os = "macos") => monitor.scale_factor(),
+        _ => 1.0,
+    };
+    let active = hud
+        .cursor_position()
+        .and_then(|p| hud.monitor_from_point(p.x / pointer_scale, p.y / pointer_scale))
+        .ok()
+        .flatten();
+    let Some(monitor) = active.or(primary) else {
+        return;
+    };
+
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let x = area.position.x as f64 + (area.size.width as f64 - WIDTH * scale) / 2.0;
+    let y = area.position.y as f64;
+
+    // macOS would convert physical positions with the scale of the screen the window is
+    // still on, so undo the scaling here
+    #[cfg(target_os = "macos")]
+    let _ = hud.set_position(tauri::LogicalPosition::new(x / scale, y / scale));
+    #[cfg(not(target_os = "macos"))]
+    let _ = hud.set_position(PhysicalPosition::new(x, y));
+}
+
+// Send-to-terminal and typing at the cursor post synthetic keystrokes, which macOS silently drops unless the app
 // has Accessibility permission. With `prompt`, macOS shows its permission dialog and adds
 // the app to the Accessibility list, so the user only has to flip the switch.
 #[tauri::command]
@@ -438,13 +606,17 @@ fn activate_target_app(app_name: &str) -> Result<(), String> {
     }
 }
 
+// Marks the key events this app posts, to tell them from the user's
+#[cfg(target_os = "macos")]
+const OWN_EVENT: i64 = 0x766f_6963;
+
 #[cfg(target_os = "macos")]
 fn post_key_event(
     virtual_key: core_graphics::event::CGKeyCode,
     key_down: bool,
     flags: core_graphics::event::CGEventFlags,
 ) -> Result<(), String> {
-    use core_graphics::event::{CGEvent, CGEventTapLocation};
+    use core_graphics::event::{CGEvent, CGEventTapLocation, EventField};
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
     let source = CGEventSource::new(CGEventSourceStateID::HIDSystemState)
@@ -454,6 +626,7 @@ fn post_key_event(
         .map_err(|()| format!("Failed to create keyboard event (key={:#x}, down={})", virtual_key, key_down))?;
 
     event.set_flags(flags);
+    event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, OWN_EVENT);
     event.post(CGEventTapLocation::HID);
     Ok(())
 }

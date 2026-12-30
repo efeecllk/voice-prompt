@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { check, Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
+import { Button, Notice } from './ui';
 
 // Checks the latest GitHub release once at startup; renders nothing unless a newer
 // signed build exists.
@@ -26,15 +27,16 @@ export default function UpdateBanner() {
   };
 
   return (
-    <div className="flex items-center justify-between gap-2 px-4 py-2 bg-accent-50 dark:bg-accent-900/20 border-b border-accent-200/50 dark:border-accent-800/30 text-xs">
-      <span className="text-surface-700 dark:text-surface-200">Version {update.version} is available</span>
-      <button
-        onClick={handleInstall}
-        disabled={installing}
-        className="px-2.5 py-1 rounded-md bg-surface-900 dark:bg-surface-100 text-white dark:text-surface-900 font-medium disabled:opacity-50"
+    <div className="px-3 pt-3">
+      <Notice
+        action={
+          <Button variant="primary" onClick={handleInstall} disabled={installing}>
+            {installing ? 'Updating…' : 'Update and restart'}
+          </Button>
+        }
       >
-        {installing ? 'Updating…' : 'Update & restart'}
-      </button>
+        Version {update.version} is ready.
+      </Notice>
     </div>
   );
 }

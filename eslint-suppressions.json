@@ -1,70 +1,46 @@
 {
   "src/App.tsx": {
     "app/no-comments": {
-      "count": 12
+      "count": 13
     },
     "app/no-effect": {
-      "count": 4
+      "count": 5
+    }
+  },
+  "src/components/Caret.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/DictationPanel.tsx": {
+    "app/no-comments": {
+      "count": 2
+    },
+    "app/no-effect": {
+      "count": 1
     }
   },
   "src/components/History.tsx": {
     "app/no-comments": {
-      "count": 6
-    },
-    "app/no-effect": {
-      "count": 1
+      "count": 2
     }
   },
-  "src/components/LanguageSelect.tsx": {
+  "src/components/Hud.tsx": {
     "app/no-comments": {
-      "count": 1
+      "count": 5
+    },
+    "app/no-effect": {
+      "count": 2
     }
   },
   "src/components/MainView.tsx": {
     "app/no-comments": {
-      "count": 9
-    }
-  },
-  "src/components/MyPrompts.tsx": {
-    "app/no-comments": {
-      "count": 14
+      "count": 1
     }
   },
   "src/components/Onboarding.tsx": {
     "app/no-comments": {
-      "count": 5
-    },
-    "app/no-effect": {
-      "count": 3
-    }
-  },
-  "src/components/PromptSelect.tsx": {
-    "app/no-comments": {
-      "count": 4
-    }
-  },
-  "src/components/Recorder.tsx": {
-    "app/no-comments": {
-      "count": 9
-    },
-    "app/no-effect": {
       "count": 1
-    }
-  },
-  "src/components/ResultCard.tsx": {
-    "app/no-comments": {
-      "count": 5
-    },
-    "app/no-effect": {
-      "count": 1
-    }
-  },
-  "src/components/Settings.tsx": {
-    "app/no-comments": {
-      "count": 35
-    },
-    "app/no-effect": {
-      "count": 2
     }
   },
   "src/components/UpdateBanner.tsx": {
@@ -75,14 +51,68 @@
       "count": 1
     }
   },
+  "src/components/Waveform.tsx": {
+    "app/no-comments": {
+      "count": 3
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/hooks.ts": {
+    "app/no-comments": {
+      "count": 7
+    },
+    "app/no-effect": {
+      "count": 3
+    }
+  },
   "src/components/icons/index.tsx": {
     "app/no-comments": {
       "count": 24
     }
   },
-  "src/hooks/useAudioRecorder.ts": {
+  "src/components/settings/AdvancedSection.tsx": {
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/settings/ApiKeyField.tsx": {
     "app/no-comments": {
-      "count": 10
+      "count": 1
+    }
+  },
+  "src/components/settings/PromptLibrary.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/settings/TerminalSection.tsx": {
+    "app/no-comments": {
+      "count": 1
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/settings/VoiceFill.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/ui.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/useEngineInstall.ts": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/hooks/useDictation.ts": {
+    "app/no-comments": {
+      "count": 13
     },
     "app/no-effect": {
       "count": 1
@@ -96,22 +126,42 @@
       "count": 1
     }
   },
-  "src/hooks/useMicRecorder.ts": {
+  "src/lib/cloud.ts": {
     "app/no-comments": {
-      "count": 4
-    }
-  },
-  "src/lib/openai.ts": {
-    "app/no-comments": {
-      "count": 7
+      "count": 6
     },
     "no-restricted-imports": {
       "count": 1
     }
   },
-  "src/lib/secureStorage.ts": {
+  "src/lib/dictationSession.test.ts": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/lib/dictationSession.ts": {
+    "app/no-comments": {
+      "count": 12
+    }
+  },
+  "src/lib/engine.ts": {
+    "app/no-comments": {
+      "count": 7
+    }
+  },
+  "src/lib/liveText.test.ts": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/lib/liveText.ts": {
     "app/no-comments": {
       "count": 5
+    }
+  },
+  "src/lib/secureStorage.ts": {
+    "app/no-comments": {
+      "count": 2
     }
   },
   "src/lib/sounds.ts": {
@@ -124,9 +174,24 @@
       "count": 1
     }
   },
+  "src/lib/voiceCommands.test.ts": {
+    "app/no-comments": {
+      "count": 2
+    }
+  },
+  "src/lib/voiceCommands.ts": {
+    "app/no-comments": {
+      "count": 12
+    }
+  },
+  "src/main.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
   "src/stores/appStore.ts": {
     "app/no-comments": {
-      "count": 15
+      "count": 21
     }
   }
 }

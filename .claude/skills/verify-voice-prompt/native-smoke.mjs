@@ -77,7 +77,7 @@ try {
   await until('WebKitWebDriver', () => call('GET', '/status'));
 
   app = await launch();
-  await until('onboarding', async () => (await app.text()).includes('Connect OpenAI'));
+  await until('onboarding', async () => (await app.text()).includes('Speak, and it types'));
   await sleep(1000);
   await app.shot('first-run');
 
@@ -93,7 +93,7 @@ try {
   await sleep(1000);
 
   app = await launch();
-  await until('the main view with the saved key', async () => (await app.text()).includes('Click to record'));
+  await until('the main view with the saved key', async () => (await app.text()).includes('Voice commands'));
   await app.shot('second-run');
   await app.quit();
   console.log('PASS  native-smoke');

@@ -382,8 +382,7 @@ export function PlusIcon({ size = 24, ...props }: IconProps) {
 }
 
 /**
- * App Logo - Hand waving with speech bubble and signal waves
- * Matches the app icon design
+ * App Logo - A waveform next to a text caret
  */
 export function AppLogoIcon({ size = 24, ...props }: IconProps) {
   return (
@@ -393,28 +392,14 @@ export function AppLogoIcon({ size = 24, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       {...props}
     >
-      {/* Signal waves at top */}
-      <path d="M8 5c0 0 2-1.5 4.5-1.5S17 5 17 5" />
-      <path d="M9.5 7.5c0 0 1.2-1 3-1s3 1 3 1" />
-
-      {/* Waving hand */}
-      <path d="M6 14c0-1 0.5-2 1.5-2.5" />
-      <path d="M7.5 11.5c0.3-0.8 0.8-1.5 1.5-1.5c0.5 0 0.8 0.3 1 0.8" />
-      <path d="M10 10.8c0.2-0.5 0.5-1 1-1c0.4 0 0.7 0.3 0.8 0.7" />
-      <path d="M11.8 10.5c0.2-0.4 0.5-0.7 0.9-0.7c0.5 0 0.8 0.5 0.8 1v2" />
-      <path d="M7.5 11.5v4c0 1.5 1 3 3 3h1" />
-
-      {/* Speech bubble with waveform */}
-      <path d="M14 13c0-1.1 0.9-2 2-2h3c1.1 0 2 0.9 2 2v3c0 1.1-0.9 2-2 2h-1l-1.5 2-0.5-2h-2c-1.1 0-2-0.9-2-2v-1" />
-      {/* Waveform inside bubble */}
-      <path d="M16 14v2" />
-      <path d="M17.5 13.5v3" />
-      <path d="M19 14v2" />
+      {/* A waveform that ends in a text caret: speech becoming typing */}
+      <path d="M3 10v4M7.5 7v10M12 9.5v5" />
+      <path d="M15 4h5M15 20h5M17.5 4v16" />
     </svg>
   );
 }
@@ -459,6 +444,71 @@ export function SendIcon({ size = 24, ...props }: IconProps) {
     >
       <path d="M5 12h14" />
       <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
+/**
+ * Slash Icon - Voice commands
+ */
+export function SlashIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <path d="M14 8l-4 8" />
+    </svg>
+  );
+}
+
+/**
+ * Chip Icon - On-device engine
+ */
+export function ChipIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <rect x="6" y="6" width="12" height="12" rx="2.5" />
+      <path d="M10 2.5V6M14 2.5V6M10 18v3.5M14 18v3.5M2.5 10H6M2.5 14H6M18 10h3.5M18 14h3.5" />
+    </svg>
+  );
+}
+
+/**
+ * Cloud Icon - OpenAI engine
+ */
+export function CloudIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M17.5 19H8.8a6.3 6.3 0 1 1 5.9-8.4h2.8a4.2 4.2 0 1 1 0 8.4Z" />
     </svg>
   );
 }

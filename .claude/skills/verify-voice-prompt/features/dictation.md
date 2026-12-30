@@ -1,19 +1,23 @@
 # Dictation
 
-Speech in, translated text on the clipboard.
+Speech in, text at the cursor and on the clipboard.
 
 **Get there:** three ways in, all toggles: the round button, Space with nothing focused, and the
 global shortcut (`CommandOrControl+Shift+Space` by default), which works with the window hidden.
 
-**Drive:** the button has no accessible name, so it is found through the status text under it.
-Journeys: `dictate-with-button`, `dictate-with-shortcut-and-space`, `dictation-failures-recover`,
-`no-key-blocks-recording`.
+**Drive:** the button is "Start dictation" and "Stop dictation". `dictation` events stand in for
+the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
+`dictate-with-shortcut-and-space`, `dictation-failures-recover`, `no-key-blocks-recording`,
+`template-on-device-sends-only-text`, `overlay-is-the-opposite-of-the-theme`,
+`cloud-never-loses-the-words`.
 
-**Proof:** the result card shows both texts, `copy_text` was called with the translation (once, or twice with auto-paste on), and
-the request carried the recorded audio and the chosen language.
+**Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
+`type_text` typed it when the window was not in front. In the cloud the request carried the
+recorded audio and the chosen language. On-device made no request at all.
 
 **Watch for**
+- Nothing is typed when the dictation starts from our own window.
 - `copy_text` runs before the done sound, so pasting works as soon as it plays.
-- English input with the default template skips the second request.
+- English input skips the translation request.
 - After any failure the next recording must work and the old error must be gone.
-- Auto-paste failing is only logged. The text is still on the clipboard.
+- Typed text never holds a line break.

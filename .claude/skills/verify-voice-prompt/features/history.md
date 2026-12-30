@@ -2,11 +2,12 @@
 
 The last results, under the recorder. Hidden while empty.
 
-**Get there:** record something. Tabs: History and Favorites.
+**Get there:** record something. Tabs: Recent and Favorites. The newest result has its own card above.
 
-**Drive:** row buttons by title: "Add to favorites", "Copy English", "Save to My Prompts", and
-"Send to terminal" when a terminal is selected. Journeys: `history-keeps-and-clears`,
-`favorites-outlive-the-history-limit`.
+**Drive:** row buttons appear on hover or keyboard focus: "Favorite",
+"Insert at your cursor", "Copy", "Save to My prompts" on a
+favorite. Journeys: `history-keeps-and-clears`, `favorites-outlive-the-history-limit`,
+`insert-a-past-result`.
 
 **Proof:** rows survive a reload.
 
