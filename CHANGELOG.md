@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.5.0](https://github.com/efeecllk/voice-prompt/compare/v0.4.1...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **commands:** turn spoken phrases into Claude Code commands ([2edf414](https://github.com/efeecllk/voice-prompt/commit/2edf414203be4b8dc56496d25d0721da67525ef8))
+* **dictation:** stream speech to the engine and type at the cursor ([0a151ba](https://github.com/efeecllk/voice-prompt/commit/0a151bac744da6944e821143c8596e0ee6e73f4a))
+* **dictation:** type at the cursor while speaking ([9f1070f](https://github.com/efeecllk/voice-prompt/commit/9f1070f7242a1b83cd6412c9ed1df7526b3d7549))
+* **engine:** add an on-device speech engine for macOS 26 ([db0f88a](https://github.com/efeecllk/voice-prompt/commit/db0f88a254764a82dd97eb75b88a7afd70ae5249))
+* **hud:** show the overlay in the opposite of the theme ([91faf51](https://github.com/efeecllk/voice-prompt/commit/91faf51cd99ab3a90805f630210446b709d6f2b3))
+* insert a past result wherever the cursor is ([01e3edb](https://github.com/efeecllk/voice-prompt/commit/01e3edb8ef986c3220974856f0c0de7be1f1bb54))
+* make live translation to English the default ([c587b47](https://github.com/efeecllk/voice-prompt/commit/c587b47c93c2c86a0958f7406f02bde02410f590))
+* redesigned app with on-device speech and a choice of AI services ([5773d9d](https://github.com/efeecllk/voice-prompt/commit/5773d9d7043d526d3ba011c2eb1a4cd9d836e98d))
+* **typing:** add an option to paste the text when the dictation ends ([342a7d8](https://github.com/efeecllk/voice-prompt/commit/342a7d86e786d334a71cf3b028d50a471cab6265))
+* **ui:** redesign the popover around live dictation ([91a5ad2](https://github.com/efeecllk/voice-prompt/commit/91a5ad20acfbe9350af70bd1f4b07fa25a09eacb))
+* use a key from OpenAI, Groq, Gemini or Claude ([b83fdac](https://github.com/efeecllk/voice-prompt/commit/b83fdacbcf45531681b6a089e12dd202c8d99813))
+
+
+### Bug Fixes
+
+* **dictation:** address review findings ([3490330](https://github.com/efeecllk/voice-prompt/commit/349033084cfb008a6c5245e64289030b43476ac1))
+* **dictation:** keep checking focus while typing, on X11 too ([97d301b](https://github.com/efeecllk/voice-prompt/commit/97d301b3e0f933087380db2d02e3752cff03c002))
+* drop a spoken template description as soon as it is left ([4509893](https://github.com/efeecllk/voice-prompt/commit/4509893df5b8538c23f28e6be0d20954c02e2bb2))
+* **engine:** recognise English coding terms in Turkish speech ([80af224](https://github.com/efeecllk/voice-prompt/commit/80af224a70168659eac2c095caf03ba6eae1d910))
+* **homebrew:** stop telling new users they need an OpenAI key ([48f3541](https://github.com/efeecllk/voice-prompt/commit/48f35414f2a6e7c1cec89c96166cb34e87e5bb09))
+* **hud:** show the overlay over full-screen apps and grow it with the text ([bf88f35](https://github.com/efeecllk/voice-prompt/commit/bf88f35ec9b25a6bd3a5c6a1089e34d5a9e9a95d))
+* keep a spoken template description on the device ([12b8603](https://github.com/efeecllk/voice-prompt/commit/12b8603cc70a6b1ce2d81e8f8ad8d62f7e9a1cc6))
+* keep favorites when the history fills up ([85666d6](https://github.com/efeecllk/voice-prompt/commit/85666d6390fe7b268371c1975ec4620d88ebc681))
+* keep favorites when the history fills up ([d77e2e4](https://github.com/efeecllk/voice-prompt/commit/d77e2e4a83cf67e658f019b24a3a51392783f22f))
+* keep templates editable after leaving before the microphone opens ([1059dba](https://github.com/efeecllk/voice-prompt/commit/1059dba276e24d02b56a72d9a94be2b80de32e44))
+* never lose a dictation to a missing key or a failed translation ([121fea9](https://github.com/efeecllk/voice-prompt/commit/121fea900f2c35bee1bd81218ca0bf84a50266f1))
+* say so when the text service returns nothing ([4253041](https://github.com/efeecllk/voice-prompt/commit/4253041bb7cc457e9b25c410a7adcce544256260))
+* stop listening when a template description is left ([b2b9a23](https://github.com/efeecllk/voice-prompt/commit/b2b9a23aafc0f448a030254283f2ad5fe6e8bce3))
+* **terminal:** strip control characters before pasting ([3c36cea](https://github.com/efeecllk/voice-prompt/commit/3c36cea0100815deb9f4afbe05dea072e094eda1))
+* **typing:** keep line breaks out of automatic pastes ([232cabd](https://github.com/efeecllk/voice-prompt/commit/232cabd7088c5f9a4def016c77753a7349738fd4))
+* **typing:** stop when the user types or clicks during a dictation ([cec4901](https://github.com/efeecllk/voice-prompt/commit/cec49011e00831aa7022eff1495eb8e9a00ce4de))
+
 ## [0.4.1](https://github.com/efeecllk/voice-prompt/compare/v0.4.0...v0.4.1) (2026-10-08)
 
 
