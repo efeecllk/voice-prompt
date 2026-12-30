@@ -34,6 +34,12 @@ async function post(account: Account, path: string, body: FormData | object) {
 }
 
 async function chat(account: Account, systemPrompt: string, userContent: string): Promise<string> {
+  const answer = await ask(account, systemPrompt, userContent);
+  if (!answer) throw new Error(`${PROVIDERS[account.provider].name} returned no text.`);
+  return answer;
+}
+
+async function ask(account: Account, systemPrompt: string, userContent: string): Promise<string> {
   const { textModel, textOptions } = PROVIDERS[account.provider];
   const user = { role: 'user', content: userContent };
 
