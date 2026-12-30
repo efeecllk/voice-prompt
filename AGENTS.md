@@ -1,12 +1,14 @@
 # Voice Prompt: notes for agents
 
 Tauri v2 tray app: React/TypeScript frontend in `src/`, Rust backend in `src-tauri/`.
-Records audio, transcribes and translates it through the OpenAI API, and can paste the
-result into a terminal.
+Types what you say at the cursor, using an on-device speech engine (macOS 26+) or the
+OpenAI API, and turns spoken phrases into Claude Code commands.
 
 ## Commands
 
 - `pnpm install`, `pnpm build` (type-check + frontend build)
+- `pnpm test` (frontend, Node 24+), `cargo test --lib` in `src-tauri/`
+- `src-tauri/engine/test.sh` checks the speech engine end to end (macOS 26+, ffmpeg)
 - `pnpm tauri dev` to run the app
 - `pnpm tauri build --debug --no-bundle` compiles everything, as CI does
 - `pnpm lint` enforces the rules below that a machine can check
@@ -34,10 +36,18 @@ Use pnpm, never npm.
   and imports that point up a layer. `eslint-suppressions.json` holds the violations from before
   the rules. It only shrinks: after removing some, run `pnpm lint --prune-suppressions`.
 
+- On-device means on-device: that engine must never fall back to a network service.
+- Text typed at the cursor must never contain a line break or be followed by Enter.
+- On macOS the activation policy is set before `run()`. Windows created earlier than that
+  never appear over another app's full-screen space.
+
 ## Where things are
 
 - `src/lib/openai.ts`: transcription (`gpt-transcribe`) and chat calls
-- `src/hooks/useMicRecorder.ts`: MediaRecorder plumbing shared by all recording UIs
+- `src/hooks/useDictation.ts`: runs a dictation; its logic is in `src/lib/dictationSession.ts`
+- `src/lib/voiceCommands.ts`: spoken phrases and the commands they become
+- `src-tauri/engine/main.swift`: speech engine sidecar, compiled by `build.rs`
+- `src-tauri/src/dictation.rs`, `recorder.rs`, `typing.rs`: sidecar, microphone, typing
 - `src-tauri/src/lib.rs`: tray, window placement, the `TERMINALS` table, and
   send-to-terminal (CGEvent on macOS, xdotool/wtype on Linux)
 - `.github/workflows/release.yml`: release-please, then signed builds for all platforms

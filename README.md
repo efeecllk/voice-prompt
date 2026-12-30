@@ -1,17 +1,17 @@
 # Voice Prompt
 
-A lightweight cross-platform app that converts speech to text and processes it with AI. Perfect for crafting prompts for AI tools like Claude and ChatGPT - speak in your native language, get polished English output ready to use.
+Talk, and your words appear at the cursor in whatever app you are using. Voice Prompt lives in the menu bar, runs speech recognition on your Mac without an API key, and turns spoken phrases into Claude Code commands.
 
 <div align="center">
-<img width="819" height="551" alt="Screenshot 2026-01-26 at 13 31 22" src="https://github.com/user-attachments/assets/c0dc7739-166b-4ca1-99cb-4009b3cab221" />
+<img width="380" alt="The popover while dictating: live text, waveform and the Translate / Dictate switch" src="docs/images/dictation.png" />
+&nbsp;
+<img width="380" alt="The list of voice commands" src="docs/images/voice-commands.png" />
 </div>
 
 ![macOS](https://img.shields.io/badge/macOS-10.15+-blue?logo=apple)
 ![Windows](https://img.shields.io/badge/Windows-10+-0078D6?logo=windows)
 ![Linux](https://img.shields.io/badge/Linux-Ubuntu_22.04+-E95420?logo=linux&logoColor=white)
-![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-M1%2FM2%2FM3-black?logo=apple)
-![Intel Mac](https://img.shields.io/badge/Intel%20Mac-Supported-gray?logo=apple)
-![Tauri](https://img.shields.io/badge/Tauri-2.0-orange?logo=tauri)
+![Tauri](https://img.shields.io/badge/Tauri-2-orange?logo=tauri)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
@@ -69,148 +69,112 @@ Homebrew users can also run `brew upgrade --cask voice-prompt`.
 
 ## Features
 
-### Core Features
+### Dictate anywhere
 
-| Feature | Description |
-|---------|-------------|
-| **Menu Bar / System Tray** | Lives in your menu bar (macOS) or system tray (Windows/Linux), always one click away |
-| **Voice Recording** | One-click recording with visual feedback and waveform animation |
-| **Speech-to-Text** | Powered by OpenAI gpt-transcribe - industry-leading accuracy |
-| **Multi-Language** | 20+ source languages including auto-detect |
-| **Global Shortcut** | Dictate from any app without leaving it: press to record, press again to stop; the result is copied automatically (default: `Cmd/Ctrl + Shift + Space`) |
-| **Dark Mode** | Follows your system theme automatically |
-| **Guided Setup** | First launch walks through the API key, microphone and Accessibility permissions, and launch at login |
-| **Auto-Update** | Checks for new versions on launch and installs signed updates in one click |
+1. Put the cursor where you want the text: a Claude Code prompt, a chat box, an editor.
+2. Press `Cmd/Ctrl + Shift + Space` and talk.
+3. Press it again to stop.
 
-### Output Formats
+With the on-device engine the text is typed **while you speak** and corrected in place as the recogniser changes its mind. An overlay at the top of the screen, also over full-screen apps, shows everything you have said. It grows with the text and scrolls once it is full:
 
-| Format | Description |
-|--------|-------------|
-| **Standard Translation** | Clean, accurate English translation |
-| **Formal English** | Professional business English |
-| **Casual English** | Friendly, conversational tone |
-| **Ralph Wiggum Mode** | Transforms simple requests into detailed Claude Code prompts |
-| **Custom Formats** | Create your own AI processing templates |
+<img width="440" alt="Overlay with a waveform and the words being spoken" src="docs/images/overlay.png" />
 
-### Organization
+- **It never presses Enter while typing at the cursor**, so nothing is submitted until you do it.
+- **It gets out of your way.** Type, click or switch to another app while it is typing and it stops, then copies the full text to the clipboard.
+- The result is always copied as well.
 
-| Feature | Description |
-|---------|-------------|
-| **History** | Access your last 20 translations |
-| **Favorites** | Star important outputs for quick access |
-| **My Prompts** | Save outputs to your personal prompt library |
-| **One-Click Copy** | Copy any text instantly to clipboard |
-| **Send to Terminal** | Paste prompts directly into Ghostty, Warp, iTerm2, or Terminal.app |
+Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. Nothing is typed while you speak; when you stop, the full text is copied and pasted wherever your cursor is at that moment.
+
+**Translate to English** is the default: speak your own language and watch the English appear as you talk. It is typed sentence by sentence. Pick **Dictate** to type what you say as it is.
+
+### Two speech engines
+
+| | On-device | OpenAI |
+|---|---|---|
+| Works on | macOS 26 or newer | macOS, Windows, Linux |
+| API key | Not needed | Your own key |
+| Your voice | Stays on your Mac | Is sent to OpenAI |
+| Text appears | While you speak | After you stop |
+| Cost | Free | See [API costs](#api-costs) |
+
+The on-device engine uses the speech models built into macOS. If the model for your language is missing, Voice Prompt offers to download it. It never switches to OpenAI on its own.
+
+Translating on-device needs Apple's language pack. Voice Prompt offers the download during setup and in Settings; it is a few hundred megabytes and only needed once.
+
+Everything is configured in the app: click the menu bar icon and then the gear, or right-click the icon and choose **Settings…**. If the icon is hidden, open Voice Prompt again from Spotlight.
+
+### Voice commands for Claude Code
+
+Start with one of these phrases and it becomes the command:
+
+| Say | Get |
+|---|---|
+| "by the way, why is this called twice" | `/btw why is this called twice` |
+| "plan modu giriş sayfasını yeniden tasarla" | `/plan giriş sayfasını yeniden tasarla` |
+| "hedef koy bütün testler geçsin" | `/goal bütün testler geçsin` |
+| "ultra think find the race condition" | `ultrathink find the race condition` |
+| "kod incelemesi yap" / "code review" | `/code-review` |
+| "bağlamı sıkıştır" / "compact the conversation" | `/compact` |
+
+There are 20 commands with Turkish and English phrases. The full list is in the app under **Voice commands**, where you can also turn them off. You can say "slash" and the command name too.
+
+Phrases count only at the start of what you say. Commands that take no text need to be the only thing you say, so ordinary sentences are left alone.
+
+### And also
+
+- **History and favorites**: the last 20 results, with copy and star
+- **Send to terminal** (macOS and Linux): paste a result into Ghostty, Warp, iTerm2, Terminal.app and common Linux terminals, optionally on its own and followed by Enter
+- **Prompt templates** (Settings → Advanced): have OpenAI rewrite what you say. Includes the Ralph loop template, and you can write your own or describe one out loud
+- **My prompts** (Settings → Advanced): a library for results worth keeping
+- **Light and dark**, launch at login, signed automatic updates
 
 ---
 
-## Feature Details
+## Permissions (macOS)
 
-### 1. Voice Recording
+| Permission | Why |
+|---|---|
+| Microphone | To hear you |
+| Accessibility | To type at the cursor and send to a terminal. While you dictate it also notices that you pressed a key or clicked, never which one, so it can stop typing |
 
-Click the microphone button or use the global shortcut to start recording. The app shows:
-- Recording duration timer
-- Live audio waveform visualization
-- Clear stop button
+Setup asks for both. You can change them later under System Settings → Privacy & Security.
 
-Recording stops automatically when you click stop, and processing begins immediately.
+**Linux** needs `xdotool` (X11) or `wtype` (Wayland) to type:
 
-### 2. Output Format Selection
-
-Choose how your speech is processed:
-
-- **Default Translation** - Translates to natural English
-- **Formal Business** - Professional tone for work contexts
-- **Casual Conversation** - Relaxed, friendly output
-- **Ralph Wiggum Mode** - Special mode that expands simple voice requests into detailed, well-structured prompts for Claude Code
-
-### 3. Custom Output Formats
-
-Create your own processing templates:
-
-1. Go to **Settings**
-2. In "Create Your Own Output Format", click the **microphone icon**
-3. **Describe what you want** in your voice (e.g., "Convert my speech into git commit messages")
-4. The AI generates a custom format with name, description, and system prompt
-5. Optionally select an **emoji icon** for easy recognition
-6. Click **Save**
-
-Your custom format appears in the Output Format dropdown and shows in the header when active.
-
-### 4. My Prompts Library
-
-Save and organize your favorite outputs:
-
-1. **From Favorites**: Click the document icon on any favorite to save it
-2. **Access**: Click the document icon in the header to view My Prompts
-3. **Edit**: Click any prompt to edit its name, description, or content
-4. **Copy**: Copy individual fields (name, description, content) with one click
-5. **Delete**: Remove prompts you no longer need
-
-### 5. History & Favorites
-
-- **History Tab**: Shows your last 20 recordings with source and output
-- **Favorites Tab**: Shows starred items for quick access
-- **Star Button**: Click to add/remove from favorites
-- **Copy Button**: Copy the output text instantly
-- **Save to My Prompts**: Save favorites to your prompt library
-
-### 6. Global Shortcut
-
-Dictate from any application without switching to Voice Prompt:
-
-1. Press the shortcut: a rising chime means it is recording.
-2. Press it again: a falling chime means it stopped.
-3. When the result is ready it is **copied to the clipboard** and a bright three-note chime plays. Press `Cmd/Ctrl + V` wherever you are. A low double tone means something failed; open Voice Prompt from the menu bar to see why.
-
-The window stays hidden the whole time, so focus never leaves the app you are typing in.
-
-| Shortcut | Platform |
-|----------|----------|
-| `Cmd + Shift + Space` | macOS (default) |
-| `Ctrl + Shift + Space` | Windows (default) |
-
-Change in Settings → Global Shortcut. Available options:
-- `Cmd/Ctrl + Shift + Space`
-- `Cmd/Ctrl + Option/Alt + Space`
-- `Cmd/Ctrl + Shift + .`
-- `Cmd/Ctrl + Option/Alt + V`
-
-### 7. Send to Terminal (macOS & Linux)
-
-Paste generated prompts directly into your terminal app without manual copy-paste:
-
-1. The app **auto-detects** running terminals (Ghostty, Warp, iTerm2, Terminal.app)
-2. Click the **arrow button** on any result to send it to your terminal
-3. Or enable **Auto-paste** in Settings to send automatically after generation
-4. Optionally enable **Auto-submit** to also press Enter after pasting
-
-**Supported terminals**: Ghostty, Warp, iTerm2, Terminal.app
-
-**macOS setup**: Grant Accessibility permission on first use (System Settings > Privacy & Security > Accessibility).
-
-**Linux setup**: Requires `xdotool` (X11) or `wtype` (Wayland) for keyboard simulation. Install with your package manager:
 ```bash
-# X11
-sudo apt install xdotool
-
-# Wayland
-sudo apt install wtype
+sudo apt install xdotool   # X11
+sudo apt install wtype     # Wayland
 ```
 
-### 8. Theme Support
-
-- **System** (default) - Follows your OS appearance
-- **Light** - Always light mode
-- **Dark** - Always dark mode
+Wayland does not tell apps which window is in front, so there the text goes to whatever has focus when it is ready.
 
 ---
 
-## Supported Languages
+## OpenAI
+
+Only needed for the OpenAI engine and for prompt templates.
+
+1. Get a key from [platform.openai.com](https://platform.openai.com/api-keys)
+2. Paste it under Settings → Advanced
+
+The key is stored in the app's settings file on your computer and is only sent to OpenAI.
+
+### API costs
+
+| Service | Cost |
+|---------|------|
+| gpt-transcribe (speech to text) | ~$0.0045/minute |
+| GPT-4.1-nano (translation and templates) | ~$0.0001/request |
+
+---
+
+## Supported languages
+
+On-device availability depends on what Apple offers for your version of macOS. OpenAI supports all of these.
 
 | Language | Code | Language | Code |
 |----------|------|----------|------|
-| Auto-detect | auto | Korean | ko |
+| Auto-detect (OpenAI only) | auto | Korean | ko |
 | Turkish | tr | Chinese | zh |
 | English | en | Arabic | ar |
 | Spanish | es | Hindi | hi |
@@ -224,115 +188,52 @@ sudo apt install wtype
 
 ---
 
-## Configuration
+## Build from source
 
-### API Key
-
-Your OpenAI API key is stored securely on your device.
-
-1. Get your API key from [platform.openai.com](https://platform.openai.com/api-keys)
-2. Open Voice Prompt → Settings
-3. Paste your API key
-4. Click Save
-
-### API Costs
-
-| Service | Cost |
-|---------|------|
-| gpt-transcribe (Speech-to-Text) | ~$0.0045/minute |
-| GPT-4.1-nano (Processing) | ~$0.0001/request |
-
-**Estimated**: ~$0.05/day for 50 translations
-
----
-
-## Build from Source
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) 20+
-- [pnpm](https://pnpm.io/) 9+
+- [Node.js](https://nodejs.org/) 24+ and [pnpm](https://pnpm.io/) 9+
 - [Rust](https://rustup.rs/) stable
-- **macOS**: Xcode Command Line Tools
-- **Windows**: Visual Studio Build Tools with C++ workload
-- **Linux**: `build-essential`, `libwebkit2gtk-4.1-dev`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
-
-### Steps
+- **macOS**: Xcode 26 or newer, for the speech engine
+- **Windows**: Visual Studio Build Tools with the C++ workload
+- **Linux**: `build-essential`, `libwebkit2gtk-4.1-dev`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libasound2-dev`
 
 ```bash
-# Clone the repository
 git clone https://github.com/efeecllk/voice-prompt.git
 cd voice-prompt
-
-# Install dependencies
 pnpm install
-
-# Run in development
-pnpm tauri dev
-
-# Build for production
-pnpm tauri build
+pnpm tauri dev      # run in development
+pnpm test           # frontend tests
+pnpm tauri build    # production build
 ```
-
-### Tech Stack
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Tauri 2.0 |
-| Frontend | React 18 + TypeScript |
-| Styling | Tailwind CSS |
-| State | Zustand |
-| Speech-to-Text | OpenAI gpt-transcribe |
-| Text Processing | OpenAI GPT-4.1-nano |
+| App | Tauri 2, Rust |
+| Interface | React 18, TypeScript, Tailwind CSS, Zustand |
+| On-device speech | Swift sidecar using Apple's SpeechAnalyzer and Translation |
+| Cloud speech and text | OpenAI gpt-transcribe, GPT-4.1-nano |
 
 ---
 
 ## Troubleshooting
 
-### Windows: SmartScreen Warning
+**Nothing is typed (macOS).** Allow Voice Prompt under System Settings → Privacy & Security → Accessibility. The text is still copied, so you can paste it.
 
-Click "More info" → "Run anyway". This appears because the app isn't code-signed.
+**Typing stopped halfway.** You typed, clicked or switched apps while it was typing. The full text is on the clipboard.
 
-### API Key Not Working
+**There is no punctuation.** Apple's recogniser does not add any for some languages, Turkish included. Claude understands it fine without.
 
-1. Check your API key at [platform.openai.com](https://platform.openai.com/api-keys)
-2. Ensure you have billing enabled
-3. Try generating a new key
+**On-device is not available.** It needs macOS 26 or newer and a language Apple supports. Use the OpenAI engine otherwise.
 
-### Recording Not Working
+**No sound is recorded.** Check the microphone permission: System Settings → Privacy & Security → Microphone on macOS, Settings → Privacy → Microphone on Windows. On Linux, check the default input device.
 
-1. Grant microphone permission when prompted
-2. Check System Settings → Privacy & Security → Microphone (macOS)
-3. Check Settings → Privacy → Microphone (Windows)
-4. Check that your audio input device is configured correctly (Linux)
-
-### Send to Terminal Not Working (macOS)
-
-1. Grant Accessibility permission. Settings shows an **Allow Accessibility** button while it is missing; or enable Voice Prompt under System Settings → Privacy & Security → Accessibility
-2. Check that the correct terminal is selected in Settings → Target Terminal
-
-### Send to Terminal Not Working (Linux)
-
-1. Ensure `xdotool` (X11) or `wtype` (Wayland) is installed
-2. Check that the correct terminal is selected in Settings → Target Terminal
-3. Restart the app after installing dependencies
+**Windows shows a SmartScreen warning.** Click "More info" → "Run anyway". The Windows app is not code-signed.
 
 ---
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in the [changelog](CHANGELOG.md).
 
----
+## License
 
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) or the [Releases](https://github.com/efeecllk/voice-prompt/releases) page.
-
----
-
-Made with [Tauri](https://tauri.app)
+MIT, see [LICENSE](LICENSE).

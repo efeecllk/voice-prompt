@@ -38,10 +38,10 @@ Having trouble getting started? Open an issue with the `question` label.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20+
+- [Node.js](https://nodejs.org/) 24+
 - [pnpm](https://pnpm.io/) 9+
 - [Rust](https://rustup.rs/) stable
-- **macOS**: Xcode Command Line Tools
+- **macOS**: Xcode 26 or newer, for the speech engine
 - **Windows**: Visual Studio Build Tools with C++ workload
 
 ### Getting Started
@@ -64,7 +64,7 @@ pnpm tauri build
 ## Pull Request Guidelines
 
 1. **Test locally** - Ensure your changes work on your platform
-2. **Check the build** - `pnpm lint`, `pnpm build`, `pnpm verify`, and `cargo clippy` in `src-tauri/` for Rust changes (CI runs both on macOS, Windows and Linux)
+2. **Check the build** - `pnpm lint`, `pnpm build`, `pnpm test`, `pnpm verify`, and `cargo clippy` in `src-tauri/` for Rust changes (CI runs both on macOS, Windows and Linux)
 3. **Keep PRs focused** - One issue/feature per PR
 4. **Write clear descriptions** - Explain what changed and why
 5. **Update documentation** - If your change affects user-facing features
@@ -89,6 +89,7 @@ Understanding the stack helps with contributions:
 | Styling | Tailwind CSS |
 | State | Zustand |
 | Backend | Rust |
+| On-device speech | Swift (SpeechAnalyzer) |
 | APIs | OpenAI gpt-transcribe & GPT |
 
 ## AI-Generated Code Policy
