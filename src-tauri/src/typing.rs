@@ -4,14 +4,14 @@ use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager};
 
-// Process that was in front when recording started
+// What was in front when recording started: a process id, or on X11 a window id
 #[derive(Default)]
 pub struct Target(Mutex<Option<u32>>);
 
 // Must not be called on the main thread: it waits for it. Our own window is never a
 // target, so starting from the popover leaves none.
 pub fn remember_target(app: &AppHandle) {
-    let pid = frontmost_pid(app).filter(|pid| *pid != std::process::id());
+    let pid = frontmost(app).filter(|pid| *pid != std::process::id());
     *app.state::<Target>().0.lock().unwrap() = pid;
 }
 
@@ -29,12 +29,23 @@ pub async fn type_text(
     if !crate::check_accessibility(false) {
         return Err("accessibility".into());
     }
-    // macOS and Windows only: Wayland does not tell apps which window is in front, so on
-    // Linux the text goes to whatever has focus
-    if cfg!(not(target_os = "linux")) && (target.is_none() || frontmost_pid(&app) != *target) {
-        return Err("focus-changed".into());
-    }
-    press_keys(backspaces, &sanitize(&text))
+    // Asked again while typing, because a long text takes a while and the user may switch
+    // apps in the middle of it
+    let check_focus = || {
+        if is_wayland() || (target.is_some() && frontmost(&app) == *target) {
+            Ok(())
+        } else {
+            Err("focus-changed".to_string())
+        }
+    };
+    check_focus()?;
+    press_keys(backspaces, &sanitize(&text), check_focus)
+}
+
+// Wayland does not tell apps which window is in front, so there the text goes to whatever
+// has focus. It still cannot submit anything, and live revisions only happen on macOS.
+fn is_wayland() -> bool {
+    cfg!(target_os = "linux") && std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland")
 }
 
 // Line breaks could submit a half-finished prompt and control characters could trigger
@@ -67,7 +78,7 @@ fn utf16_chunks(text: &str, max: usize) -> Vec<Vec<u16>> {
 }
 
 #[cfg(target_os = "macos")]
-fn frontmost_pid(app: &AppHandle) -> Option<u32> {
+fn frontmost(app: &AppHandle) -> Option<u32> {
     use objc::runtime::Object;
     use objc::{class, msg_send, sel, sel_impl};
 
@@ -91,7 +102,7 @@ fn frontmost_pid(app: &AppHandle) -> Option<u32> {
 }
 
 #[cfg(target_os = "windows")]
-fn frontmost_pid(_app: &AppHandle) -> Option<u32> {
+fn frontmost(_app: &AppHandle) -> Option<u32> {
     use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
     let mut pid = 0;
@@ -100,12 +111,17 @@ fn frontmost_pid(_app: &AppHandle) -> Option<u32> {
 }
 
 #[cfg(target_os = "linux")]
-fn frontmost_pid(_app: &AppHandle) -> Option<u32> {
-    None
+fn frontmost(_app: &AppHandle) -> Option<u32> {
+    let output = std::process::Command::new("xdotool").arg("getactivewindow").output().ok()?;
+    String::from_utf8(output.stdout).ok()?.trim().parse().ok()
 }
 
 #[cfg(target_os = "macos")]
-fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+fn press_keys(
+    backspaces: u32,
+    text: &str,
+    check_focus: impl Fn() -> Result<(), String>,
+) -> Result<(), String> {
     use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation, KeyCode};
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
@@ -114,13 +130,17 @@ fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
     // Some apps lose keys that arrive in one burst
     let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
 
-    for _ in 0..backspaces {
+    for i in 0..backspaces {
+        if i % 10 == 0 {
+            check_focus()?;
+        }
         crate::post_key_event(KeyCode::DELETE, true, CGEventFlags::CGEventFlagNull)?;
         crate::post_key_event(KeyCode::DELETE, false, CGEventFlags::CGEventFlagNull)?;
         pause();
     }
 
     for chunk in utf16_chunks(text, MAX_UNITS) {
+        check_focus()?;
         for key_down in [true, false] {
             let source = CGEventSource::new(CGEventSourceStateID::HIDSystemState)
                 .map_err(|()| "Failed to create CGEventSource".to_string())?;
@@ -137,8 +157,13 @@ fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
     Ok(())
 }
 
+// SendInput queues everything in one uninterrupted batch, so one check beforehand is enough
 #[cfg(target_os = "windows")]
-fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+fn press_keys(
+    backspaces: u32,
+    text: &str,
+    _check_focus: impl Fn() -> Result<(), String>,
+) -> Result<(), String> {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
         SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
         KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_BACK,
@@ -178,7 +203,11 @@ fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
 }
 
 #[cfg(target_os = "linux")]
-fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+fn press_keys(
+    backspaces: u32,
+    text: &str,
+    check_focus: impl Fn() -> Result<(), String>,
+) -> Result<(), String> {
     let run = |tool: &str, args: &[&str]| -> Result<(), String> {
         let output = std::process::Command::new(tool).args(args).output().map_err(|_| {
             format!("Typing at the cursor requires '{tool}'. Install it with: sudo apt install {tool}")
@@ -189,7 +218,7 @@ fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
         Ok(())
     };
 
-    if std::env::var("XDG_SESSION_TYPE").unwrap_or_default() == "wayland" {
+    if is_wayland() {
         let mut args = ["-k", "BackSpace"].repeat(backspaces as usize);
         if !text.is_empty() {
             args.extend(["--", text]);
@@ -204,8 +233,12 @@ fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
         let count = backspaces.to_string();
         run("xdotool", &["key", "--clearmodifiers", "--repeat", &count, "BackSpace"])?;
     }
-    if !text.is_empty() {
-        run("xdotool", &["type", "--clearmodifiers", "--", text])?;
+    // Each call types one short piece, so a switch to another app is noticed in between
+    let chars: Vec<char> = text.chars().collect();
+    for piece in chars.chunks(20) {
+        check_focus()?;
+        let piece: String = piece.iter().collect();
+        run("xdotool", &["type", "--clearmodifiers", "--", &piece])?;
     }
     Ok(())
 }
