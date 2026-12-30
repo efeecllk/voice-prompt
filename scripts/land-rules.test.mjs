@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { decide, REQUIRED_CHECKS } from './land-rules.mjs';
+import { decide, decideUpdate, REQUIRED_CHECKS } from './land-rules.mjs';
 
 const HEAD = 'a'.repeat(40);
 const verdict = (word, head = HEAD, authorAssociation = 'OWNER') => ({
@@ -136,4 +136,45 @@ test('the hook blocks direct merges, asks before an approval, and ignores the re
     'grep -rn "gh pr merge" .claude',
     'git commit -m "explain gh pr merge"',
   ]) assert.equal(run(command), 'pass', command);
+});
+
+const update = ({ files = [{ filename: 'pnpm-lock.yaml' }, { filename: 'src-tauri/Cargo.lock' }], ...changes } = {}, rest = {}) =>
+  decideUpdate({
+    pr: good({ author: { login: 'app/dependabot' }, comments: [], changedFiles: files.length, ...changes }),
+    files,
+    authors: ['dependabot[bot]', 'github-actions[bot]'],
+    behindBy: 0,
+    mainChecks,
+    ...rest,
+  });
+const leaves = (changes, pattern, rest) => {
+  const { action, refusals } = update(changes, rest);
+  assert.equal(action, 'leave');
+  assert.match(refusals.join('\n'), pattern);
+};
+
+test('a green Dependabot update lands without a verdict', () => assert.equal(update().action, 'merge'));
+
+test('only Dependabot, and only its dependency files, land that way', () => {
+  leaves({ author: { login: 'someone' } }, /not Dependabot/);
+  leaves({}, /commits by someone/, { authors: ['dependabot[bot]', 'someone'] });
+  for (const path of ['src/App.tsx', '.github/workflows/ci.yml', 'eslint-suppressions.json', 'package.json.mjs']) {
+    leaves({ files: [{ filename: 'package.json' }, { filename: path }] }, /more than dependencies/);
+  }
+  leaves({ files: [{ filename: 'package.json', previous_filename: 'src/x.ts' }] }, /more than dependencies/);
+  leaves({ changedFiles: 9 }, /went unchecked/);
+  leaves({ isCrossRepository: true }, /fork/);
+});
+
+test('an update waits for its own checks and for main', () => {
+  const [first, ...others] = good().statusCheckRollup;
+  leaves({ statusCheckRollup: [{ ...first, conclusion: 'FAILURE' }, ...others] }, /is FAILURE/);
+  leaves({ statusCheckRollup: [{ ...first, conclusion: '', status: 'QUEUED' }, ...others] }, /is QUEUED/);
+  leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1) });
+  leaves({}, /main is not green/, { mainChecks: mainChecks.slice(1), behindBy: 2 });
+});
+
+test('an update is brought up to date and tested again before it lands', () => {
+  assert.equal(update({}, { behindBy: 1 }).action, 'update');
+  assert.equal(update({ statusCheckRollup: [] }).action, 'test');
 });

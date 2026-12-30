@@ -1,32 +1,36 @@
 version: 2
-updates:
-  # One grouped PR per ecosystem per week; majors stay manual
-  - package-ecosystem: npm
-    directory: /
+
+# One pull request a week for both languages: the tauri CLI refuses to build when a Rust crate
+# and its npm package differ, so updating them apart can never pass CI. When it is green,
+# land-dependencies.yml merges it.
+multi-ecosystem-groups:
+  dependencies:
     schedule:
       interval: weekly
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
     cooldown:
       default-days: 7
-    groups:
-      npm:
-        update-types: [minor, patch]
+    # Majors stay manual
     ignore:
       - dependency-name: '*'
-        update-types: [version-update:semver-major]
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: cargo
     directory: /src-tauri
-    schedule:
-      interval: weekly
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
     cooldown:
       default-days: 7
-    groups:
-      cargo:
-        update-types: [minor, patch]
     ignore:
       - dependency-name: '*'
-        update-types: [version-update:semver-major]
+        update-types: ['version-update:semver-major']
 
+  # Changes workflows, so the owner merges it
   - package-ecosystem: github-actions
     directory: /
     schedule:

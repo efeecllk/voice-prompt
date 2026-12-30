@@ -15,6 +15,8 @@ const PRODUCT_PATHS = [
   /^(README|CONTRIBUTING|SECURITY)\.md$/,
 ];
 const JOURNEY = /^\.claude\/skills\/verify-voice-prompt\/journeys\/[\w-]+\.mjs$/;
+const DEPENDENCY_PATHS = ['package.json', 'pnpm-lock.yaml', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock'];
+const DEPENDENCY_AUTHORS = ['dependabot[bot]', 'github-actions[bot]'];
 const RELEASE_PATHS = [/^CHANGELOG\.md$/, /^\.release-please-manifest\.json$/];
 
 export function suppressionTotals(text) {
@@ -45,9 +47,11 @@ export function latestVerdict(comments, head) {
     .at(-1);
 }
 
-export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsBefore, suppressionsAfter, ownerApproved }) {
+const pathsOf = (changes) => changes.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
+
+function problemsWithTheRequest(pr, changes) {
   const refusals = [];
-  const files = changes.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
+  const files = pathsOf(changes);
 
   if (changes.length !== pr.changedFiles) {
     refusals.push(`GitHub listed ${changes.length} of its ${pr.changedFiles} files, so the rest went unchecked`);
@@ -57,11 +61,14 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
   if (pr.isCrossRepository) refusals.push('it comes from a fork');
   if (pr.baseRefName !== 'main') refusals.push(`its base is ${pr.baseRefName}, not main`);
   if (pr.mergeable !== 'MERGEABLE') refusals.push(`GitHub reports it as ${pr.mergeable}`);
-  if (behindBy > 0) refusals.push(`it is ${behindBy} commits behind main, so CI did not test what would land`);
   if (pr.headRefName.startsWith('release-please--') || files.some((f) => RELEASE_PATHS.some((p) => p.test(f)))) {
     refusals.push('it is a release, which only the owner merges, by hand');
   }
+  return refusals;
+}
 
+function problemsWithItsChecks(pr) {
+  const refusals = [];
   const checks = new Map();
   for (const check of pr.statusCheckRollup) {
     const name = check.name ?? check.context;
@@ -73,15 +80,26 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
     if (!checks.has(name)) refusals.push(`check "${name}" has not run`);
     else if (['SKIPPED', 'NEUTRAL'].includes(checks.get(name))) refusals.push(`check "${name}" was skipped`);
   }
+  return refusals;
+}
 
-  // Landing on a red main hides which change broke it. Approval does not lift this, so a yes to a
-  // gate change cannot wave through a broken main unnoticed.
+// Landing on a red main hides which change broke it. Approval does not lift this, so a yes to a
+// gate change cannot wave through a broken main unnoticed.
+function problemsWithMain(mainChecks) {
+  const refusals = [];
   for (const name of REQUIRED_CHECKS) {
     const results = mainChecks.filter((c) => c.name === name).map((c) => c.conclusion ?? c.status);
     const bad = results.find((result) => result !== 'success');
     if (!results.length) refusals.push(`main is not green: "${name}" has not run on its latest commit`);
     else if (bad) refusals.push(`main is not green: "${name}" is ${bad}`);
   }
+  return refusals;
+}
+
+export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsBefore, suppressionsAfter, ownerApproved }) {
+  const refusals = problemsWithTheRequest(pr, changes);
+  if (behindBy > 0) refusals.push(`it is ${behindBy} commits behind main, so CI did not test what would land`);
+  refusals.push(...problemsWithItsChecks(pr), ...problemsWithMain(mainChecks));
 
   const verdict = latestVerdict(pr.comments, pr.headRefOid);
   if (verdict !== 'PASS') {
@@ -99,4 +117,22 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
     refusals.push(`it touches more than the product and needs the owner's yes:\n    ${gates.join('\n    ')}`);
   }
   return refusals;
+}
+
+// Dependabot's updates land without a verifier: nobody wrote the change, so the checks are all there
+// is to judge. In return, nothing but the dependency files may differ.
+export function decideUpdate({ pr, files: changes, authors, behindBy, mainChecks }) {
+  const refusals = [...problemsWithTheRequest(pr, changes), ...problemsWithMain(mainChecks)];
+  if (pr.author.login !== 'app/dependabot') refusals.push(`it is by ${pr.author.login}, not Dependabot`);
+  const others = authors.filter((author) => !DEPENDENCY_AUTHORS.includes(author));
+  if (others.length) refusals.push(`it has commits by ${others.join(', ')}`);
+  const extra = pathsOf(changes).filter((path) => !DEPENDENCY_PATHS.includes(path));
+  if (extra.length) refusals.push(`it changes more than dependencies: ${extra.join(', ')}`);
+  if (refusals.length) return { action: 'leave', refusals };
+
+  if (behindBy > 0) return { action: 'update', refusals };
+  const ran = pr.statusCheckRollup.map((check) => check.name);
+  if (REQUIRED_CHECKS.some((name) => !ran.includes(name))) return { action: 'test', refusals };
+  refusals.push(...problemsWithItsChecks(pr));
+  return { action: refusals.length ? 'leave' : 'merge', refusals };
 }

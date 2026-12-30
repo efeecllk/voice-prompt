@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # land-deps.mjs starts it: GitHub starts nothing for what a workflow itself pushes
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
