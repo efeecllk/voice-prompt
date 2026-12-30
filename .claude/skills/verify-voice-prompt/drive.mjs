@@ -1,0 +1,41 @@
+import { join } from 'node:path';
+import { ROOT, startApp } from './app.mjs';
+import { journeys } from './journeys.mjs';
+
+const wanted = process.argv.slice(2);
+if (wanted.includes('--list')) {
+  for (const [name, { feature }] of Object.entries(journeys)) console.log(`${name}  (${feature})`);
+  process.exit(0);
+}
+const missing = wanted.filter((name) => !(name in journeys));
+if (missing.length) {
+  console.error(`No such journey: ${missing.join(', ')}. See --list.`);
+  process.exit(2);
+}
+
+const evidence = join(ROOT, '.verify', new Date().toISOString().replace(/[:.]/g, '-'));
+const app = await startApp(evidence);
+let failed = 0;
+
+async function runJourney(name) {
+  const session = await app.open(name, journeys[name].options);
+  const problems = [];
+  try {
+    await journeys[name].run(session);
+  } catch (error) {
+    problems.push(error.message);
+    await session.shot('failure').catch(() => {});
+  }
+  problems.push(...(await session.finish()));
+  if (problems.length) failed++;
+  console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${name}`);
+  for (const problem of problems) console.log(`      ${problem.replaceAll('\n', '\n      ')}`);
+}
+
+try {
+  await Promise.all((wanted.length ? wanted : Object.keys(journeys)).map(runJourney));
+} finally {
+  await app.close();
+}
+console.log(`\n${failed ? `${failed} failed` : 'All passed'} on ${app.engine}. Evidence: ${evidence}`);
+process.exit(failed ? 1 : 0);

@@ -48,3 +48,6 @@ src-tauri/gen/schemas/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Screenshots and call logs from `pnpm verify`
+.verify/
