@@ -18,8 +18,12 @@ export function readPullRequest(number, extraFields = []) {
   };
 }
 
-export const authorsOf = (number) =>
-  all(`pulls/${number}/commits`).map((commit) => commit.author?.login ?? commit.commit.author.name);
+export const commitsOf = (number) =>
+  all(`pulls/${number}/commits`).map(({ sha, author, commit }) => ({
+    sha,
+    author: author?.login,
+    verified: commit.verification.verified,
+  }));
 
 export function merge(number, pr) {
   gh('pr', 'merge', String(number), '--merge', '--match-head-commit', pr.headRefOid);

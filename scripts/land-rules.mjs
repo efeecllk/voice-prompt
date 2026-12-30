@@ -121,11 +121,14 @@ export function decide({ pr, files: changes, behindBy, mainChecks, suppressionsB
 
 // Dependabot's updates land without a verifier: nobody wrote the change, so the checks are all there
 // is to judge. In return, nothing but the dependency files may differ.
-export function decideUpdate({ pr, files: changes, authors, behindBy, mainChecks }) {
+export function decideUpdate({ pr, files: changes, commits, behindBy, mainChecks }) {
   const refusals = [...problemsWithTheRequest(pr, changes), ...problemsWithMain(mainChecks)];
   if (pr.author.login !== 'app/dependabot') refusals.push(`it is by ${pr.author.login}, not Dependabot`);
-  const others = authors.filter((author) => !DEPENDENCY_AUTHORS.includes(author));
-  if (others.length) refusals.push(`it has commits by ${others.join(', ')}`);
+  // Anyone can put any name on a commit. Only GitHub can sign one for its bots.
+  const others = commits.filter(({ author, verified }) => !verified || !DEPENDENCY_AUTHORS.includes(author));
+  if (!commits.length || others.length) {
+    refusals.push(`not every commit is a signed one by Dependabot: ${others.map(({ sha }) => sha.slice(0, 7)).join(', ')}`);
+  }
   const extra = pathsOf(changes).filter((path) => !DEPENDENCY_PATHS.includes(path));
   if (extra.length) refusals.push(`it changes more than dependencies: ${extra.join(', ')}`);
   if (refusals.length) return { action: 'leave', refusals };

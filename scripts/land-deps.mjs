@@ -1,4 +1,4 @@
-import { authorsOf, gh, merge, readPullRequest } from './github.mjs';
+import { commitsOf, gh, merge, readPullRequest } from './github.mjs';
 import { decideUpdate } from './land-rules.mjs';
 
 const dryRun = !process.env.GITHUB_ACTIONS || process.argv.includes('--check');
@@ -14,7 +14,7 @@ if (!open.length) console.log('Dependabot has nothing open.');
 for (const { number, title } of open) {
   try {
     const request = readPullRequest(number, ['author']);
-    const { action, refusals } = decideUpdate({ ...request, authors: authorsOf(number) });
+    const { action, refusals } = decideUpdate({ ...request, commits: commitsOf(number) });
     console.log(`#${number} ${title}: ${action}${refusals.map((reason) => `\n  - ${reason}`).join('')}`);
     if (dryRun || action === 'leave') continue;
     if (action === 'update') update(number, request.pr);

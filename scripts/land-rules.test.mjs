@@ -138,11 +138,12 @@ test('the hook blocks direct merges, asks before an approval, and ignores the re
   ]) assert.equal(run(command), 'pass', command);
 });
 
+const signed = (author, verified = true) => ({ sha: HEAD, author, verified });
 const update = ({ files = [{ filename: 'pnpm-lock.yaml' }, { filename: 'src-tauri/Cargo.lock' }], ...changes } = {}, rest = {}) =>
   decideUpdate({
     pr: good({ author: { login: 'app/dependabot' }, comments: [], changedFiles: files.length, ...changes }),
     files,
-    authors: ['dependabot[bot]', 'github-actions[bot]'],
+    commits: [signed('dependabot[bot]'), signed('github-actions[bot]')],
     behindBy: 0,
     mainChecks,
     ...rest,
@@ -157,7 +158,9 @@ test('a green Dependabot update lands without a verdict', () => assert.equal(upd
 
 test('only Dependabot, and only its dependency files, land that way', () => {
   leaves({ author: { login: 'someone' } }, /not Dependabot/);
-  leaves({}, /commits by someone/, { authors: ['dependabot[bot]', 'someone'] });
+  for (const commits of [[signed('dependabot[bot]'), signed('someone')], [signed('dependabot[bot]', false)], [signed(undefined)], []]) {
+    leaves({}, /not every commit/, { commits });
+  }
   for (const path of ['src/App.tsx', '.github/workflows/ci.yml', 'eslint-suppressions.json', 'package.json.mjs']) {
     leaves({ files: [{ filename: 'package.json' }, { filename: path }] }, /more than dependencies/);
   }
