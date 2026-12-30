@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schemas.tauri.app/capabilities/schema.json",
+  "identifier": "hud",
+  "description": "The dictation overlay only listens to events",
+  "windows": ["hud"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

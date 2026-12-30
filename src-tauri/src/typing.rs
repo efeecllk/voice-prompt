@@ -1,0 +1,243 @@
+// Types into whatever app has keyboard focus by synthesising key presses.
+
+use std::sync::Mutex;
+
+use tauri::{AppHandle, Manager};
+
+// Process that was in front when recording started
+#[derive(Default)]
+pub struct Target(Mutex<Option<u32>>);
+
+// Must not be called on the main thread: it waits for it. Our own window is never a
+// target, so starting from the popover leaves none.
+pub fn remember_target(app: &AppHandle) {
+    let pid = frontmost_pid(app).filter(|pid| *pid != std::process::id());
+    *app.state::<Target>().0.lock().unwrap() = pid;
+}
+
+// async because it waits for the main thread and pauses between keys
+#[tauri::command]
+pub async fn type_text(
+    app: AppHandle,
+    target: tauri::State<'_, Target>,
+    backspaces: u32,
+    text: String,
+) -> Result<(), String> {
+    // Held while typing, so overlapping calls cannot interleave their keys
+    let target = target.0.lock().unwrap();
+
+    if !crate::check_accessibility(false) {
+        return Err("accessibility".into());
+    }
+    // macOS and Windows only: Wayland does not tell apps which window is in front, so on
+    // Linux the text goes to whatever has focus
+    if cfg!(not(target_os = "linux")) && (target.is_none() || frontmost_pid(&app) != *target) {
+        return Err("focus-changed".into());
+    }
+    press_keys(backspaces, &sanitize(&text))
+}
+
+// Line breaks could submit a half-finished prompt and control characters could trigger
+// shortcuts. Breaks and tabs become one space each, so words stay apart and the caller's
+// count of typed characters stays right.
+fn sanitize(text: &str) -> String {
+    text.replace("\r\n", " ")
+        .chars()
+        .map(|c| match c {
+            '\n' | '\r' | '\t' | '\u{b}' | '\u{c}' | '\u{85}' | '\u{2028}' | '\u{2029}' => ' ',
+            other => other,
+        })
+        .filter(|c| !c.is_control())
+        .collect()
+}
+
+// Splits into UTF-16 chunks of at most `max` units without cutting a surrogate pair
+#[cfg(any(target_os = "macos", test))]
+fn utf16_chunks(text: &str, max: usize) -> Vec<Vec<u16>> {
+    let mut chunks: Vec<Vec<u16>> = Vec::new();
+    for c in text.chars() {
+        let mut buf = [0; 2];
+        let units = c.encode_utf16(&mut buf);
+        match chunks.last_mut() {
+            Some(chunk) if chunk.len() + units.len() <= max => chunk.extend_from_slice(units),
+            _ => chunks.push(units.to_vec()),
+        }
+    }
+    chunks
+}
+
+#[cfg(target_os = "macos")]
+fn frontmost_pid(app: &AppHandle) -> Option<u32> {
+    use objc::runtime::Object;
+    use objc::{class, msg_send, sel, sel_impl};
+
+    let (tx, rx) = std::sync::mpsc::channel();
+    app.run_on_main_thread(move || {
+        let pid = unsafe {
+            let workspace: *mut Object = msg_send![class!(NSWorkspace), sharedWorkspace];
+            let front: *mut Object = msg_send![workspace, frontmostApplication];
+            if front.is_null() {
+                None
+            } else {
+                let pid: i32 = msg_send![front, processIdentifier];
+                u32::try_from(pid).ok()
+            }
+        };
+        let _ = tx.send(pid);
+    })
+    .ok()?;
+    // The main thread is stuck while a confirmation dialog is open; don't wait for that
+    rx.recv_timeout(std::time::Duration::from_secs(1)).ok()?
+}
+
+#[cfg(target_os = "windows")]
+fn frontmost_pid(_app: &AppHandle) -> Option<u32> {
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+
+    let mut pid = 0;
+    unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid)) };
+    (pid != 0).then_some(pid)
+}
+
+#[cfg(target_os = "linux")]
+fn frontmost_pid(_app: &AppHandle) -> Option<u32> {
+    None
+}
+
+#[cfg(target_os = "macos")]
+fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+    use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation, KeyCode};
+    use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
+
+    // CGEventKeyboardSetUnicodeString uses at most this many units per event
+    const MAX_UNITS: usize = 20;
+    // Some apps lose keys that arrive in one burst
+    let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
+
+    for _ in 0..backspaces {
+        crate::post_key_event(KeyCode::DELETE, true, CGEventFlags::CGEventFlagNull)?;
+        crate::post_key_event(KeyCode::DELETE, false, CGEventFlags::CGEventFlagNull)?;
+        pause();
+    }
+
+    for chunk in utf16_chunks(text, MAX_UNITS) {
+        for key_down in [true, false] {
+            let source = CGEventSource::new(CGEventSourceStateID::HIDSystemState)
+                .map_err(|()| "Failed to create CGEventSource".to_string())?;
+            let event = CGEvent::new_keyboard_event(source, 0, key_down)
+                .map_err(|()| "Failed to create keyboard event".to_string())?;
+            // The user may still be holding the shortcut's modifiers, which would turn the
+            // text into shortcuts
+            event.set_flags(CGEventFlags::CGEventFlagNull);
+            event.set_string_from_utf16_unchecked(&chunk);
+            event.post(CGEventTapLocation::HID);
+        }
+        pause();
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "windows")]
+fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
+        KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_BACK,
+    };
+
+    let key = |virtual_key: VIRTUAL_KEY, unit: u16, flags: KEYBD_EVENT_FLAGS| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: virtual_key,
+                wScan: unit,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+
+    let mut inputs = Vec::new();
+    for _ in 0..backspaces {
+        inputs.push(key(VK_BACK, 0, KEYBD_EVENT_FLAGS(0)));
+        inputs.push(key(VK_BACK, 0, KEYEVENTF_KEYUP));
+    }
+    for unit in text.encode_utf16() {
+        inputs.push(key(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE));
+        inputs.push(key(VIRTUAL_KEY(0), unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP));
+    }
+    if inputs.is_empty() {
+        return Ok(());
+    }
+
+    let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
+    if sent as usize != inputs.len() {
+        return Err("Windows blocked typing into this app. It may be running as administrator.".into());
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn press_keys(backspaces: u32, text: &str) -> Result<(), String> {
+    let run = |tool: &str, args: &[&str]| -> Result<(), String> {
+        let output = std::process::Command::new(tool).args(args).output().map_err(|_| {
+            format!("Typing at the cursor requires '{tool}'. Install it with: sudo apt install {tool}")
+        })?;
+        if !output.status.success() {
+            return Err(format!("{tool} failed: {}", String::from_utf8_lossy(&output.stderr).trim()));
+        }
+        Ok(())
+    };
+
+    if std::env::var("XDG_SESSION_TYPE").unwrap_or_default() == "wayland" {
+        let mut args = ["-k", "BackSpace"].repeat(backspaces as usize);
+        if !text.is_empty() {
+            args.extend(["--", text]);
+        }
+        if args.is_empty() {
+            return Ok(());
+        }
+        return run("wtype", &args);
+    }
+
+    if backspaces > 0 {
+        let count = backspaces.to_string();
+        run("xdotool", &["key", "--clearmodifiers", "--repeat", &count, "BackSpace"])?;
+    }
+    if !text.is_empty() {
+        run("xdotool", &["type", "--clearmodifiers", "--", text])?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_never_lets_a_line_break_through() {
+        assert_eq!(sanitize("one\r\ntwo\nthree\rfour\tfive"), "one two three four five");
+        assert_eq!(sanitize("a\u{2028}b\u{85}c"), "a b c");
+        assert_eq!(sanitize("\u{1b}[31mx\u{0}\u{7f}"), "[31mx");
+    }
+
+    #[test]
+    fn sanitize_keeps_turkish_and_emoji() {
+        assert_eq!(sanitize("ığüşöç İ 👩‍💻"), "ığüşöç İ 👩‍💻");
+    }
+
+    #[test]
+    fn chunks_keep_surrogate_pairs_whole() {
+        // The pair would straddle the 20-unit limit
+        let text = format!("{}😀b", "a".repeat(19));
+        let chunks = utf16_chunks(&text, 20);
+        assert_eq!(chunks.iter().map(Vec::len).collect::<Vec<_>>(), vec![19, 3]);
+        assert_eq!(String::from_utf16(&chunks.concat()).unwrap(), text);
+    }
+
+    #[test]
+    fn chunks_fill_up_to_the_limit() {
+        assert_eq!(utf16_chunks(&"a".repeat(40), 20).len(), 2);
+        assert!(utf16_chunks("", 20).is_empty());
+    }
+}
