@@ -27,13 +27,13 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - name: Lint
-        run: pnpm lint
+        run: pnpm exec eslint src
       - name: Merge gate tests
         run: node --test "scripts/*.test.mjs"
       - name: Install WebKit
         run: pnpm exec playwright install --with-deps webkit
       - name: Drive every user journey
-        run: pnpm verify
+        run: node .claude/skills/verify-voice-prompt/drive.mjs
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v7

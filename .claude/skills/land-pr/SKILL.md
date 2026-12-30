@@ -19,15 +19,16 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
    not tell it what you expect it to find.
 6. **Wait for CI:** `gh pr checks <n> --watch`. Fix real failures. Rerun a flake once.
 7. **Any new commit cancels the verdict.** Run the verifier again.
-8. **Land:** `node scripts/land-pr.mjs <n>`. It prints every reason it refuses. Fix the reason, never
+8. **Land,** from an up-to-date checkout of main: `node scripts/land-pr.mjs <n>`. It prints every reason it refuses. Fix the reason, never
    the script. `gh pr merge` and pushes to main are blocked by a hook.
 9. **After landing,** watch the runs on main. If they fail, open a revert first and investigate second.
 
 ## What needs the owner
 
 - **Releases.** The release-please pull request is always merged by the owner, by hand.
-- **The gates themselves:** workflows, lint rules, these skills, app permissions, and any new entry
-  in `eslint-suppressions.json`. Stop and ask. Only when the owner has said yes to this change, land
+- **The gates themselves:** workflows, lint rules, dependencies and package scripts, `AGENTS.md`,
+  these skills, app permissions, an edit to an existing journey, and any new entry in
+  `eslint-suppressions.json`. Adding a journey or updating the feature map is free. Stop and ask. Only when the owner has said yes to this change, land
   it with `--owner-approved "<their words>"`, which records them on the pull request.
 
 ## When the same mistake happens twice

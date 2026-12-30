@@ -18,10 +18,11 @@ const good = (changes = {}) => ({
   mergeable: 'MERGEABLE',
   statusCheckRollup: REQUIRED_CHECKS.map((name) => ({ name, conclusion: 'SUCCESS' })),
   comments: [verdict('PASS')],
-  files: [{ path: 'src/stores/appStore.ts' }],
+  changedFiles: 1,
   ...changes,
 });
-const refusals = (changes, rest = {}) => decide({ pr: good(changes), behindBy: 0, ...rest });
+const refusals = ({ files = [{ filename: 'src/stores/appStore.ts' }], ...changes }, rest = {}) =>
+  decide({ pr: good({ changedFiles: files.length, ...changes }), files, behindBy: 0, ...rest });
 const refuses = (changes, pattern, rest) => assert.match(refusals(changes, rest).join('\n'), pattern);
 
 test('lands a green, verified pull request', () => assert.deepEqual(refusals({}), []));
@@ -52,13 +53,26 @@ test('refuses drafts, forks, other bases, conflicts and stale branches', () => {
 
 test('never lands a release, even with approval', () => {
   refuses({ headRefName: 'release-please--branches--main' }, /only the owner/, { ownerApproved: 'yes' });
-  refuses({ files: [{ path: 'CHANGELOG.md' }] }, /only the owner/, { ownerApproved: 'yes' });
+  refuses({ files: [{ filename: 'CHANGELOG.md' }] }, /only the owner/, { ownerApproved: 'yes' });
 });
 
 test('changing a gate needs the owner', () => {
-  const files = [{ path: '.github/workflows/ci.yml' }];
+  const files = [{ filename: '.github/workflows/ci.yml' }];
   refuses({ files }, /needs the owner/);
   assert.deepEqual(refusals({ files }, { ownerApproved: 'yes, merge it' }), []);
+});
+
+test('a gate cannot be reached through a script, a rename or an unlisted file', () => {
+  refuses({ files: [{ filename: 'package.json' }] }, /needs the owner/);
+  refuses({ files: [{ filename: 'old.yml', previous_filename: '.github/workflows/gates.yml' }] }, /needs the owner/);
+  refuses({ changedFiles: 101 }, /listed 1 of its 101/);
+});
+
+test('adding a journey is free, changing one is not', () => {
+  const filename = '.claude/skills/verify-voice-prompt/journeys.mjs';
+  assert.deepEqual(refusals({ files: [{ filename, deletions: 0 }] }), []);
+  refuses({ files: [{ filename, deletions: 1 }] }, /existing journey/);
+  refuses({ files: [{ filename: '.claude/skills/verify-voice-prompt/app.mjs' }] }, /needs the owner/);
 });
 
 test('the list of old lint violations can shrink but not grow', () => {
@@ -67,22 +81,34 @@ test('the list of old lint violations can shrink but not grow', () => {
   assert.deepEqual(refusals({}, { suppressionsBefore: list(2), suppressionsAfter: list(1) }), []);
 });
 
-test('the hook blocks direct merges and leaves other commands alone', () => {
-  const run = (command) =>
-    spawnSync('node', ['.claude/hooks/guard-merge.mjs'], { input: JSON.stringify({ tool_input: { command } }) }).status;
+test('the hook blocks direct merges, asks before an approval, and ignores the rest', () => {
+  const run = (command) => {
+    const { status, stdout } = spawnSync('node', ['.claude/hooks/guard-merge.mjs'], {
+      input: JSON.stringify({ tool_input: { command } }),
+      encoding: 'utf8',
+    });
+    return status === 2 ? 'block' : stdout ? JSON.parse(stdout).hookSpecificOutput.permissionDecision : 'pass';
+  };
   for (const command of [
     'gh pr merge 12 --merge',
     'cd x && gh pr merge 12',
     'GH_TOKEN=x gh pr merge 12',
+    'gh -R a/b pr merge 12',
+    'command gh pr "merge" 12',
     'gh api -X PUT repos/a/b/pulls/12/merge',
+    "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+    'gh api -X PATCH repos/a/b/git/refs/heads/main -f sha=x',
     'git push origin main',
+    'git -C x push origin +main',
     'git push origin HEAD:main',
     'git push --force origin HEAD:refs/heads/main',
-  ]) assert.equal(run(command), 2, command);
+  ]) assert.equal(run(command), 'block', command);
+  assert.equal(run('node scripts/land-pr.mjs 12 --owner-approved "yes"'), 'ask');
   for (const command of [
     'gh pr view 12',
     'git push -u origin fix/main-window',
     'node scripts/land-pr.mjs 12',
     'grep -rn "gh pr merge" .claude',
-  ]) assert.equal(run(command), 0, command);
+    'git commit -m "explain gh pr merge"',
+  ]) assert.equal(run(command), 'pass', command);
 });

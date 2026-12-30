@@ -8,11 +8,16 @@ export const REQUIRED_CHECKS = [
 
 const OWNER_PATHS = [
   /^\.github\//,
-  /^\.claude\/(settings\.json|hooks\/|agents\/|skills\/)/,
+  /^\.claude\/(?!skills\/verify-voice-prompt\/(journeys\.mjs|features\/))/,
+  /^(AGENTS|CLAUDE)\.md$/,
   /^scripts\/land-/,
   /^eslint\.config\.js$/,
+  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.pnpmfile\.cjs)$/,
+  /^(vite\.config\.ts|tsconfig.*\.json)$/,
+  /^src-tauri\/(Cargo\.(toml|lock)|build\.rs|\.cargo\/)/,
   /^src-tauri\/(capabilities\/|entitlements|Info\.plist|tauri\..*json)/,
 ];
+const JOURNEYS = '.claude/skills/verify-voice-prompt/journeys.mjs';
 const RELEASE_PATHS = [/^CHANGELOG\.md$/, /^\.release-please-manifest\.json$/];
 
 export function suppressionTotals(text) {
@@ -38,10 +43,13 @@ export function latestVerdict(comments, head) {
     .at(-1)?.[1];
 }
 
-export function decide({ pr, behindBy, suppressionsBefore, suppressionsAfter, ownerApproved }) {
+export function decide({ pr, files: changes, behindBy, suppressionsBefore, suppressionsAfter, ownerApproved }) {
   const refusals = [];
-  const files = pr.files.map((f) => f.path);
+  const files = changes.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
 
+  if (changes.length !== pr.changedFiles) {
+    refusals.push(`GitHub listed ${changes.length} of its ${pr.changedFiles} files, so the rest went unchecked`);
+  }
   if (pr.state !== 'OPEN') refusals.push(`the pull request is ${pr.state}`);
   if (pr.isDraft) refusals.push('it is a draft');
   if (pr.isCrossRepository) refusals.push('it comes from a fork');
@@ -70,6 +78,9 @@ export function decide({ pr, behindBy, suppressionsBefore, suppressionsAfter, ow
   }
 
   const gates = files.filter((f) => OWNER_PATHS.some((p) => p.test(f)));
+  if (changes.some((f) => [f.filename, f.previous_filename].includes(JOURNEYS) && f.deletions > 0)) {
+    gates.push('an existing journey was edited or removed');
+  }
   gates.push(...loosened(suppressionsBefore, suppressionsAfter).map((key) => `a new exception: ${key}`));
   if (gates.length && !ownerApproved) {
     refusals.push(`it changes the gates themselves and needs the owner's yes:\n    ${gates.join('\n    ')}`);

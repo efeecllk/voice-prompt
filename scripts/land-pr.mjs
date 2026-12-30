@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { decide } from './land-rules.mjs';
 
 const args = process.argv.slice(2);
@@ -13,24 +14,34 @@ if (!number || (approvalAt !== -1 && (!ownerApproved || ownerApproved.startsWith
 
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const view = (fields) => JSON.parse(gh('pr', 'view', number, '--json', fields));
-const suppressionsAt = (ref) => {
+const fileAt = (path, ref) => {
   try {
-    return gh('api', '-H', 'Accept: application/vnd.github.raw', `repos/{owner}/{repo}/contents/eslint-suppressions.json?ref=${ref}`);
+    return gh('api', '-H', 'Accept: application/vnd.github.raw', `repos/{owner}/{repo}/contents/${path}?ref=${ref}`);
   } catch (error) {
     if (String(error.stderr).includes('404')) return '';
     throw error;
   }
 };
 
+for (const name of ['land-pr.mjs', 'land-rules.mjs']) {
+  const onMain = fileAt(`scripts/${name}`, 'main');
+  if (onMain && onMain !== readFileSync(new URL(name, import.meta.url), 'utf8')) {
+    console.error(`scripts/${name} here differs from main. Run this from an up-to-date checkout of main.`);
+    process.exit(1);
+  }
+}
+
 const pr = view(
-  'state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,mergeable,statusCheckRollup,comments,files'
+  'state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,mergeable,statusCheckRollup,comments,changedFiles'
 );
+const files = JSON.parse(gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/pulls/${number}/files?per_page=100`)).flat();
 const compared = JSON.parse(gh('api', `repos/{owner}/{repo}/compare/main...${pr.headRefOid}`));
 const refusals = decide({
   pr,
+  files,
   behindBy: compared.behind_by,
-  suppressionsBefore: suppressionsAt('main'),
-  suppressionsAfter: suppressionsAt(pr.headRefOid),
+  suppressionsBefore: fileAt('eslint-suppressions.json', 'main'),
+  suppressionsAfter: fileAt('eslint-suppressions.json', pr.headRefOid),
   ownerApproved,
 });
 

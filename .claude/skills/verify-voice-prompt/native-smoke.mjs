@@ -54,6 +54,11 @@ async function launch() {
   const path = `/session/${sessionId}`;
   await call('POST', `${path}/timeouts`, { script: 15_000 });
   return {
+    state: () =>
+      call('POST', `${path}/execute/sync`, {
+        script: 'return { url: location.href, ready: document.readyState, tauri: "__TAURI_INTERNALS__" in window, html: document.documentElement.outerHTML.slice(0, 1500) }',
+        args: [],
+      }),
     text: () => call('POST', `${path}/execute/sync`, { script: 'return document.body.innerText', args: [] }),
     invoke: (command, args = {}) =>
       call('POST', `${path}/execute/async`, {
@@ -67,10 +72,11 @@ async function launch() {
   };
 }
 
+let app;
 try {
   await until('WebKitWebDriver', () => call('GET', '/status'));
 
-  let app = await launch();
+  app = await launch();
   await until('onboarding', async () => (await app.text()).includes('Connect OpenAI'));
   await app.shot('first-run');
 
@@ -92,6 +98,10 @@ try {
   console.log('PASS  native-smoke');
 } catch (error) {
   console.error(`FAIL  native-smoke\n      ${error.stack}`);
+  if (app) {
+    console.error(await app.state().catch(String));
+    await app.shot('failure').catch(() => {});
+  }
   process.exitCode = 1;
 } finally {
   driver.kill();

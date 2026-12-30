@@ -157,7 +157,7 @@ export async function startApp(evidenceDir) {
       settings: options.settings ?? null,
       accessibility: options.accessibility ?? true,
     });
-    await page.goto(url);
+    await page.goto(url, { timeout: 45_000 });
 
     let shots = 0;
     const calls = (command) =>

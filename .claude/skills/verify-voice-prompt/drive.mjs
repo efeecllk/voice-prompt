@@ -18,22 +18,27 @@ const app = await startApp(evidence);
 let failed = 0;
 
 async function runJourney(name) {
-  const session = await app.open(name, journeys[name].options);
   const problems = [];
+  let session;
   try {
+    session = await app.open(name, journeys[name].options);
     await journeys[name].run(session);
   } catch (error) {
     problems.push(error.message);
-    await session.shot('failure').catch(() => {});
+    await session?.shot('failure').catch(() => {});
   }
-  problems.push(...(await session.finish()));
+  if (session) problems.push(...(await session.finish()));
   if (problems.length) failed++;
   console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${name}`);
   for (const problem of problems) console.log(`      ${problem.replaceAll('\n', '\n      ')}`);
 }
 
 try {
-  await Promise.all((wanted.length ? wanted : Object.keys(journeys)).map(runJourney));
+  const queue = wanted.length ? [...wanted] : Object.keys(journeys);
+  const worker = async () => {
+    while (queue.length) await runJourney(queue.shift());
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
 } finally {
   await app.close();
 }
