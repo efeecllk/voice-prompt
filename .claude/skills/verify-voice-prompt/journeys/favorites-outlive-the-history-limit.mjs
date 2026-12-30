@@ -1,0 +1,30 @@
+import { expect } from '../expect.mjs';
+import { dictate, ready } from '../steps.mjs';
+
+const pastResults = Array.from({ length: 20 }, (_, i) => ({
+  id: `past-${i}`,
+  turkishText: `Eski kayıt ${i}`,
+  englishText: `Old result ${i}`,
+  timestamp: 1_700_000_000_000 - i,
+  isFavorite: i === 19,
+}));
+
+export default {
+  feature: 'history.md',
+  options: { ...ready, settings: { onboardingDone: true, history: pastResults } },
+  async run(app) {
+    const { page, shot } = app;
+    const rows = page.getByTitle('Copy English');
+    await expect(rows).toHaveCount(20);
+    await dictate(app);
+    await dictate(app);
+    await expect(page.getByText('Old result 17')).toBeVisible();
+    await expect(page.getByText('Old result 18')).toHaveCount(0);
+    await expect(rows).toHaveCount(21);
+    await page.reload();
+    await page.getByRole('button', { name: /Favorites/ }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(page.getByText('Old result 19')).toBeVisible();
+    await shot('old-favorite-kept');
+  },
+};

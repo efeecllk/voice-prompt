@@ -232,9 +232,9 @@ export const useAppStore = create<AppState>()(
           timestamp: Date.now(),
         };
 
-        const currentHistory = get().history;
-        const newHistory = [newItem, ...currentHistory].slice(0, HISTORY_LIMIT);
-        set({ history: newHistory });
+        const items = [newItem, ...get().history];
+        const recent = new Set(items.filter((item) => !item.isFavorite).slice(0, HISTORY_LIMIT));
+        set({ history: items.filter((item) => item.isFavorite || recent.has(item)) });
       },
 
       clearHistory: () => set({ history: [] }),

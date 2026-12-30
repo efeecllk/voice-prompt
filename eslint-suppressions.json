@@ -1,0 +1,132 @@
+{
+  "src/App.tsx": {
+    "app/no-comments": {
+      "count": 12
+    },
+    "app/no-effect": {
+      "count": 4
+    }
+  },
+  "src/components/History.tsx": {
+    "app/no-comments": {
+      "count": 6
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/LanguageSelect.tsx": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/MainView.tsx": {
+    "app/no-comments": {
+      "count": 9
+    }
+  },
+  "src/components/MyPrompts.tsx": {
+    "app/no-comments": {
+      "count": 14
+    }
+  },
+  "src/components/Onboarding.tsx": {
+    "app/no-comments": {
+      "count": 5
+    },
+    "app/no-effect": {
+      "count": 3
+    }
+  },
+  "src/components/PromptSelect.tsx": {
+    "app/no-comments": {
+      "count": 4
+    }
+  },
+  "src/components/Recorder.tsx": {
+    "app/no-comments": {
+      "count": 9
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/ResultCard.tsx": {
+    "app/no-comments": {
+      "count": 5
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/Settings.tsx": {
+    "app/no-comments": {
+      "count": 35
+    },
+    "app/no-effect": {
+      "count": 2
+    }
+  },
+  "src/components/UpdateBanner.tsx": {
+    "app/no-comments": {
+      "count": 2
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/components/icons/index.tsx": {
+    "app/no-comments": {
+      "count": 24
+    }
+  },
+  "src/hooks/useAudioRecorder.ts": {
+    "app/no-comments": {
+      "count": 10
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/hooks/useGlobalShortcut.ts": {
+    "app/no-comments": {
+      "count": 2
+    },
+    "app/no-effect": {
+      "count": 1
+    }
+  },
+  "src/hooks/useMicRecorder.ts": {
+    "app/no-comments": {
+      "count": 4
+    }
+  },
+  "src/lib/openai.ts": {
+    "app/no-comments": {
+      "count": 7
+    },
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/secureStorage.ts": {
+    "app/no-comments": {
+      "count": 5
+    }
+  },
+  "src/lib/sounds.ts": {
+    "app/no-comments": {
+      "count": 7
+    }
+  },
+  "src/lib/terminal.ts": {
+    "app/no-comments": {
+      "count": 1
+    }
+  },
+  "src/stores/appStore.ts": {
+    "app/no-comments": {
+      "count": 15
+    }
+  }
+}

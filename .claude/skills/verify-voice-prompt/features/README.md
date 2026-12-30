@@ -1,0 +1,15 @@
+# Feature map
+
+What a user can do, how they get there, and which journey proves it. When the app and this map
+disagree, one of them is a bug. Decide which before editing either.
+
+The window is 380x560 and opens from the tray icon. Recording also works while it is hidden.
+
+| Feature | Words people use | File |
+|---|---|---|
+| Onboarding | first run, setup, key screen, permissions | [onboarding.md](onboarding.md) |
+| Dictation | record, mic, shortcut, transcribe, translate, paste | [dictation.md](dictation.md) |
+| History | past results, star, favorites, copy, clear | [history.md](history.md) |
+| Settings | gear, language, format, theme, terminal | [settings.md](settings.md) |
+
+Not mapped yet: My Prompts, creating output formats by voice, the update banner.
