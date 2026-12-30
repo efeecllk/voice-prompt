@@ -40,17 +40,20 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
     if (active.current) return;
     active.current = true;
     const left = leave.current.signal;
+    const reach = (next: typeof phase) => {
+      if (!left.aborted) enter(next);
+    };
     setError(null);
     onBusyChange(true);
     try {
       const text = await describeAloud(
-        () => enter('recording'),
+        () => reach('recording'),
         new Promise<void>((resolve) => (stop.current = resolve)),
         left
       );
       left.throwIfAborted();
       if (!text.trim()) throw new Error("Didn't catch that. Try again.");
-      enter('generating');
+      reach('generating');
       const result = await generate(text, writer);
       left.throwIfAborted();
       onGenerated(result);
@@ -59,7 +62,7 @@ export default function VoiceFill<T>({ generate, onGenerated, onBusyChange }: Vo
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       active.current = false;
-      if (!left.aborted) enter('idle');
+      reach('idle');
     }
   };
 

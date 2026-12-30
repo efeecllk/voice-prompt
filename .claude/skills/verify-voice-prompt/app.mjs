@@ -20,7 +20,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     }
   }
 
-  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null, pasteError: null, focused: true };
+  const native = { calls: [], unknown: [], uploads: [], shortcuts: {}, micError: null, pasteError: null, startDelayMs: 0, focused: true };
   const callbacks = new Map();
   let nextId = 1;
 
@@ -70,7 +70,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     paste: () => null,
     paste_into_last_app: () => { if (native.pasteError) throw native.pasteError; },
     engine_status: () => engine,
-    start_dictation: () => null,
+    start_dictation: () => new Promise((resolve) => setTimeout(resolve, native.startDelayMs)),
     stop_dictation: () => native.emit('dictation', { type: 'done' }),
     start_recording: () => {
       if (native.micError) throw native.micError;
@@ -206,6 +206,7 @@ export async function startApp(evidenceDir) {
       pressShortcut: (shortcut) => page.evaluate((s) => window.__native.pressShortcut(s), shortcut),
       emit: (event, payload) => page.evaluate(([e, p]) => window.__native.emit(e, p), [event, payload]),
       failPaste: (error) => page.evaluate((e) => { window.__native.pasteError = e; }, error),
+      slowMicrophone: (ms) => page.evaluate((delay) => { window.__native.startDelayMs = delay; }, ms),
       leaveWindow: () => page.evaluate(() => { window.__native.focused = false; }),
       failMicrophone: (message) => page.evaluate((m) => { window.__native.micError = m; }, message),
       shot: (label) =>

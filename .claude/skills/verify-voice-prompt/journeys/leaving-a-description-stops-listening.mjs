@@ -47,6 +47,15 @@ export default {
     await expect(newTemplate).toBeVisible();
     await expect(speak).toHaveCount(0);
 
+    await app.slowMicrophone(400);
+    await newTemplate.click();
+    await speak.click();
+    await back.click();
+    await page.waitForTimeout(800);
+    await newTemplate.click();
+    await expect(page.getByRole('textbox').first()).toBeEnabled({ timeout: 300 });
+    await back.click();
+
     openai.delayMs = 0;
     await back.click();
     await page.getByRole('button', { name: 'Cloud' }).or(page.getByRole('radio', { name: 'Cloud' })).first().click();
