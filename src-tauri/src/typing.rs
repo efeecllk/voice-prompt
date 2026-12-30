@@ -4,15 +4,97 @@ use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager};
 
-// What was in front when recording started: a process id, or on X11 a window id
 #[derive(Default)]
-pub struct Target(Mutex<Option<u32>>);
+pub struct Target(Mutex<Session>);
+
+#[derive(Default)]
+struct Session {
+    // What was in front when recording started: a process id, or on X11 a window id
+    app: Option<u32>,
+    // How much the user had typed or clicked when the first text went in. From then on, any
+    // more means the cursor may have moved, and backspaces could delete the user's own text.
+    input: Option<i64>,
+}
 
 // Must not be called on the main thread: it waits for it. Our own window is never a
 // target, so starting from the popover leaves none.
 pub fn remember_target(app: &AppHandle) {
-    let pid = frontmost(app).filter(|pid| *pid != std::process::id());
-    *app.state::<Target>().0.lock().unwrap() = pid;
+    #[cfg(target_os = "macos")]
+    user_input::watch();
+    *app.state::<Target>().0.lock().unwrap() = Session {
+        app: frontmost(app).filter(|pid| *pid != std::process::id()),
+        input: None,
+    };
+}
+
+// The key press or click that stops a dictation must not count as the user taking over
+pub fn ignore_stop_input() {
+    #[cfg(target_os = "macos")]
+    user_input::forgive_one();
+}
+
+// Only macOS types more than once per recording, so only there can input get in between
+fn user_input_count() -> i64 {
+    #[cfg(target_os = "macos")]
+    return user_input::count();
+    #[cfg(not(target_os = "macos"))]
+    0
+}
+
+// Counts the keys and clicks that did not come from this app. It never looks at which ones.
+#[cfg(target_os = "macos")]
+mod user_input {
+    use std::sync::atomic::{AtomicBool, AtomicI64, Ordering::SeqCst};
+
+    use core_foundation::runloop::{kCFRunLoopCommonModes, CFRunLoop};
+    use core_graphics::event::{
+        CGEventTap, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement, CGEventType,
+        EventField,
+    };
+
+    static COUNT: AtomicI64 = AtomicI64::new(0);
+    static WATCHING: AtomicBool = AtomicBool::new(false);
+
+    pub fn count() -> i64 {
+        COUNT.load(SeqCst)
+    }
+
+    pub fn forgive_one() {
+        COUNT.fetch_sub(1, SeqCst);
+    }
+
+    // Fails without Accessibility permission, so it is tried again on the next recording
+    pub fn watch() {
+        if !crate::check_accessibility(false) || WATCHING.swap(true, SeqCst) {
+            return;
+        }
+        std::thread::spawn(|| {
+            let tap = CGEventTap::new(
+                CGEventTapLocation::Session,
+                CGEventTapPlacement::HeadInsertEventTap,
+                CGEventTapOptions::ListenOnly,
+                vec![
+                    CGEventType::KeyDown,
+                    CGEventType::LeftMouseDown,
+                    CGEventType::RightMouseDown,
+                ],
+                |_, _, event| {
+                    if event.get_integer_value_field(EventField::EVENT_SOURCE_USER_DATA) != crate::OWN_EVENT {
+                        COUNT.fetch_add(1, SeqCst);
+                    }
+                    None
+                },
+            );
+            if let Ok(tap) = tap {
+                if let Ok(source) = tap.mach_port.create_runloop_source(0) {
+                    CFRunLoop::get_current().add_source(&source, unsafe { kCFRunLoopCommonModes });
+                    tap.enable();
+                    CFRunLoop::run_current();
+                }
+            }
+            WATCHING.store(false, SeqCst);
+        });
+    }
 }
 
 // async because it waits for the main thread and pauses between keys
@@ -24,22 +106,31 @@ pub async fn type_text(
     text: String,
 ) -> Result<(), String> {
     // Held while typing, so overlapping calls cannot interleave their keys
-    let target = target.0.lock().unwrap();
+    let mut target = target.0.lock().unwrap();
 
     if !crate::check_accessibility(false) {
         return Err("accessibility".into());
     }
     // Asked again while typing, because a long text takes a while and the user may switch
     // apps in the middle of it
+    let input = *target.input.get_or_insert_with(user_input_count);
+    let expected = target.app;
     let check_focus = || {
-        if is_wayland() || (target.is_some() && frontmost(&app) == *target) {
-            Ok(())
-        } else {
-            Err("focus-changed".to_string())
+        if !is_wayland() && (expected.is_none() || frontmost(&app) != expected) {
+            return Err("focus-changed".to_string());
         }
+        if user_input_count() > input {
+            // It may be the shortcut that stops the dictation. ignore_stop_input follows
+            // within milliseconds then, so look again before giving up.
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            if user_input_count() > input {
+                return Err("focus-changed".to_string());
+            }
+        }
+        Ok(())
     };
     // Without xdotool there is no target either, and blaming a switch of apps would mislead
-    if cfg!(target_os = "linux") && !is_wayland() && target.is_none() {
+    if cfg!(target_os = "linux") && !is_wayland() && target.app.is_none() {
         return Err("Typing at the cursor requires 'xdotool'. Install it with: sudo apt install xdotool".into());
     }
     check_focus()?;
@@ -126,7 +217,7 @@ fn press_keys(
     text: &str,
     check_focus: impl Fn() -> Result<(), String>,
 ) -> Result<(), String> {
-    use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation, KeyCode};
+    use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation, EventField, KeyCode};
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
     // CGEventKeyboardSetUnicodeString uses at most this many units per event
@@ -154,6 +245,7 @@ fn press_keys(
             // text into shortcuts
             event.set_flags(CGEventFlags::CGEventFlagNull);
             event.set_string_from_utf16_unchecked(&chunk);
+            event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, crate::OWN_EVENT);
             event.post(CGEventTapLocation::HID);
         }
         pause();

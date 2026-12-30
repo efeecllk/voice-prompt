@@ -184,6 +184,7 @@ pub async fn start_dictation(
 #[tauri::command]
 pub async fn stop_dictation(state: tauri::State<'_, Dictation>) -> Result<(), String> {
     let session = state.0.lock().unwrap().clone().ok_or("Not dictating")?;
+    crate::typing::ignore_stop_input();
     let _ = session.audio.send(Audio::Stop);
 
     // An engine that hangs would block dictation until the app restarts. Killing one that

@@ -535,13 +535,17 @@ fn activate_target_app(app_name: &str) -> Result<(), String> {
     }
 }
 
+// Marks the key events this app posts, to tell them from the user's
+#[cfg(target_os = "macos")]
+const OWN_EVENT: i64 = 0x766f_6963;
+
 #[cfg(target_os = "macos")]
 fn post_key_event(
     virtual_key: core_graphics::event::CGKeyCode,
     key_down: bool,
     flags: core_graphics::event::CGEventFlags,
 ) -> Result<(), String> {
-    use core_graphics::event::{CGEvent, CGEventTapLocation};
+    use core_graphics::event::{CGEvent, CGEventTapLocation, EventField};
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
     let source = CGEventSource::new(CGEventSourceStateID::HIDSystemState)
@@ -551,6 +555,7 @@ fn post_key_event(
         .map_err(|()| format!("Failed to create keyboard event (key={:#x}, down={})", virtual_key, key_down))?;
 
     event.set_flags(flags);
+    event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, OWN_EVENT);
     event.post(CGEventTapLocation::HID);
     Ok(())
 }
