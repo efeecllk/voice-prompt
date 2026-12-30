@@ -30,6 +30,9 @@ jobs:
           manifest-file: .release-please-manifest.json
 
   build:
+    # Without a name these jobs are called the same as the ones in ci.yml, and scripts/land-pr.mjs
+    # would take a failed upload for a broken main.
+    name: release (${{ matrix.target || matrix.os }})
     needs: release-please
     if: needs.release-please.outputs.created == 'true'
     permissions:

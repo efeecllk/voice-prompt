@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { decide, REQUIRED_CHECKS } from './land-rules.mjs';
 
@@ -54,6 +55,11 @@ test('waits for main to be green, even with approval', () => {
   refuses({}, /has not run/, { mainChecks: mainChecks.slice(1) });
   refuses({}, /is failure/, { mainChecks: [{ ...mainChecks[0], conclusion: 'failure' }, ...mainChecks] });
   assert.deepEqual(refusals({}, { mainChecks: [...mainChecks, { name: 'publish', conclusion: 'failure' }] }), []);
+});
+
+test('a release upload cannot pass for a required check', () => {
+  const build = readFileSync('.github/workflows/release.yml', 'utf8').match(/^  build:\n(?: {4}.*\n|\n)+/m)[0];
+  assert.match(build, /^    name: release \(/m);
 });
 
 test('refuses drafts, forks, other bases, conflicts and stale branches', () => {
