@@ -26,9 +26,10 @@ One agent writes, another verifies, a script decides. Green CI alone never lands
 ## What needs the owner
 
 - **Releases.** The release-please pull request is always merged by the owner, by hand.
-- **The gates themselves:** workflows, lint rules, dependencies and package scripts, `AGENTS.md`,
-  these skills, app permissions, an edit to an existing journey, and any new entry in
-  `eslint-suppressions.json`. Adding a journey or updating the feature map is free. Stop and ask. Only when the owner has said yes to this change, land
+- **Anything outside the product.** Source in `src/`, `src-tauri/src/` and `src-tauri/engine/`, the
+  feature map, the README and a newly added journey are free. Everything else can change what a
+  check does: dependencies, configs, workflows, app permissions, `AGENTS.md`, these skills, an
+  existing journey, and any new entry in `eslint-suppressions.json`. Stop and ask. Only when the owner has said yes to this change, land
   it with `--owner-approved "<their words>"`, which records them on the pull request.
 
 ## When the same mistake happens twice

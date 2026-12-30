@@ -1,6 +1,11 @@
-import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { ROOT, startApp } from './app.mjs';
-import { journeys } from './journeys.mjs';
+
+const journeys = {};
+for (const file of readdirSync(new URL('journeys/', import.meta.url)).sort()) {
+  journeys[basename(file, '.mjs')] = (await import(`./journeys/${file}`)).default;
+}
 
 const wanted = process.argv.slice(2);
 if (wanted.includes('--list')) {

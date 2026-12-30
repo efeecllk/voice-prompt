@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 // Branch protection on GitHub is what makes it a wall.
 const { tool_input: input } = JSON.parse(readFileSync(0, 'utf8'));
 const command = input?.command ?? '';
-const plain = command.replace(/(["'])([\w./:+-]*)\1/g, '$2');
+const plain = command.replace(/\\\n/g, ' ').replace(/(["'])([\w./:+-]*)\1/g, '$2');
 const start = String.raw`(?:^|[;&|(\n]\s*)(?:(?:\w+=\S*|command|env|exec|sudo|time)\s+)*`;
 const options = String.raw`(?:\s+-{1,2}[\w-]+(?:[= ][^\s-]\S*)?)*`;
 const blocked = [
@@ -21,7 +21,7 @@ if (blocked) {
   );
   process.exit(2);
 }
-if (/land-pr\.mjs[^;&|\n]*--owner-approved/.test(command)) {
+if (/land-pr[\s\S]*owner-approved/.test(command.replace(/["'\\\n]/g, ''))) {
   console.log(
     JSON.stringify({
       hookSpecificOutput: {

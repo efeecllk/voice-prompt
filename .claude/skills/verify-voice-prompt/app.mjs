@@ -103,6 +103,7 @@ export async function startApp(evidenceDir) {
   await mkdir(evidenceDir, { recursive: true });
   const server = await createServer({
     root: ROOT,
+    configFile: join(ROOT, 'vite.config.ts'),
     logLevel: 'error',
     server: { port: 0, strictPort: false, host: '127.0.0.1', hmr: false },
   });

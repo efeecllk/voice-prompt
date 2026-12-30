@@ -44,7 +44,7 @@ request which path was not tried and why. Never report it as verified.
 ## Rules
 
 - **Bug:** write the journey first and watch it fail for the reported reason. Then fix.
-- **New behaviour:** add a journey and update the feature file in the same pull request.
+- **New behaviour:** add a file to `journeys/` and update the feature file in the same pull request.
 - One convenient path is not enough. Cover each way in that the feature file lists, and the
   error, empty and after-reload states the change can affect.
 - Do not weaken a journey to make it pass. If the app changed on purpose, say so in the commit.

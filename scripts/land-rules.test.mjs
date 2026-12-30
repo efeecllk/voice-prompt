@@ -63,16 +63,18 @@ test('changing a gate needs the owner', () => {
 });
 
 test('a gate cannot be reached through a script, a rename or an unlisted file', () => {
-  refuses({ files: [{ filename: 'package.json' }] }, /needs the owner/);
-  refuses({ files: [{ filename: 'old.yml', previous_filename: '.github/workflows/gates.yml' }] }, /needs the owner/);
+  for (const filename of ['package.json', 'postcss.config.js', 'vite.config.mts', 'src-tauri/build.rs', 'src-tauri/.cargo/config.toml', 'src/.npmrc']) {
+    refuses({ files: [{ filename }] }, /needs the owner/);
+  }
+  refuses({ files: [{ filename: 'src/old.ts', previous_filename: '.github/workflows/gates.yml', status: 'renamed' }] }, /needs the owner/);
   refuses({ changedFiles: 101 }, /listed 1 of its 101/);
 });
 
 test('adding a journey is free, changing one is not', () => {
-  const filename = '.claude/skills/verify-voice-prompt/journeys.mjs';
-  assert.deepEqual(refusals({ files: [{ filename, deletions: 0 }] }), []);
-  refuses({ files: [{ filename, deletions: 1 }] }, /existing journey/);
-  refuses({ files: [{ filename: '.claude/skills/verify-voice-prompt/app.mjs' }] }, /needs the owner/);
+  const dir = '.claude/skills/verify-voice-prompt';
+  assert.deepEqual(refusals({ files: [{ filename: `${dir}/journeys/new.mjs`, status: 'added' }] }), []);
+  refuses({ files: [{ filename: `${dir}/journeys/old.mjs`, status: 'modified' }] }, /needs the owner/);
+  refuses({ files: [{ filename: `${dir}/app.mjs`, status: 'modified' }] }, /needs the owner/);
 });
 
 test('the list of old lint violations can shrink but not grow', () => {
@@ -103,7 +105,11 @@ test('the hook blocks direct merges, asks before an approval, and ignores the re
     'git push origin HEAD:main',
     'git push --force origin HEAD:refs/heads/main',
   ]) assert.equal(run(command), 'block', command);
-  assert.equal(run('node scripts/land-pr.mjs 12 --owner-approved "yes"'), 'ask');
+  for (const command of [
+    'node scripts/land-pr.mjs 12 --owner-approved "yes"',
+    'node scripts/land-pr.mjs 12 \\\n  --owner-approved yes',
+    'node scripts/land-pr.mjs 12 --owner-"approved" yes',
+  ]) assert.equal(run(command), 'ask', command);
   for (const command of [
     'gh pr view 12',
     'git push -u origin fix/main-window',

@@ -6,18 +6,15 @@ export const REQUIRED_CHECKS = [
   'native-smoke',
 ];
 
-const OWNER_PATHS = [
-  /^\.github\//,
-  /^\.claude\/(?!skills\/verify-voice-prompt\/(journeys\.mjs|features\/))/,
-  /^(AGENTS|CLAUDE)\.md$/,
-  /^scripts\/land-/,
-  /^eslint\.config\.js$/,
-  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc|\.pnpmfile\.cjs)$/,
-  /^(vite\.config\.ts|tsconfig.*\.json)$/,
-  /^src-tauri\/(Cargo\.(toml|lock)|build\.rs|\.cargo\/)/,
-  /^src-tauri\/(capabilities\/|entitlements|Info\.plist|tauri\..*json)/,
+// Everything else is a gate, or can change what a gate does, so it needs the owner.
+const PRODUCT_PATHS = [
+  /^src\/.+\.(ts|tsx|css)$/,
+  /^src-tauri\/src\/.+\.rs$/,
+  /^src-tauri\/engine\/.+\.swift$/,
+  /^\.claude\/skills\/verify-voice-prompt\/features\/.+\.md$/,
+  /^(README|CONTRIBUTING|SECURITY)\.md$/,
 ];
-const JOURNEYS = '.claude/skills/verify-voice-prompt/journeys.mjs';
+const JOURNEY = /^\.claude\/skills\/verify-voice-prompt\/journeys\/[\w-]+\.mjs$/;
 const RELEASE_PATHS = [/^CHANGELOG\.md$/, /^\.release-please-manifest\.json$/];
 
 export function suppressionTotals(text) {
@@ -77,13 +74,15 @@ export function decide({ pr, files: changes, behindBy, suppressionsBefore, suppr
     refusals.push(verdict ? 'the verifier said FAIL' : `no verdict covers ${pr.headRefOid.slice(0, 7)}`);
   }
 
-  const gates = files.filter((f) => OWNER_PATHS.some((p) => p.test(f)));
-  if (changes.some((f) => [f.filename, f.previous_filename].includes(JOURNEYS) && f.deletions > 0)) {
-    gates.push('an existing journey was edited or removed');
-  }
+  const isFree = ({ filename, previous_filename: old, status }) =>
+    (status === 'added' && JOURNEY.test(filename)) ||
+    [filename, old ?? filename].every((path) => PRODUCT_PATHS.some((p) => p.test(path)));
+  const gates = changes
+    .filter((change) => !isFree(change) && change.filename !== 'eslint-suppressions.json')
+    .map((change) => change.filename);
   gates.push(...loosened(suppressionsBefore, suppressionsAfter).map((key) => `a new exception: ${key}`));
   if (gates.length && !ownerApproved) {
-    refusals.push(`it changes the gates themselves and needs the owner's yes:\n    ${gates.join('\n    ')}`);
+    refusals.push(`it touches more than the product and needs the owner's yes:\n    ${gates.join('\n    ')}`);
   }
   return refusals;
 }
