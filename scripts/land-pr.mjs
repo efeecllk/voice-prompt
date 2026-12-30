@@ -36,12 +36,14 @@ const pr = view(
 );
 const files = JSON.parse(gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/pulls/${number}/files?per_page=100`)).flat();
 const compared = JSON.parse(gh('api', `repos/{owner}/{repo}/compare/main...${pr.headRefOid}`));
-const main = JSON.parse(gh('api', `repos/{owner}/{repo}/commits/${compared.base_commit.sha}/check-runs?per_page=100`));
+const mainChecks = JSON.parse(
+  gh('api', '--paginate', '--slurp', `repos/{owner}/{repo}/commits/${compared.base_commit.sha}/check-runs?per_page=100`)
+).flatMap((page) => page.check_runs);
 const refusals = decide({
   pr,
   files,
   behindBy: compared.behind_by,
-  mainChecks: main.check_runs,
+  mainChecks,
   suppressionsBefore: fileAt('eslint-suppressions.json', 'main'),
   suppressionsAfter: fileAt('eslint-suppressions.json', pr.headRefOid),
   ownerApproved,
