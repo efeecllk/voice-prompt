@@ -8,7 +8,7 @@ const ready: RouteInput = {
   outputPrompt: 'default-translation',
   hasSpeechKey: false,
   hasTextKey: false,
-  locale: 'tr-TR',
+  language: 'tr',
   status: { supported: true, installed: true, translation: 'installed' },
 };
 const route = (change: Partial<RouteInput>) => chooseRoute({ ...ready, ...change });
@@ -22,7 +22,7 @@ test('localeFor adds a region and resolves auto from the system', () => {
 test('local engine is used when it can do the job', () => {
   assert.deepEqual(route({}), { via: 'local', translate: false, rewrite: false });
   assert.deepEqual(route({ mode: 'translate' }), { via: 'local', translate: true, rewrite: false });
-  assert.deepEqual(route({ mode: 'translate', locale: 'en-US' }), { via: 'local', translate: false, rewrite: false });
+  assert.deepEqual(route({ mode: 'translate', language: 'en' }), { via: 'local', translate: false, rewrite: false });
 });
 
 test('on-device speech never goes to the cloud on its own, even with a key', () => {
@@ -43,10 +43,11 @@ test('the cloud engine needs a speech key, and a text key only when it rewrites'
   const cloud = { engine: 'cloud' as const, hasSpeechKey: true };
   assert.deepEqual(route(cloud), { via: 'cloud' });
   assert.deepEqual(route({ ...cloud, mode: 'translate', hasTextKey: true }), { via: 'cloud' });
-  assert.deepEqual(route({ ...cloud, mode: 'translate', locale: 'en-US' }), { via: 'cloud' });
+  assert.deepEqual(route({ ...cloud, mode: 'translate', language: 'en' }), { via: 'cloud' });
   for (const change of [
     { ...cloud, hasSpeechKey: false, hasTextKey: true },
     { ...cloud, mode: 'translate' as const },
+    { ...cloud, mode: 'translate' as const, language: 'auto' },
     { ...cloud, outputPrompt: 'ralph-wiggum' },
   ]) {
     const chosen = route(change);

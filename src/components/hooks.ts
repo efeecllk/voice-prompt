@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { useAppStore } from '../stores/appStore';
 import { PROMPT_TEMPLATES } from '../prompts';
-import { chooseRoute, localeFor, type Route } from '../lib/engine';
+import { chooseRoute, type Route } from '../lib/engine';
 
 // Which button was just pressed, for the short "Copied" / "Sent" confirmation
 export function useFlash() {
@@ -67,7 +67,7 @@ export function useRoute(): Route {
     outputPrompt,
     hasSpeechKey: !!apiKeys[speechProvider],
     hasTextKey: !!apiKeys[textProvider],
-    locale: localeFor(sourceLanguage),
+    language: sourceLanguage,
     // Assume the best while the first check runs, so no warning flashes by
     status: engineStatus ?? { supported: true, installed: true, translation: 'installed' },
   });

@@ -154,6 +154,7 @@ export async function startApp(evidenceDir) {
       transcript: { text: 'Giriş sayfasındaki hatayı bul' },
       answer: 'Find the bug on the login page',
       failWith: null,
+      failTextWith: null,
     };
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
       const request = route.request();
@@ -172,6 +173,7 @@ export async function startApp(evidenceDir) {
       if (openai.failWith) return reply(500, { error: { message: openai.failWith } });
       if (target.pathname.endsWith('/models')) return reply(200, { data: [] });
       if (target.pathname.endsWith('/v1/audio/transcriptions')) return reply(200, openai.transcript);
+      if (openai.failTextWith) return reply(500, { error: { message: openai.failTextWith } });
       if (target.pathname === '/v1/messages') return reply(200, { content: [{ type: 'text', text: openai.answer }] });
       if (target.pathname.endsWith('/chat/completions')) {
         return reply(200, { choices: [{ message: { content: openai.answer } }] });

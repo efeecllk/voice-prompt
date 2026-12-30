@@ -88,7 +88,7 @@ async function pickRoute(): Promise<Route> {
     outputPrompt: state.outputPrompt,
     hasSpeechKey: !!state.apiKeys[state.speechProvider],
     hasTextKey: !!state.apiKeys[state.textProvider],
-    locale: localeFor(state.sourceLanguage),
+    language: state.sourceLanguage,
     status: state.engineStatus ?? NO_ENGINE,
   });
 }
@@ -164,18 +164,22 @@ async function dictateInCloud(
   );
 
   let output = source;
-  if (!source.trim()) {
-    output = '';
-  } else if (outputPrompt !== DEFAULT_OUTPUT) {
-    output = await rewrite(source, detectedLanguage);
-  } else if (mode === 'translate') {
-    // Cut the command out first, or its phrase would be translated away
-    const match = voiceCommands ? matchVoiceCommand(source) : null;
-    const text = match ? match.rest : source;
-    const translated = text && (await rewrite(text, detectedLanguage));
-    output = match ? `${match.command.command} ${translated}`.trim() : translated;
-  } else if (voiceCommands) {
-    output = applyVoiceCommand(source);
+  try {
+    if (!source.trim()) {
+      output = '';
+    } else if (outputPrompt !== DEFAULT_OUTPUT) {
+      output = await rewrite(source, detectedLanguage);
+    } else if (mode === 'translate') {
+      // Cut the command out first, or its phrase would be translated away
+      const match = voiceCommands ? matchVoiceCommand(source) : null;
+      const text = match ? match.rest : source;
+      const translated = text && (await rewrite(text, detectedLanguage));
+      output = match ? `${match.command.command} ${translated}`.trim() : translated;
+    } else if (voiceCommands) {
+      output = applyVoiceCommand(source);
+    }
+  } catch (err) {
+    return { source, output: source, error: err instanceof Error ? err.message : String(err), typingError: null };
   }
 
   const typingError = typeAtCursor && output ? await typeWhole(output) : null;

@@ -46,7 +46,7 @@ export interface RouteInput {
   outputPrompt: string;
   hasSpeechKey: boolean;
   hasTextKey: boolean;
-  locale: string;
+  language: string;
   status: EngineStatus;
 }
 
@@ -58,10 +58,11 @@ export type Route =
 // On-device means the audio stays on the device: when local cannot do the job this gives a
 // reason that tells the user what to do next, and never uploads on its own.
 export function chooseRoute(input: RouteInput): Route {
-  const { engine, mode, outputPrompt, hasSpeechKey, hasTextKey, locale, status } = input;
+  const { engine, mode, outputPrompt, hasSpeechKey, hasTextKey, language, status } = input;
   const none = (reason: string): Route => ({ via: 'none', reason });
 
   const rewrite = outputPrompt !== 'default-translation';
+  const locale = engine === 'cloud' ? language : localeFor(language);
   // English speech is already in the target language
   const translate = !rewrite && mode === 'translate' && !/^en\b/.test(locale);
 

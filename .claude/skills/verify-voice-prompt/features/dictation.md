@@ -8,7 +8,8 @@ global shortcut (`CommandOrControl+Shift+Space` by default), which works with th
 **Drive:** the button is "Start dictation" and "Stop dictation". `dictation` events stand in for
 the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
 `dictate-with-shortcut-and-space`, `dictation-failures-recover`, `no-key-blocks-recording`,
-`template-on-device-sends-only-text`, `overlay-is-the-opposite-of-the-theme`.
+`template-on-device-sends-only-text`, `overlay-is-the-opposite-of-the-theme`,
+`cloud-never-loses-the-words`.
 
 **Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
 `type_text` typed it when the window was not in front. In the cloud the request carried the
