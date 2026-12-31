@@ -82,6 +82,11 @@ jobs:
         working-directory: src-tauri
         run: cargo test --lib
 
+      # The open engine is what Windows and Linux start with, so it has to write down real speech there
+      - name: Speech engine
+        working-directory: src-tauri
+        run: cargo test --lib tinyasr_engine -- --ignored --nocapture
+
       # Lets a reviewer try the change without a local Rust toolchain. Zipped with ditto
       # because upload-artifact drops the executable bits.
       - name: Zip macOS app
