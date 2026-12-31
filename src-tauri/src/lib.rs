@@ -463,23 +463,39 @@ fn resize_hud(app: AppHandle, height: f64) {
     }
 }
 
-// Top centre of the screen the pointer is on, below the menu bar
-fn position_hud(hud: &tauri::WebviewWindow) {
-    const WIDTH: f64 = 440.0;
-
-    let primary = hud.primary_monitor().ok().flatten();
+fn pointer_monitor(window: &tauri::WebviewWindow) -> Option<tauri::Monitor> {
+    let primary = window.primary_monitor().ok().flatten();
     // On macOS the pointer comes scaled by the primary screen's factor while monitors are
     // looked up in unscaled points
     let pointer_scale = match &primary {
         Some(monitor) if cfg!(target_os = "macos") => monitor.scale_factor(),
         _ => 1.0,
     };
-    let active = hud
+    window
         .cursor_position()
-        .and_then(|p| hud.monitor_from_point(p.x / pointer_scale, p.y / pointer_scale))
+        .and_then(|p| window.monitor_from_point(p.x / pointer_scale, p.y / pointer_scale))
         .ok()
-        .flatten();
-    let Some(monitor) = active.or(primary) else {
+        .flatten()
+        .or(primary)
+}
+
+fn move_to(window: &tauri::WebviewWindow, monitor: &tauri::Monitor, x: f64, y: f64) {
+    // macOS would convert physical positions with the scale of the screen the window is
+    // still on, so undo the scaling here
+    #[cfg(target_os = "macos")]
+    let _ = window.set_position(tauri::LogicalPosition::new(
+        x / monitor.scale_factor(),
+        y / monitor.scale_factor(),
+    ));
+    #[cfg(not(target_os = "macos"))]
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+}
+
+// Top centre of the screen the pointer is on, below the menu bar
+fn position_hud(hud: &tauri::WebviewWindow) {
+    const WIDTH: f64 = 440.0;
+
+    let Some(monitor) = pointer_monitor(hud) else {
         return;
     };
 
@@ -488,12 +504,7 @@ fn position_hud(hud: &tauri::WebviewWindow) {
     let x = area.position.x as f64 + (area.size.width as f64 - WIDTH * scale) / 2.0;
     let y = area.position.y as f64;
 
-    // macOS would convert physical positions with the scale of the screen the window is
-    // still on, so undo the scaling here
-    #[cfg(target_os = "macos")]
-    let _ = hud.set_position(tauri::LogicalPosition::new(x / scale, y / scale));
-    #[cfg(not(target_os = "macos"))]
-    let _ = hud.set_position(PhysicalPosition::new(x, y));
+    move_to(hud, &monitor, x, y);
 }
 
 // Send-to-terminal and typing at the cursor post synthetic keystrokes, which macOS silently drops unless the app
