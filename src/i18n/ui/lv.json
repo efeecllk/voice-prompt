@@ -149,6 +149,7 @@
   "typing.accessibility": "Piekļūstamības atļauja (Accessibility)",
   "typing.granted": "Voice Prompt var rakstīt jūsu vietā",
   "typing.blocked": "macOS bloķē rakstīšanu, līdz to atļausiet",
+  "typing.newMacOS": "macOS 27.3 vai jaunāka versija: atveriet System & App Protection Override, noklikšķiniet uz + un pievienojiet Voice Prompt.",
   "typing.commandsHint": "Sakiet „{phrase}”, lai uzrakstītu {command}.",
   "typing.seeAll": "Rādīt visas",
 

@@ -149,6 +149,7 @@
   "typing.accessibility": "Accessibility ნებართვა",
   "typing.granted": "Voice Prompt-ს შეუძლია თქვენ ნაცვლად აკრიფოს",
   "typing.blocked": "macOS ბლოკავს აკრეფას, სანამ ამას არ დაუშვებთ",
+  "typing.newMacOS": "macOS 27.3 ან უფრო ახალი: გახსენით System & App Protection Override, დააწკაპუნეთ +-ზე და დაამატეთ Voice Prompt.",
   "typing.commandsHint": "თქვით „{phrase}“ და აიკრიფება {command}.",
   "typing.seeAll": "ყველას ნახვა",
 

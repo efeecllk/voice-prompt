@@ -149,6 +149,7 @@
   "typing.accessibility": "Разрешение за Accessibility",
   "typing.granted": "Voice Prompt може да пише вместо вас",
   "typing.blocked": "macOS блокира въвеждането, докато не разрешите това",
+  "typing.newMacOS": "macOS 27.3 или по-нова версия: отворете „System & App Protection Override“, щракнете върху + и добавете Voice Prompt.",
   "typing.commandsHint": "Кажете „{phrase}“, за да въведете {command}.",
   "typing.seeAll": "Всички",
 

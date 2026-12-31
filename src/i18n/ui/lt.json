@@ -149,6 +149,7 @@
   "typing.accessibility": "Prieinamumo leidimas (Accessibility)",
   "typing.granted": "Voice Prompt gali rašyti už jus",
   "typing.blocked": "macOS blokuoja rašymą, kol to neleisite",
+  "typing.newMacOS": "macOS 27.3 ar naujesnė: atverkite System & App Protection Override, spustelėkite + ir pridėkite Voice Prompt.",
   "typing.commandsHint": "Pasakykite „{phrase}“, kad būtų parašyta {command}.",
   "typing.seeAll": "Rodyti visas",
 

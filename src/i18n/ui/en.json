@@ -149,6 +149,7 @@
   "typing.accessibility": "Accessibility permission",
   "typing.granted": "Voice Prompt can type for you",
   "typing.blocked": "macOS blocks typing until you allow this",
+  "typing.newMacOS": "macOS 27.3 or later: open System & App Protection Override, click + and add Voice Prompt.",
   "typing.commandsHint": "Say “{phrase}” to type {command}.",
   "typing.seeAll": "See all",
 

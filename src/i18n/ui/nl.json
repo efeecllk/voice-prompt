@@ -149,6 +149,7 @@
   "typing.accessibility": "Toestemming voor toegankelijkheid",
   "typing.granted": "Voice Prompt kan voor je typen",
   "typing.blocked": "macOS blokkeert typen totdat je dit toestaat",
+  "typing.newMacOS": "macOS 27.3 of nieuwer: open System & App Protection Override, klik op + en voeg Voice Prompt toe.",
   "typing.commandsHint": "Zeg ‘{phrase}’ om {command} te typen.",
   "typing.seeAll": "Toon alles",
 

@@ -149,6 +149,7 @@
   "typing.accessibility": "Povolenie Prístupnosť",
   "typing.granted": "Voice Prompt môže písať za vás",
   "typing.blocked": "Kým to nepovolíte, macOS písanie blokuje",
+  "typing.newMacOS": "macOS 27.3 alebo novší: otvorte „System & App Protection Override“, kliknite na + a pridajte Voice Prompt.",
   "typing.commandsHint": "Povedzte „{phrase}“ a napíše sa {command}.",
   "typing.seeAll": "Zobraziť všetky",
 

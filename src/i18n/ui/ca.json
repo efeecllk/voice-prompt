@@ -149,6 +149,7 @@
   "typing.accessibility": "Permís d’accessibilitat",
   "typing.granted": "Voice Prompt pot escriure per tu",
   "typing.blocked": "El macOS bloqueja l’escriptura fins que ho permetis",
+  "typing.newMacOS": "macOS 27.3 o posterior: obre «System & App Protection Override», fes clic a + i afegeix Voice Prompt.",
   "typing.commandsHint": "Digues «{phrase}» per escriure {command}.",
   "typing.seeAll": "Veure-les totes",
 

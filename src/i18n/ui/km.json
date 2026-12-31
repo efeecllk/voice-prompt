@@ -140,6 +140,7 @@
   "typing.accessibility": "សិទ្ធិ Accessibility",
   "typing.granted": "Voice Prompt អាចវាយជំនួសអ្នកបាន",
   "typing.blocked": "macOS ទប់ស្កាត់ការវាយ រហូតដល់អ្នកអនុញ្ញាត",
+  "typing.newMacOS": "macOS 27.3 ឬថ្មីជាងនេះ៖ បើក System & App Protection Override ចុច + រួចបន្ថែម Voice Prompt។",
   "typing.commandsHint": "និយាយ «{phrase}» ដើម្បីវាយ {command}។",
   "typing.seeAll": "មើលទាំងអស់",
   "terminal.title": "Terminal",

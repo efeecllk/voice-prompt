@@ -151,7 +151,7 @@ Phrases count only at the start of what you say. Commands that take no text need
 | Permission | Why |
 |---|---|
 | Microphone | To hear you |
-| Accessibility | To type at the cursor and send to a terminal. While you dictate it also notices that you pressed a key or clicked, never which one, so it can stop typing |
+| Accessibility (macOS 27.3 or later: System & App Protection Override) | To type at the cursor and send to a terminal. While you dictate it also notices that you pressed a key or clicked, never which one, so it can stop typing |
 
 Setup asks for both. You can change them later under System Settings → Privacy & Security.
 
@@ -221,7 +221,7 @@ pnpm tauri build    # production build
 
 ## Troubleshooting
 
-**Nothing is typed (macOS).** Allow Voice Prompt under System Settings → Privacy & Security → Accessibility. The text is still copied, so you can paste it.
+**Nothing is typed (macOS).** Allow Voice Prompt under System Settings → Privacy & Security → Accessibility. On macOS 27.3 or later, open System & App Protection Override there instead, click + and add Voice Prompt. The text is still copied, so you can paste it.
 
 **Typing stopped halfway.** You typed, clicked or switched apps while it was typing. The full text is on the clipboard.
 

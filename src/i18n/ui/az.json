@@ -149,6 +149,7 @@
   "typing.accessibility": "Xüsusi imkanlar icazəsi",
   "typing.granted": "Voice Prompt sizin yerinizə yaza bilər",
   "typing.blocked": "Siz icazə verənə qədər macOS yazmağa imkan vermir",
+  "typing.newMacOS": "macOS 27.3 və ya daha yeni: “System & App Protection Override” bölməsini açın, + düyməsinə klikləyin və Voice Prompt tətbiqini əlavə edin.",
   "typing.commandsHint": "{command} yazmaq üçün “{phrase}” deyin.",
   "typing.seeAll": "Hamısına bax",
 

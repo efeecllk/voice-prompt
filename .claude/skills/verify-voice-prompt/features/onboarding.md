@@ -5,7 +5,8 @@ Shown on the first run only: no saved key and onboarding never finished.
 **Get there:** start with an empty profile. Steps: language and engine, permissions, try it.
 
 **Drive:** everything by button name. The key field only shows when on-device speech is not
-available. Journey: `onboarding-first-run`.
+available. Journeys: `onboarding-first-run`,
+`onboarding-names-the-new-setting`.
 
 **Proof:** after "Start using it" and a reload, the main view shows "Start dictation".
 

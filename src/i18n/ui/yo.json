@@ -149,6 +149,7 @@
   "typing.accessibility": "Àṣẹ Accessibility",
   "typing.granted": "Voice Prompt lè bá ọ tẹ̀wé",
   "typing.blocked": "macOS ń dí títẹ̀ lọ́wọ́ títí o fi máa gba èyí láàyè",
+  "typing.newMacOS": "macOS 27.3 tàbí tuntun jù bẹ́ẹ̀ lọ: ṣí System & App Protection Override, tẹ + kí o sì fi Voice Prompt kún un.",
   "typing.commandsHint": "Sọ “{phrase}” láti tẹ {command}.",
   "typing.seeAll": "Wo gbogbo rẹ̀",
 

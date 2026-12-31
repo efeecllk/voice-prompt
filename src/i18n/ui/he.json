@@ -149,6 +149,7 @@
   "typing.accessibility": "הרשאת נגישות",
   "typing.granted": "Voice Prompt יכול להקליד בשבילך",
   "typing.blocked": "macOS חוסמת הקלדה עד לאישור",
+  "typing.newMacOS": "macOS 27.3 ואילך: יש לפתוח את „עקיפת ההגנה על המערכת והיישומים” (System & App Protection Override), ללחוץ על + ולהוסיף את Voice Prompt.",
   "typing.commandsHint": "אומרים ״{phrase}״ כדי להקליד {command}.",
   "typing.seeAll": "הצגת הכול",
 

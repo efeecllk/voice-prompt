@@ -149,6 +149,7 @@
   "typing.accessibility": "Irisgarritasun-baimena",
   "typing.granted": "Voice Prompt-ek zure ordez idatz dezake",
   "typing.blocked": "macOS-ek idaztea blokeatzen du baimena eman arte",
+  "typing.newMacOS": "macOS 27.3 edo berriagoa: ireki «System & App Protection Override», egin klik + botoian eta gehitu Voice Prompt.",
   "typing.commandsHint": "Esan «{phrase}» {command} idazteko.",
   "typing.seeAll": "Ikusi denak",
 

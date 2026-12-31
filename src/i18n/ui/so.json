@@ -149,6 +149,7 @@
   "typing.accessibility": "Oggolaanshaha Accessibility",
   "typing.granted": "Voice Prompt wax buu kuu qori karaa",
   "typing.blocked": "macOS ayaa qoridda xannibaya ilaa aad tan oggolaato",
+  "typing.newMacOS": "macOS 27.3 ama ka cusub: fur System & App Protection Override, guji + oo ku dar Voice Prompt.",
   "typing.commandsHint": "Dheh “{phrase}” si loo qoro {command}.",
   "typing.seeAll": "Arag dhammaan",
 

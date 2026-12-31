@@ -149,6 +149,7 @@
   "typing.accessibility": "Accessibility зөвшөөрөл",
   "typing.granted": "Voice Prompt таны өмнөөс бичиж чадна",
   "typing.blocked": "Таныг зөвшөөрөх хүртэл macOS бичихийг хориглоно",
+  "typing.newMacOS": "macOS 27.3 эсвэл түүнээс шинэ: System & App Protection Override хэсгийг нээгээд + дээр дарж, Voice Prompt-ыг нэмнэ үү.",
   "typing.commandsHint": "“{phrase}” гэж хэлбэл {command} бичигдэнэ.",
   "typing.seeAll": "Бүгдийг харах",
 

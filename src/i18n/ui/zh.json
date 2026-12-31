@@ -149,6 +149,7 @@
   "typing.accessibility": "无障碍（辅助功能）权限",
   "typing.granted": "Voice Prompt 可以替你输入文字",
   "typing.blocked": "授权之前，macOS 会阻止输入",
+  "typing.newMacOS": "macOS 27.3 或更高版本：打开“系统与 App 保护覆盖”，点按 + 并添加 Voice Prompt。",
   "typing.commandsHint": "说“{phrase}”即可输入 {command}。",
   "typing.seeAll": "查看全部",
 

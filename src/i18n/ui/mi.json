@@ -140,6 +140,7 @@
   "typing.accessibility": "Whakaaetanga Accessibility",
   "typing.granted": "Ka taea e Voice Prompt te pato māu",
   "typing.blocked": "Ka ārai a macOS i te pato kia whakaae rā anō koe",
+  "typing.newMacOS": "macOS 27.3, hou ake rānei: huakina a System & App Protection Override, pāwhiritia te +, ka tāpiri i a Voice Prompt.",
   "typing.commandsHint": "Kīia “{phrase}” hei pato i {command}.",
   "typing.seeAll": "Tirohia te katoa",
   "terminal.title": "Terminal",

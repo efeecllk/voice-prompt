@@ -149,6 +149,7 @@
   "typing.accessibility": "Dopuštenje za pristupačnost",
   "typing.granted": "Voice Prompt može pisati umjesto vas",
   "typing.blocked": "macOS blokira pisanje dok to ne dopustite",
+  "typing.newMacOS": "macOS 27.3 ili noviji: otvorite Nadjačavanje zaštite sustava i aplikacija, kliknite + i dodajte Voice Prompt.",
   "typing.commandsHint": "Recite „{phrase}” da se upiše {command}.",
   "typing.seeAll": "Prikaži sve",
 

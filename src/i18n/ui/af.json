@@ -149,6 +149,7 @@
   "typing.accessibility": "Accessibility-toestemming",
   "typing.granted": "Voice Prompt kan vir jou tik",
   "typing.blocked": "macOS blokkeer die tikwerk totdat jy dit toelaat",
+  "typing.newMacOS": "macOS 27.3 of nuwer: maak System & App Protection Override oop, klik op + en voeg Voice Prompt by.",
   "typing.commandsHint": "Sê “{phrase}” om {command} te tik.",
   "typing.seeAll": "Sien alles",
 

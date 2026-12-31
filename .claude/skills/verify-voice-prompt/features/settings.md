@@ -7,7 +7,7 @@ overlay after a dictation.
 Settings. Type in the search field, then click the option.
 The AI services are plain selects. Journeys: `settings-language-reaches-openai`, `cloud-services`,
 `describe-a-template-on-device`, `leaving-a-description-stops-listening`,
-`app-language-changes-everything`.
+`app-language-changes-everything`, `permission-names-the-new-setting`.
 
 **Proof:** after a reload, the next transcription request uses the new language. The app
 language also changes the tray menu, and Arabic, Hebrew, Persian, Pashto and Urdu mirror the window.
@@ -15,3 +15,5 @@ language also changes the tray menu, and Arabic, Hebrew, Persian, Pashto and Urd
 **Watch for**
 - Everything applies at once. Only a key has a Save button, because it is checked first.
 - Keys live in the native store, never in `localStorage`.
+- macOS 27.3 moved the typing permission to System & App Protection Override. Every place that asks for
+  it names both; the journey sets `accessibility: false` to see them.

@@ -149,6 +149,7 @@
   "typing.accessibility": "Permess ta’ Accessibility",
   "typing.granted": "Voice Prompt jista’ jittajpja għalik",
   "typing.blocked": "macOS jimblokka l-ittajpjar sakemm tippermetti dan",
+  "typing.newMacOS": "macOS 27.3 jew aktar ġdid: iftaħ System & App Protection Override, ikklikkja + u żid Voice Prompt.",
   "typing.commandsHint": "Għid “{phrase}” biex jittajpja {command}.",
   "typing.seeAll": "Ara kollox",
 

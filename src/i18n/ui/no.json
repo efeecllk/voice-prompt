@@ -149,6 +149,7 @@
   "typing.accessibility": "Tillatelse for Tilgjengelighet",
   "typing.granted": "Voice Prompt kan skrive for deg",
   "typing.blocked": "macOS blokkerer skriving til du tillater dette",
+  "typing.newMacOS": "macOS 27.3 eller nyere: Åpne System & App Protection Override, klikk på + og legg til Voice Prompt.",
   "typing.commandsHint": "Si «{phrase}» for å skrive {command}.",
   "typing.seeAll": "Vis alle",
 

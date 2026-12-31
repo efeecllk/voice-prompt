@@ -149,6 +149,7 @@
   "typing.accessibility": "손쉬운 사용 권한",
   "typing.granted": "Voice Prompt가 대신 입력할 수 있습니다",
   "typing.blocked": "허용하기 전까지 macOS가 입력을 차단합니다",
+  "typing.newMacOS": "macOS 27.3 이상: ‘시스템 및 앱 보호 기능 오버라이드’를 열고 +를 클릭한 다음 Voice Prompt를 추가하십시오.",
   "typing.commandsHint": "‘{phrase}’라고 말하면 {command} 명령이 입력됩니다.",
   "typing.seeAll": "모두 보기",
 
