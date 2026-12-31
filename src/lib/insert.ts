@@ -9,7 +9,7 @@ export async function insertAtCursor(text: string) {
   } catch (err) {
     if (err === 'accessibility') {
       invoke('check_accessibility', { prompt: true }).catch(console.error);
-      throw new Error(t('error.allowFirst'));
+      throw new Error(`${t('error.allowFirst')} ${t('typing.newMacOS')}`);
     }
     if (err === 'focus-changed') throw new Error(t('error.noOtherApp'));
     throw err;

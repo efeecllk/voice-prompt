@@ -152,6 +152,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
                 {accessibility.granted ? <Done>{t('common.allowed')}</Done> : <Button variant="primary" onClick={accessibility.request}>{t('common.allow')}</Button>}
               </Row>
             </div>
+            {!accessibility.granted && <p className="px-3 text-label text-muted">{t('typing.newMacOS')}</p>}
             {micError && <ErrorText>{micError}</ErrorText>}
           </>
         )}

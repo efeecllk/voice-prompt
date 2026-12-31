@@ -60,7 +60,7 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
 
           {typeAtCursor && !accessibility.granted && (
             <Notice action={<Button onClick={accessibility.request}>{t('common.allow')}</Button>}>
-              {t('main.needsPermission')}
+              {t('main.needsPermission')} {t('typing.newMacOS')}
             </Notice>
           )}
 

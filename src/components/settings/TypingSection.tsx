@@ -24,7 +24,7 @@ export default function TypingSection({ onCommandsClick }: { onCommandsClick: ()
       )}
       <Row
         title={t('typing.accessibility')}
-        hint={t(accessibility.granted ? 'typing.granted' : 'typing.blocked')}
+        hint={accessibility.granted ? t('typing.granted') : <>{t('typing.blocked')}<br />{t('typing.newMacOS')}</>}
       >
         {accessibility.granted ? (
           <span className="text-label font-medium text-good">{t('common.allowed')}</span>

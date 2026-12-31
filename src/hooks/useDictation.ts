@@ -221,7 +221,7 @@ async function deliver(result: DictationResult) {
     typingError = await pressKeys('paste').then(() => null, String);
   }
   if (typingError === 'accessibility') {
-    return fail(t('error.notInsertedPermission'));
+    return fail(`${t('error.notInsertedPermission')} ${t('typing.newMacOS')}`);
   }
   if (typingError && typingError !== 'focus-changed') {
     return fail(t('error.notInserted', { error: typingError }));
