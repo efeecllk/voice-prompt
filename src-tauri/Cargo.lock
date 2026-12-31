@@ -4220,6 +4220,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyasr"
+version = "0.1.0"
+
+[[package]]
 name = "tinystr"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4566,9 +4570,13 @@ dependencies = [
  "core-foundation 0.10.1",
  "core-graphics",
  "cpal",
+ "flate2",
  "objc",
+ "reqwest",
+ "rustls",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-autostart",
@@ -4579,6 +4587,7 @@ dependencies = [
  "tauri-plugin-shell",
  "tauri-plugin-store",
  "tauri-plugin-updater",
+ "tinyasr",
  "windows 0.58.0",
 ]
 
