@@ -1,0 +1,25 @@
+{
+  "slash": ["gạch chéo", "xẹt", "xuyệt", "sờ lát"],
+  "commands": {
+    "/btw": { "phrases": ["câu hỏi ngoài lề", "hỏi ngoài lề"], "heardAs": ["hỏi ngoài lề một chút", "hỏi ngoài lề chút"] },
+    "/plan": { "phrases": ["chế độ lập kế hoạch", "chế độ kế hoạch", "chế độ lên kế hoạch"], "heardAs": ["chế độ plan", "vào chế độ lập kế hoạch", "vào chế độ kế hoạch"] },
+    "ultrathink": { "phrases": ["suy nghĩ thật kỹ", "suy nghĩ thật sâu", "nghĩ thật kỹ"], "heardAs": ["suy nghĩ thật kĩ", "nghĩ thật kĩ", "hãy suy nghĩ thật kỹ", "hãy suy nghĩ thật kĩ"] },
+    "/goal": { "phrases": ["đặt mục tiêu", "đặt một mục tiêu", "đặt mục tiêu là"], "heardAs": ["đặt ra mục tiêu"] },
+    "/code-review": { "phrases": ["review code", "kiểm tra code", "rà soát code"], "heardAs": ["xem lại code", "ri viu code"] },
+    "/compact": { "phrases": ["nén hội thoại", "nén cuộc trò chuyện", "nén ngữ cảnh"], "heardAs": ["nén đoạn hội thoại"] },
+    "/clear": { "phrases": ["xóa hội thoại", "xóa cuộc trò chuyện", "xóa đoạn chat"] },
+    "/simplify": { "phrases": ["đơn giản hóa code", "làm gọn code"] },
+    "/loop": { "phrases": ["chế độ vòng lặp", "chạy lặp lại"], "heardAs": ["vào chế độ vòng lặp"] },
+    "/diff": { "phrases": ["xem thay đổi", "hiện thay đổi", "cho xem thay đổi"], "heardAs": ["xem các thay đổi", "hiển thị thay đổi"] },
+    "/rewind": { "phrases": ["tua lại", "quay lại trước đó"] },
+    "/resume": { "phrases": ["tiếp tục hội thoại trước", "quay lại hội thoại trước", "mở lại hội thoại trước"], "heardAs": ["tiếp tục cuộc trò chuyện trước", "quay lại cuộc trò chuyện trước"] },
+    "/context": { "phrases": ["xem ngữ cảnh", "hiện ngữ cảnh", "xem context"], "heardAs": ["hiển thị ngữ cảnh"] },
+    "/usage": { "phrases": ["xem mức sử dụng", "xem hạn mức"], "heardAs": ["hiện mức sử dụng"] },
+    "/model": { "phrases": ["đổi mô hình", "đổi model", "chuyển mô hình"], "heardAs": ["chuyển model"] },
+    "/effort": { "phrases": ["mức độ suy nghĩ", "đổi mức độ suy nghĩ"], "heardAs": ["mức suy nghĩ"] },
+    "/batch": { "phrases": ["chế độ hàng loạt", "chế độ thay đổi hàng loạt"] },
+    "/security-review": { "phrases": ["kiểm tra bảo mật", "rà soát bảo mật", "đánh giá bảo mật"] },
+    "/branch": { "phrases": ["tách nhánh hội thoại", "rẽ nhánh hội thoại"], "heardAs": ["tách nhánh cuộc trò chuyện", "rẽ nhánh cuộc trò chuyện"] },
+    "/init": { "phrases": ["tạo claude md", "tạo file claude md"], "heardAs": ["tạo cloud md", "tạo file cloud md", "tạo phai claude md"] }
+  }
+}

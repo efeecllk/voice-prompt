@@ -1,0 +1,25 @@
+{
+  "slash": ["sleş", "slaş", "slash", "çəp xətt"],
+  "commands": {
+    "/btw": { "phrases": ["yan sual", "ara sual"] },
+    "/plan": { "phrases": ["plan rejimi", "plan rejiminə keç", "plan rejimində"] },
+    "ultrathink": { "phrases": ["dərindən düşün", "dərin düşün"] },
+    "/goal": { "phrases": ["hədəf qoy", "hədəf təyin et"] },
+    "/code-review": { "phrases": ["kodu yoxla", "kodu nəzərdən keçir"] },
+    "/compact": { "phrases": ["söhbəti yığcamlaşdır", "söhbəti xülasə et", "konteksti sıx"] },
+    "/clear": { "phrases": ["söhbəti təmizlə", "söhbəti sil"] },
+    "/simplify": { "phrases": ["kodu sadələşdir"] },
+    "/loop": { "phrases": ["dövrü başlat", "dövr başlat"] },
+    "/diff": { "phrases": ["dəyişiklikləri göstər", "fərqləri göstər"] },
+    "/rewind": { "phrases": ["geri qayıt", "geri sar"] },
+    "/resume": { "phrases": ["əvvəlki söhbətə qayıt", "söhbəti davam etdir"] },
+    "/context": { "phrases": ["konteksti göstər"] },
+    "/usage": { "phrases": ["istifadəni göstər", "limitləri göstər"] },
+    "/model": { "phrases": ["modeli dəyiş", "modeli dəyişdir"] },
+    "/effort": { "phrases": ["düşünmə səviyyəsi", "düşünmə səviyyəsini dəyiş"] },
+    "/batch": { "phrases": ["toplu dəyişiklik", "kütləvi dəyişiklik"] },
+    "/security-review": { "phrases": ["təhlükəsizliyi yoxla", "təhlükəsizlik yoxlaması"] },
+    "/branch": { "phrases": ["söhbəti şaxələndir", "söhbəti budaqlandır"] },
+    "/init": { "phrases": ["claude md yarat"], "heardAs": ["cloud md yarat", "klod md yarat"] }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slashi", "mkwaju", "slaishi"],
+  "commands": {
+    "/btw": { "phrases": ["swali la kando", "swali la pembeni"] },
+    "/plan": { "phrases": ["modi ya mpango", "modi ya kupanga"] },
+    "ultrathink": { "phrases": ["fikiria kwa kina", "fikiri kwa kina", "tafakari kwa kina"] },
+    "/goal": { "phrases": ["weka lengo", "weka lengo la"] },
+    "/code-review": { "phrases": ["kagua msimbo", "kagua code", "ukaguzi wa msimbo"], "heardAs": ["kagua kodi"] },
+    "/compact": { "phrases": ["fupisha mazungumzo", "punguza mazungumzo"] },
+    "/clear": { "phrases": ["futa mazungumzo", "safisha mazungumzo"] },
+    "/simplify": { "phrases": ["rahisisha msimbo", "rahisisha code"], "heardAs": ["rahisisha kodi"] },
+    "/loop": { "phrases": ["modi ya kurudia", "modi ya marudio"] },
+    "/diff": { "phrases": ["onyesha mabadiliko", "nionyeshe mabadiliko"], "heardAs": ["onesha mabadiliko", "nioneshe mabadiliko"] },
+    "/rewind": { "phrases": ["rudi nyuma", "rudisha nyuma"] },
+    "/resume": { "phrases": ["endelea na mazungumzo", "endeleza mazungumzo", "rudi kwenye mazungumzo"] },
+    "/context": { "phrases": ["onyesha muktadha"], "heardAs": ["onesha muktadha"] },
+    "/usage": { "phrases": ["onyesha matumizi", "angalia matumizi"], "heardAs": ["onesha matumizi"] },
+    "/model": { "phrases": ["badilisha modeli", "badili modeli"], "heardAs": ["badilisha model"] },
+    "/effort": { "phrases": ["kiwango cha juhudi", "badilisha juhudi"] },
+    "/batch": { "phrases": ["mabadiliko ya pamoja", "mabadiliko kwa wingi"] },
+    "/security-review": { "phrases": ["kagua usalama", "ukaguzi wa usalama"] },
+    "/branch": { "phrases": ["gawanya mazungumzo", "tawi la mazungumzo"] },
+    "/init": { "phrases": ["unda claude md", "tengeneza claude md"], "heardAs": ["unda cloud md", "tengeneza cloud md"] }
+  }
+}

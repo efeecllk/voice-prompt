@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "rītaha"],
+  "commands": {
+    "/btw": { "phrases": ["pātai taha", "he pātai taha"] },
+    "/plan": { "phrases": ["aratau mahere", "aratau whakamahere"] },
+    "ultrathink": { "phrases": ["whakaaro hōhonu", "āta whakaarohia"] },
+    "/goal": { "phrases": ["whakaritea he whāinga", "tautuhia he whāinga"] },
+    "/code-review": { "phrases": ["arotakea te waehere", "arotake waehere"] },
+    "/compact": { "phrases": ["whakarāpopotohia te kōrerorero", "whakapotoa te kōrerorero"] },
+    "/clear": { "phrases": ["ūkuia te kōrerorero", "mukua te kōrerorero"] },
+    "/simplify": { "phrases": ["whakangāwaritia te waehere", "whakamāmāhia te waehere"] },
+    "/loop": { "phrases": ["aratau koromeke", "aratau tukurua"] },
+    "/diff": { "phrases": ["whakaaturia ngā panonitanga", "whakaaturia ngā rerekētanga"] },
+    "/rewind": { "phrases": ["hoki whakamuri", "hoki ki muri"] },
+    "/resume": { "phrases": ["haere tonu te kōrerorero", "hoki ki te kōrerorero"] },
+    "/context": { "phrases": ["whakaaturia te horopaki"] },
+    "/usage": { "phrases": ["whakaaturia te whakamahinga"] },
+    "/model": { "phrases": ["panonihia te tauira", "hurihia te tauira"] },
+    "/effort": { "phrases": ["taumata whakaaro", "panonihia te taumata whakaaro"] },
+    "/batch": { "phrases": ["panonitanga tōpū", "panoni tōpū"] },
+    "/security-review": { "phrases": ["arotakea te haumarutanga", "arotake haumarutanga"] },
+    "/branch": { "phrases": ["peka i te kōrerorero", "wehea te kōrerorero"] },
+    "/init": { "phrases": ["waihangatia te claude md", "hangaia te claude md"], "heardAs": ["waihangatia te cloud md", "hangaia te cloud md"] }
+  }
+}

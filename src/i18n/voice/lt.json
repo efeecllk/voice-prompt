@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "pasvirasis brūkšnys", "slešas", "slaš"],
+  "commands": {
+    "/btw": { "phrases": ["šalutinis klausimas", "greitas šalutinis klausimas", "trumpas šalutinis klausimas"] },
+    "/plan": { "phrases": ["planavimo režimas", "plano režimas", "įjunk planavimo režimą"] },
+    "ultrathink": { "phrases": ["mąstyk giliai", "giliai pagalvok"] },
+    "/goal": { "phrases": ["nustatyk tikslą", "išsikelk tikslą"], "heardAs": ["nustatyk tikslą kad", "išsikelk tikslą kad"] },
+    "/code-review": { "phrases": ["peržiūrėk kodą", "kodo peržiūra", "atlik kodo peržiūrą"] },
+    "/compact": { "phrases": ["suspausk pokalbį", "apibendrink pokalbį"] },
+    "/clear": { "phrases": ["išvalyk pokalbį", "pradėk naują pokalbį"] },
+    "/simplify": { "phrases": ["supaprastink kodą"] },
+    "/loop": { "phrases": ["pradėk ciklą", "kartok cikle"] },
+    "/diff": { "phrases": ["parodyk pakeitimus", "rodyk pakeitimus"] },
+    "/rewind": { "phrases": ["atsuk atgal", "grįžk atgal"] },
+    "/resume": { "phrases": ["tęsk pokalbį", "tęsk ankstesnį pokalbį"] },
+    "/context": { "phrases": ["parodyk kontekstą", "rodyk kontekstą"] },
+    "/usage": { "phrases": ["parodyk naudojimą", "parodyk limitus"] },
+    "/model": { "phrases": ["pakeisk modelį", "keisk modelį"] },
+    "/effort": { "phrases": ["pakeisk mąstymo lygį", "mąstymo lygis"], "heardAs": ["keisk mąstymo lygį"] },
+    "/batch": { "phrases": ["masinis pakeitimas", "atlik masinį pakeitimą"], "heardAs": ["masiniai pakeitimai"] },
+    "/security-review": { "phrases": ["patikrink saugumą", "saugumo peržiūra"] },
+    "/branch": { "phrases": ["sukurk pokalbio atšaką"], "heardAs": ["sukurk pokalbio šaką"] },
+    "/init": { "phrases": ["sukurk claude md"], "heardAs": ["sukurk cloud md", "sukurk claude m d"] }
+  }
+}

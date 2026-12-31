@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "eslax", "slax", "barra"],
+  "commands": {
+    "/btw": { "phrases": ["alboko galdera", "alboko galdera bat", "aparteko galdera", "aparteko galdera bat"] },
+    "/plan": { "phrases": ["plan modua", "plan moduan", "planifikazio modua", "planifikazio moduan"] },
+    "ultrathink": { "phrases": ["pentsatu sakon", "sakon pentsatu", "pentsatu sakonago"] },
+    "/goal": { "phrases": ["ezarri helburua", "ezarri helburu bat", "ezarri helburu hau"] },
+    "/code-review": { "phrases": ["berrikusi kodea", "kodea berrikusi", "kodearen berrikuspena"] },
+    "/compact": { "phrases": ["laburtu elkarrizketa", "trinkotu elkarrizketa"] },
+    "/clear": { "phrases": ["garbitu elkarrizketa", "ezabatu elkarrizketa"] },
+    "/simplify": { "phrases": ["sinplifikatu kodea", "kodea sinplifikatu"] },
+    "/loop": { "phrases": ["hasi begizta", "hasi begizta bat", "begizta modua", "begizta moduan"] },
+    "/diff": { "phrases": ["erakutsi aldaketak", "aldaketak erakutsi"] },
+    "/rewind": { "phrases": ["egin atzera", "atzera egin"] },
+    "/resume": { "phrases": ["itzuli aurreko elkarrizketara", "jarraitu aurreko elkarrizketarekin"] },
+    "/context": { "phrases": ["erakutsi testuingurua"] },
+    "/usage": { "phrases": ["erakutsi erabilera", "erakutsi mugak"] },
+    "/model": { "phrases": ["aldatu modeloa", "aldatu eredua"] },
+    "/effort": { "phrases": ["esfortzu maila", "aldatu esfortzua", "aldatu esfortzu maila"] },
+    "/batch": { "phrases": ["aldaketa masiboa", "aldaketa masibo bat"] },
+    "/security-review": { "phrases": ["segurtasun berrikuspena", "berrikusi segurtasuna"] },
+    "/branch": { "phrases": ["adarkatu elkarrizketa", "sortu elkarrizketaren adar bat"] },
+    "/init": { "phrases": ["sortu claude md"], "heardAs": ["sortu cloud md"] }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "eslaix", "barra", "barra inclinada"],
+  "commands": {
+    "/btw": { "phrases": ["pregunta a part", "una pregunta a part", "pregunta al marge"], "heardAs": ["pregunta apart"] },
+    "/plan": { "phrases": ["mode pla", "mode planificació", "mode de planificació"], "heardAs": ["mode plan"] },
+    "ultrathink": { "phrases": ["pensa a fons", "raona a fons"], "heardAs": ["pensa-hi a fons"] },
+    "/goal": { "phrases": ["fixa un objectiu", "estableix un objectiu"], "heardAs": ["fixar un objectiu"] },
+    "/code-review": { "phrases": ["revisa el codi", "revisió de codi", "revisió del codi"], "heardAs": ["revisar el codi"] },
+    "/compact": { "phrases": ["compacta la conversa", "resumeix la conversa"], "heardAs": ["compactar la conversa", "resumir la conversa"] },
+    "/clear": { "phrases": ["esborra la conversa", "neteja la conversa"], "heardAs": ["esborrar la conversa"] },
+    "/simplify": { "phrases": ["simplifica el codi"], "heardAs": ["simplificar el codi"] },
+    "/loop": { "phrases": ["mode bucle", "repeteix en bucle"], "heardAs": ["repetir en bucle"] },
+    "/diff": { "phrases": ["mostra els canvis", "mostra les diferències", "mostra el diff"], "heardAs": ["mostrar els canvis", "ensenya'm els canvis"] },
+    "/rewind": { "phrases": ["rebobina", "torna enrere"], "heardAs": ["rebobinar"] },
+    "/resume": { "phrases": ["reprèn la conversa", "continua la conversa anterior"], "heardAs": ["reprendre la conversa"] },
+    "/context": { "phrases": ["mostra el context"], "heardAs": ["mostrar el context", "ensenya'm el context"] },
+    "/usage": { "phrases": ["mostra el consum", "mostra els límits"], "heardAs": ["mostrar el consum"] },
+    "/model": { "phrases": ["canvia de model", "canvia el model"], "heardAs": ["canviar de model"] },
+    "/effort": { "phrases": ["nivell d'esforç", "nivell de raonament"] },
+    "/batch": { "phrases": ["canvi massiu", "canvi en bloc"] },
+    "/security-review": { "phrases": ["revisió de seguretat", "revisa la seguretat"], "heardAs": ["revisar la seguretat"] },
+    "/branch": { "phrases": ["ramifica la conversa", "bifurca la conversa"], "heardAs": ["ramificar la conversa"] },
+    "/init": { "phrases": ["crea claude md", "crea el claude md"], "heardAs": ["crear claude md", "crea un claude md", "crea cloud md", "crea el cloud md"] }
+  }
+}

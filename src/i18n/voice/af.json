@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slêsj", "skuinsstreep"],
+  "commands": {
+    "/btw": { "phrases": ["tussenvraag", "vinnige tussenvraag"], "heardAs": ["tussen vraag", "vinnige tussen vraag"] },
+    "/plan": { "phrases": ["planmodus", "beplanningsmodus"], "heardAs": ["plan modus", "beplannings modus"] },
+    "ultrathink": { "phrases": ["dink baie diep", "dink diep na"] },
+    "/goal": { "phrases": ["stel 'n doel", "stel 'n doelwit"] },
+    "/code-review": { "phrases": ["hersien die kode", "kodehersiening"], "heardAs": ["kode hersiening", "hersien die code"] },
+    "/compact": { "phrases": ["som die gesprek op", "vat die gesprek saam"] },
+    "/clear": { "phrases": ["maak die gesprek skoon", "vee die gesprek uit"] },
+    "/simplify": { "phrases": ["vereenvoudig die kode"], "heardAs": ["vereenvoudig die code"] },
+    "/loop": { "phrases": ["begin 'n lus", "lusmodus"], "heardAs": ["lus modus"] },
+    "/diff": { "phrases": ["wys die veranderinge", "wys die verskille"], "heardAs": ["wys die veranderings"] },
+    "/rewind": { "phrases": ["spoel terug", "gaan terug"] },
+    "/resume": { "phrases": ["hervat die gesprek", "hervat gesprek"] },
+    "/context": { "phrases": ["wys die konteks", "wys konteks"] },
+    "/usage": { "phrases": ["wys my gebruik", "wys die gebruik"] },
+    "/model": { "phrases": ["verander die model", "wissel die model"] },
+    "/effort": { "phrases": ["inspanningsvlak", "verander die inspanning"], "heardAs": ["inspannings vlak"] },
+    "/batch": { "phrases": ["massaverandering", "bondelverandering"], "heardAs": ["massa verandering", "bondel verandering"] },
+    "/security-review": { "phrases": ["sekuriteitshersiening", "gaan die sekuriteit na"], "heardAs": ["sekuriteits hersiening"] },
+    "/branch": { "phrases": ["vertak die gesprek"] },
+    "/init": { "phrases": ["skep claude md", "maak claude md"] }
+  }
+}

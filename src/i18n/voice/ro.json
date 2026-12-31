@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "bară oblică", "slaș", "sleș"],
+  "commands": {
+    "/btw": { "phrases": ["întrebare secundară", "o întrebare secundară", "întrebare în paralel"] },
+    "/plan": { "phrases": ["mod de planificare", "modul de planificare", "mod planificare", "intră în modul de planificare"] },
+    "ultrathink": { "phrases": ["gândește profund", "gândește-te profund", "gândește în profunzime"] },
+    "/goal": { "phrases": ["stabilește un obiectiv", "setează un obiectiv", "fixează un obiectiv"] },
+    "/code-review": { "phrases": ["verifică codul", "revizuiește codul", "fă un code review"] },
+    "/compact": { "phrases": ["rezumă conversația", "compactează conversația", "comprimă contextul"] },
+    "/clear": { "phrases": ["șterge conversația", "golește conversația", "conversație nouă"] },
+    "/simplify": { "phrases": ["simplifică codul"] },
+    "/loop": { "phrases": ["repetă în buclă", "pornește o buclă"] },
+    "/diff": { "phrases": ["arată modificările", "arată-mi modificările", "arată diferențele"] },
+    "/rewind": { "phrases": ["derulează înapoi", "dă înapoi"] },
+    "/resume": { "phrases": ["reia conversația", "continuă conversația anterioară"] },
+    "/context": { "phrases": ["arată contextul", "arată-mi contextul"] },
+    "/usage": { "phrases": ["arată consumul", "arată utilizarea", "arată limitele"] },
+    "/model": { "phrases": ["schimbă modelul"] },
+    "/effort": { "phrases": ["nivel de efort", "schimbă nivelul de efort", "nivelul de efort"] },
+    "/batch": { "phrases": ["fă o modificare în masă", "fă modificări în masă"] },
+    "/security-review": { "phrases": ["verifică securitatea", "verificare de securitate", "analiză de securitate"] },
+    "/branch": { "phrases": ["ramifică conversația"] },
+    "/init": { "phrases": ["creează claude md"], "heardAs": ["crează claude md", "creează cloud md", "crează cloud md"] }
+  }
+}

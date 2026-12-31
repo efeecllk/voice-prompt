@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "eslash", "barra", "barra inclinada"],
+  "commands": {
+    "/btw": { "phrases": ["pregunta á parte", "pregunta aparte", "unha pregunta á parte", "unha pregunta aparte"] },
+    "/plan": { "phrases": ["modo plan", "en modo plan", "modo planificación"] },
+    "ultrathink": { "phrases": ["pensa a fondo", "pensa en profundidade"] },
+    "/goal": { "phrases": ["pon un obxectivo", "fixa un obxectivo", "establece un obxectivo"] },
+    "/code-review": { "phrases": ["revisa o código", "revisión de código", "revisión do código"] },
+    "/compact": { "phrases": ["compacta a conversa", "resume a conversa"] },
+    "/clear": { "phrases": ["limpa a conversa", "borra a conversa"] },
+    "/simplify": { "phrases": ["simplifica o código"] },
+    "/loop": { "phrases": ["inicia un bucle", "modo bucle", "en modo bucle"] },
+    "/diff": { "phrases": ["mostra os cambios", "amosa os cambios"] },
+    "/rewind": { "phrases": ["volve atrás", "rebobina"] },
+    "/resume": { "phrases": ["retoma a conversa", "continúa a conversa"] },
+    "/context": { "phrases": ["mostra o contexto", "amosa o contexto"] },
+    "/usage": { "phrases": ["mostra o uso", "amosa o uso", "mostra os límites"] },
+    "/model": { "phrases": ["cambia o modelo", "cambia de modelo"] },
+    "/effort": { "phrases": ["nivel de esforzo", "cambia o esforzo"] },
+    "/batch": { "phrases": ["cambio masivo", "cambio en bloque"] },
+    "/security-review": { "phrases": ["revisión de seguridade", "revisión de seguranza", "revisa a seguridade"] },
+    "/branch": { "phrases": ["ramifica a conversa", "bifurca a conversa"] },
+    "/init": { "phrases": ["crea claude md", "crea o claude md"], "heardAs": ["crea cloud md"] }
+  }
+}

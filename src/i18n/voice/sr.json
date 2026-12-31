@@ -1,0 +1,25 @@
+{
+  "slash": ["слеш", "sleš", "коса црта", "kosa crta"],
+  "commands": {
+    "/btw": { "phrases": ["споредно питање", "успутно питање"], "heardAs": ["sporedno pitanje", "usputno pitanje"] },
+    "/plan": { "phrases": ["режим планирања", "план режим", "пређи у режим планирања"], "heardAs": ["režim planiranja", "plan režim", "pređi u režim planiranja", "план мод", "plan mod"] },
+    "ultrathink": { "phrases": ["размисли дубље", "размишљај дубље"], "heardAs": ["razmisli dublje", "razmišljaj dublje", "ултратинк", "ultra tink"] },
+    "/goal": { "phrases": ["постави циљ", "задај циљ"], "heardAs": ["postavi cilj", "zadaj cilj"] },
+    "/code-review": { "phrases": ["преглед кода", "прегледај код"], "heardAs": ["pregled koda", "pregledaj kod"] },
+    "/compact": { "phrases": ["сажми разговор", "сажми контекст"], "heardAs": ["sažmi razgovor", "sažmi kontekst"] },
+    "/clear": { "phrases": ["обриши разговор", "очисти разговор", "почни нов разговор"], "heardAs": ["obriši razgovor", "očisti razgovor", "počni nov razgovor", "почни нови разговор", "počni novi razgovor"] },
+    "/simplify": { "phrases": ["поједностави код", "упрости код"], "heardAs": ["pojednostavi kod", "uprosti kod"] },
+    "/loop": { "phrases": ["понављај у петљи", "покрени у петљи", "режим петље"], "heardAs": ["ponavljaj u petlji", "pokreni u petlji", "režim petlje"] },
+    "/diff": { "phrases": ["прикажи измене", "покажи измене", "покажи разлике"], "heardAs": ["prikaži izmene", "pokaži izmene", "pokaži razlike"] },
+    "/rewind": { "phrases": ["премотај уназад", "врати уназад"], "heardAs": ["premotaj unazad", "vrati unazad"] },
+    "/resume": { "phrases": ["настави претходни разговор", "врати се на претходни разговор"], "heardAs": ["nastavi prethodni razgovor", "vrati se na prethodni razgovor"] },
+    "/context": { "phrases": ["прикажи контекст", "покажи контекст"], "heardAs": ["prikaži kontekst", "pokaži kontekst"] },
+    "/usage": { "phrases": ["прикажи потрошњу", "покажи потрошњу", "покажи лимите"], "heardAs": ["prikaži potrošnju", "pokaži potrošnju", "pokaži limite"] },
+    "/model": { "phrases": ["промени модел", "замени модел"], "heardAs": ["promeni model", "zameni model"] },
+    "/effort": { "phrases": ["ниво напора", "промени ниво напора"], "heardAs": ["nivo napora", "promeni nivo napora"] },
+    "/batch": { "phrases": ["масовна измена", "групна измена"], "heardAs": ["masovna izmena", "grupna izmena"] },
+    "/security-review": { "phrases": ["безбедносна провера", "провери безбедност"], "heardAs": ["bezbednosna provera", "proveri bezbednost"] },
+    "/branch": { "phrases": ["разгранај разговор", "направи грану разговора"], "heardAs": ["razgranaj razgovor", "napravi granu razgovora"] },
+    "/init": { "phrases": ["направи claude md"], "heardAs": ["napravi claude md", "направи клод мд", "направи клод ем ди", "napravi klod md", "napravi cloud md"] }
+  }
+}

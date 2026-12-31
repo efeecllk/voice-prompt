@@ -1,0 +1,25 @@
+{
+  "slash": ["斜線", "斜槓", "斜杠"],
+  "commands": {
+    "/btw": { "phrases": ["插個問題", "插問一句", "問個題外問題"], "heardAs": ["插条问题", "插個问题", "插个问题", "插條問題"] },
+    "/plan": { "phrases": ["計劃模式", "入計劃模式", "plan 模式"], "heardAs": ["計畫模式", "入計畫模式", "進入計劃模式", "计划模式", "入计划模式"] },
+    "ultrathink": { "phrases": ["諗深啲", "深入啲諗", "深度思考"], "heardAs": ["諗深 d", "念深啲", "諗深一啲", "深入 d 諗", "深入諗吓", "深入諗下"] },
+    "/goal": { "phrases": ["定個目標", "設個目標", "set 個目標", "目標模式"], "heardAs": ["訂個目標", "set 個 goal", "設定一個目標", "定个目标", "设个目标", "目标模式"] },
+    "/code-review": { "phrases": ["review 啲 code", "檢查啲 code", "代碼審查"], "heardAs": ["review d code", "review 的 code", "檢查 d code", "檢查代碼", "代码审查"] },
+    "/compact": { "phrases": ["壓縮對話", "壓縮段對話"], "heardAs": ["壓縮 context", "压缩对话"] },
+    "/clear": { "phrases": ["清空對話", "清咗段對話", "清除對話"], "heardAs": ["清左段對話", "清空对话", "清除对话"] },
+    "/simplify": { "phrases": ["簡化啲 code", "執靚啲 code", "簡化代碼"], "heardAs": ["簡化 d code", "執靚 d code", "简化代码"] },
+    "/loop": { "phrases": ["loop 模式", "循環模式", "入循環模式"], "heardAs": ["入 loop 模式", "迴圈模式", "循环模式"] },
+    "/diff": { "phrases": ["睇吓改咗啲咩", "睇吓改動", "顯示改動"], "heardAs": ["睇下改咗啲咩", "睇吓改咗咩", "睇下改咗咩", "睇吓改咗啲乜", "睇下改咗啲乜", "睇下改動", "显示改动"] },
+    "/rewind": { "phrases": ["退返轉頭", "退返去"], "heardAs": ["退番轉頭", "退番去", "退翻轉頭", "退翻去"] },
+    "/resume": { "phrases": ["繼續之前嘅對話", "返去之前嘅對話", "恢復對話"], "heardAs": ["繼續之前的對話", "番去之前嘅對話", "恢复对话"] },
+    "/context": { "phrases": ["睇吓 context", "顯示 context", "顯示上下文"], "heardAs": ["睇下 context", "睇吓上下文", "睇下上下文", "显示上下文"] },
+    "/usage": { "phrases": ["睇吓用量", "顯示用量", "睇吓用咗幾多"], "heardAs": ["睇下用量", "睇下用咗幾多", "显示用量"] },
+    "/model": { "phrases": ["轉模型", "轉個模型", "轉 model"], "heardAs": ["轉個 model", "換模型", "換個模型", "转模型"] },
+    "/effort": { "phrases": ["思考強度", "調整思考強度"], "heardAs": ["較思考強度", "思考强度"] },
+    "/batch": { "phrases": ["大批改動", "批量改動", "批量模式"], "heardAs": ["大批改动", "批量改动"] },
+    "/security-review": { "phrases": ["安全檢查", "安全審查", "檢查保安漏洞"], "heardAs": ["檢查安全漏洞", "安全检查", "安全审查"] },
+    "/branch": { "phrases": ["對話分支", "開個對話分支"], "heardAs": ["开个对话分支", "对话分支"] },
+    "/init": { "phrases": ["整個 claude md", "開個 claude md", "建立 claude md"], "heardAs": ["整個 cloud md", "開個 cloud md", "建立 cloud md", "整返個 claude md"] }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slīpsvītra", "slešs", "slaš"],
+  "commands": {
+    "/btw": { "phrases": ["blakus jautājums", "īss blakus jautājums", "ātrs blakus jautājums"], "heardAs": ["blakusjautājums", "īss blakusjautājums"] },
+    "/plan": { "phrases": ["plānošanas režīms", "plāna režīms", "ieslēdz plānošanas režīmu"] },
+    "ultrathink": { "phrases": ["padomā dziļi", "domā dziļi"] },
+    "/goal": { "phrases": ["izvirzi mērķi", "nosaki mērķi", "uzstādi mērķi"], "heardAs": ["uzstādi mērķi lai", "izvirzi mērķi lai"] },
+    "/code-review": { "phrases": ["pārskati kodu", "koda pārskatīšana", "pārbaudi kodu"] },
+    "/compact": { "phrases": ["saspied sarunu", "apkopo sarunu"] },
+    "/clear": { "phrases": ["notīri sarunu", "sāc jaunu sarunu"] },
+    "/simplify": { "phrases": ["vienkāršo kodu"] },
+    "/loop": { "phrases": ["sāc ciklu", "atkārto ciklā"] },
+    "/diff": { "phrases": ["parādi izmaiņas"] },
+    "/rewind": { "phrases": ["attin atpakaļ", "ej atpakaļ"] },
+    "/resume": { "phrases": ["turpini sarunu", "turpini iepriekšējo sarunu", "atsāc sarunu"] },
+    "/context": { "phrases": ["parādi kontekstu"] },
+    "/usage": { "phrases": ["parādi lietojumu", "parādi limitus"], "heardAs": ["parādi patēriņu"] },
+    "/model": { "phrases": ["nomaini modeli", "maini modeli"] },
+    "/effort": { "phrases": ["maini domāšanas līmeni", "domāšanas līmenis"], "heardAs": ["nomaini domāšanas līmeni"] },
+    "/batch": { "phrases": ["masveida izmaiņas", "veic masveida izmaiņas"] },
+    "/security-review": { "phrases": ["pārbaudi drošību", "drošības pārbaude"] },
+    "/branch": { "phrases": ["izveido sarunas atzaru", "sazaro sarunu"] },
+    "/init": { "phrases": ["izveido claude md"], "heardAs": ["izveido cloud md", "izveido claude m d"] }
+  }
+}

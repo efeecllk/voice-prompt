@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "eslash", "barra", "barra diagonal"],
+  "commands": {
+    "/btw": { "phrases": ["pregunta aparte", "una pregunta aparte", "pregunta al margen"], "heardAs": ["pregunta a parte", "una pregunta a parte"] },
+    "/plan": { "phrases": ["modo plan", "modo planificación", "modo de planificación", "entra en modo plan"] },
+    "ultrathink": { "phrases": ["piensa a fondo", "razona a fondo"] },
+    "/goal": { "phrases": ["fija un objetivo", "establece un objetivo", "fijar objetivo"] },
+    "/code-review": { "phrases": ["revisa el código", "revisión de código", "revisión del código"], "heardAs": ["revisar el código"] },
+    "/compact": { "phrases": ["compacta la conversación", "resume la conversación"], "heardAs": ["compactar la conversación", "resumir la conversación"] },
+    "/clear": { "phrases": ["borra la conversación", "limpia la conversación"], "heardAs": ["borrar la conversación", "limpiar la conversación"] },
+    "/simplify": { "phrases": ["simplifica el código"], "heardAs": ["simplificar el código"] },
+    "/loop": { "phrases": ["modo bucle", "repite en bucle"], "heardAs": ["repetir en bucle"] },
+    "/diff": { "phrases": ["muestra los cambios", "muestra las diferencias", "muestra el diff"], "heardAs": ["mostrar los cambios", "muéstrame los cambios"] },
+    "/rewind": { "phrases": ["rebobina", "vuelve atrás"], "heardAs": ["rebobinar"] },
+    "/resume": { "phrases": ["retoma la conversación", "reanuda la conversación", "continúa la conversación anterior"], "heardAs": ["retomar la conversación", "reanudar la conversación"] },
+    "/context": { "phrases": ["muestra el contexto"], "heardAs": ["mostrar el contexto", "muéstrame el contexto"] },
+    "/usage": { "phrases": ["muestra el uso", "muestra el consumo", "límites de uso"], "heardAs": ["mostrar el uso", "mostrar el consumo"] },
+    "/model": { "phrases": ["cambia de modelo", "cambia el modelo"], "heardAs": ["cambiar de modelo", "cambiar el modelo"] },
+    "/effort": { "phrases": ["nivel de esfuerzo", "cambia el esfuerzo"], "heardAs": ["cambiar el esfuerzo"] },
+    "/batch": { "phrases": ["cambio masivo", "cambio en bloque"] },
+    "/security-review": { "phrases": ["revisión de seguridad", "revisa la seguridad"], "heardAs": ["revisar la seguridad"] },
+    "/branch": { "phrases": ["bifurca la conversación", "ramifica la conversación"], "heardAs": ["bifurcar la conversación", "ramificar la conversación"] },
+    "/init": { "phrases": ["crea claude md", "crea el claude md"], "heardAs": ["crear claude md", "crea un claude md", "crea cloud md", "crea el cloud md"] }
+  }
+}

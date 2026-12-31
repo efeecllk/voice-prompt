@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "släsch", "schréistréch", "schrägstrich"],
+  "commands": {
+    "/btw": { "phrases": ["Zwëschefro", "kleng Zwëschefro"], "heardAs": ["zwëschen fro", "zwësche fro", "zwischenfro", "eng kleng zwëschefro"] },
+    "/plan": { "phrases": ["Planmodus", "an de Planmodus"], "heardAs": ["plan modus", "an de plan modus"] },
+    "ultrathink": { "phrases": ["denk ganz déif no", "iwwerlee ganz genee"] },
+    "/goal": { "phrases": ["setz en Zil", "Zil setzen"], "heardAs": ["setz e Zil", "setz en Ziel"] },
+    "/code-review": { "phrases": ["Code iwwerpréiwen", "iwwerpréif de Code"], "heardAs": ["iwwerpréift de Code"] },
+    "/compact": { "phrases": ["Gespréich zesummefaassen", "faass d'Gespréich zesummen"], "heardAs": ["Gespréich zesummen faassen"] },
+    "/clear": { "phrases": ["Gespréich läschen", "läsch d'Gespréich"] },
+    "/simplify": { "phrases": ["Code vereinfachen", "vereinfach de Code"] },
+    "/loop": { "phrases": ["start eng Schleef", "Schleef starten"], "heardAs": ["start eng Schleif", "Schleif starten"] },
+    "/diff": { "phrases": ["weis d'Ännerungen", "Ännerunge weisen"], "heardAs": ["Ännerungen weisen"] },
+    "/rewind": { "phrases": ["zréckspullen", "géi zréck"], "heardAs": ["zréck spullen"] },
+    "/resume": { "phrases": ["Gespréich weiderféieren", "lescht Gespréich opmaachen"], "heardAs": ["Gespréich weider féieren"] },
+    "/context": { "phrases": ["weis de Kontext", "Kontext weisen"] },
+    "/usage": { "phrases": ["weis de Verbrauch", "Verbrauch weisen"] },
+    "/model": { "phrases": ["Modell wiesselen", "wiessel de Modell"] },
+    "/effort": { "phrases": ["Denkopwand", "Denkopwand änneren"], "heardAs": ["denk opwand", "denk opwand änneren"] },
+    "/batch": { "phrases": ["Massenännerung", "grouss Ännerung op eemol"], "heardAs": ["Massen Ännerung"] },
+    "/security-review": { "phrases": ["Sécherheet iwwerpréiwen", "Sécherheetscheck"], "heardAs": ["Sécherheets Check"] },
+    "/branch": { "phrases": ["Gespréich verzweigen", "verzweig d'Gespréich"] },
+    "/init": { "phrases": ["erstell Claude MD", "Claude MD erstellen"] }
+  }
+}

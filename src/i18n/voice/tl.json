@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "islas", "slas"],
+  "commands": {
+    "/btw": { "phrases": ["singit na tanong", "side question"], "heardAs": ["singit ng tanong"] },
+    "/plan": { "phrases": ["mag-plan mode", "mode ng pagpaplano"], "heardAs": ["magplan mode", "mode nang pagpaplano"] },
+    "ultrathink": { "phrases": ["pag-isipang mabuti", "pag-isipan nang mabuti"], "heardAs": ["pagisipang mabuti", "pag-isipan ng mabuti", "pagisipan ng mabuti"] },
+    "/goal": { "phrases": ["magtakda ng layunin", "mag-set ng goal"], "heardAs": ["magset ng goal", "magtakda ng goal"] },
+    "/code-review": { "phrases": ["i-review ang code", "suriin ang code"], "heardAs": ["ireview ang code"] },
+    "/compact": { "phrases": ["paikliin ang usapan", "ibuod ang usapan", "i-compact ang usapan"], "heardAs": ["icompact ang usapan"] },
+    "/clear": { "phrases": ["burahin ang usapan", "i-clear ang usapan"], "heardAs": ["iclear ang usapan"] },
+    "/simplify": { "phrases": ["pasimplehin ang code", "gawing simple ang code", "i-simplify ang code"], "heardAs": ["isimplify ang code"] },
+    "/loop": { "phrases": ["mag-loop mode", "ulit-ulitin ang prompt"], "heardAs": ["magloop mode", "ulitulitin ang prompt"] },
+    "/diff": { "phrases": ["ipakita ang mga pagbabago", "ipakita ang pagbabago", "ipakita ang diff"] },
+    "/rewind": { "phrases": ["i-rewind", "bumalik sa dati", "ibalik sa dati"], "heardAs": ["irewind"] },
+    "/resume": { "phrases": ["ituloy ang usapan", "ipagpatuloy ang usapan", "balikan ang usapan"] },
+    "/context": { "phrases": ["ipakita ang context", "ipakita ang konteksto"] },
+    "/usage": { "phrases": ["ipakita ang usage", "ipakita ang nagamit"] },
+    "/model": { "phrases": ["palitan ang model", "magpalit ng model"], "heardAs": ["palitan ang modelo", "magpalit ng modelo"] },
+    "/effort": { "phrases": ["baguhin ang effort", "palitan ang effort", "antas ng effort"] },
+    "/batch": { "phrases": ["maramihang pagbabago", "sabay-sabay na pagbabago"], "heardAs": ["sabaysabay na pagbabago"] },
+    "/security-review": { "phrases": ["suriin ang seguridad", "i-review ang security"], "heardAs": ["suriin ang security", "ireview ang security"] },
+    "/branch": { "phrases": ["i-branch ang usapan", "gumawa ng sangay ng usapan"], "heardAs": ["ibranch ang usapan"] },
+    "/init": { "phrases": ["gumawa ng claude md", "gawin ang claude md"], "heardAs": ["gumawa ng cloud md"] }
+  }
+}

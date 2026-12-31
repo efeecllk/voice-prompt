@@ -1,0 +1,25 @@
+{
+  "slash": ["lomka", "lomeno", "slash", "sleš"],
+  "commands": {
+    "/btw": { "phrases": ["vedľajšia otázka", "otázka bokom", "rýchla vedľajšia otázka"] },
+    "/plan": { "phrases": ["režim plánovania", "plánovací režim", "plánovací mód"] },
+    "ultrathink": { "phrases": ["premýšľaj do hĺbky", "rozmýšľaj do hĺbky", "mysli do hĺbky"] },
+    "/goal": { "phrases": ["stanov si cieľ", "stanov cieľ", "daj si za cieľ"] },
+    "/code-review": { "phrases": ["skontroluj kód", "kontrola kódu", "revízia kódu", "sprav code review"] },
+    "/compact": { "phrases": ["zhrň konverzáciu", "skomprimuj konverzáciu", "skomprimuj kontext"] },
+    "/clear": { "phrases": ["vymaž konverzáciu", "vyčisti konverzáciu", "nová konverzácia"] },
+    "/simplify": { "phrases": ["zjednoduš kód"] },
+    "/loop": { "phrases": ["opakuj v slučke", "režim slučky"] },
+    "/diff": { "phrases": ["ukáž zmeny", "zobraz zmeny", "ukáž rozdiely"] },
+    "/rewind": { "phrases": ["pretoč späť", "pretoč dozadu", "vráť sa späť"] },
+    "/resume": { "phrases": ["pokračuj v konverzácii", "vráť sa k predošlej konverzácii", "obnov konverzáciu"] },
+    "/context": { "phrases": ["ukáž kontext", "zobraz kontext"] },
+    "/usage": { "phrases": ["ukáž spotrebu", "zobraz spotrebu", "ukáž limity"] },
+    "/model": { "phrases": ["zmeň model", "prepni model"] },
+    "/effort": { "phrases": ["úroveň úsilia", "zmeň úroveň úsilia"] },
+    "/batch": { "phrases": ["sprav hromadnú zmenu", "urob hromadnú zmenu"] },
+    "/security-review": { "phrases": ["bezpečnostná kontrola", "skontroluj bezpečnosť", "bezpečnostná revízia"] },
+    "/branch": { "phrases": ["rozvetvi konverzáciu"] },
+    "/init": { "phrases": ["vytvor claude md"], "heardAs": ["vytvor cloud md", "vytvor klód md"] }
+  }
+}
