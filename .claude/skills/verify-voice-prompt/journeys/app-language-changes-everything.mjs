@@ -4,7 +4,8 @@ import { onDevice } from '../steps.mjs';
 
 async function choose(page, menu, search, option) {
   await page.getByRole('button', { name: menu }).click();
-  await page.locator('input[role=combobox]').fill(search);
+  await expect(page.locator('input[role=combobox]')).toBeFocused();
+  await page.keyboard.type(search);
   await page.getByRole('option', { name: option }).click();
 }
 

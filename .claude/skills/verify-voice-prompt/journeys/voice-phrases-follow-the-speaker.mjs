@@ -43,7 +43,8 @@ export default {
     await expect(page.getByRole('button', { name: 'Remove “Show yu Sage”' })).toBeVisible();
 
     await page.getByRole('button', { name: /^Phrases in/ }).click();
-    await page.locator('input[role=combobox]').fill('english');
+    await expect(page.locator('input[role=combobox]')).toBeFocused();
+    await page.keyboard.type('english');
     await page.getByRole('option', { name: 'English' }).click();
     await expect(page.getByText('计划模式')).toHaveCount(0);
     await shot('english-only');
