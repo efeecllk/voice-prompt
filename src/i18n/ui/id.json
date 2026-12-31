@@ -139,6 +139,7 @@
   "typing.accessibility": "Izin Aksesibilitas",
   "typing.granted": "Voice Prompt bisa mengetik untuk Anda",
   "typing.blocked": "macOS memblokir pengetikan sampai Anda mengizinkannya",
+  "typing.newMacOS": "macOS 27.3 atau lebih baru: buka Pengabaian Perlindungan Sistem & App, klik +, lalu tambahkan Voice Prompt.",
   "typing.commandsHint": "Ucapkan “{phrase}” untuk mengetik {command}.",
   "typing.seeAll": "Lihat semua",
   "terminal.title": "Terminal",

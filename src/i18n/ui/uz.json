@@ -148,6 +148,7 @@
   "typing.accessibility": "Maxsus imkoniyatlar ruxsati",
   "typing.granted": "Voice Prompt siz uchun yoza oladi",
   "typing.blocked": "Ruxsat bermaguningizcha macOS yozishga yoʻl qoʻymaydi",
+  "typing.newMacOS": "macOS 27.3 yoki undan yangi: “System & App Protection Override” boʻlimini oching, + tugmasini bosing va Voice Prompt ilovasini qoʻshing.",
   "typing.commandsHint": "{command} yozish uchun “{phrase}” deng.",
   "typing.seeAll": "Hammasini koʻrish",
 

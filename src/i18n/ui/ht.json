@@ -148,6 +148,7 @@
   "typing.accessibility": "Pèmisyon Accessibility",
   "typing.granted": "Voice Prompt ka tape pou ou",
   "typing.blocked": "macOS bloke tape a jiskaske ou otorize sa",
+  "typing.newMacOS": "macOS 27.3 oswa pi resan: louvri System & App Protection Override, klike sou + epi ajoute Voice Prompt.",
   "typing.commandsHint": "Di “{phrase}” pou tape {command}.",
   "typing.seeAll": "Wè tout",
 

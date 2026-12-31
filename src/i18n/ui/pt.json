@@ -148,6 +148,7 @@
   "typing.accessibility": "Permissão de acessibilidade",
   "typing.granted": "O Voice Prompt pode digitar por você",
   "typing.blocked": "O macOS bloqueia a digitação até você permitir",
+  "typing.newMacOS": "macOS 27.3 ou posterior: abra “Ignorar a Proteção do Sistema e dos Apps”, clique em + e adicione o Voice Prompt.",
   "typing.commandsHint": "Diga “{phrase}” para digitar {command}.",
   "typing.seeAll": "Ver todos",
 

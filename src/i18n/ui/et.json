@@ -148,6 +148,7 @@
   "typing.accessibility": "Juurdepääsuluba (Accessibility)",
   "typing.granted": "Voice Prompt saab sinu eest kirjutada",
   "typing.blocked": "macOS blokeerib kirjutamise, kuni sa selle lubad",
+  "typing.newMacOS": "macOS 27.3 või uuem: ava System & App Protection Override, klõpsa + ja lisa Voice Prompt.",
   "typing.commandsHint": "Ütle „{phrase}”, et kirjutada {command}.",
   "typing.seeAll": "Näita kõiki",
 

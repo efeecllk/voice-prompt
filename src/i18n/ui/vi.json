@@ -148,6 +148,7 @@
   "typing.accessibility": "Quyền Trợ năng",
   "typing.granted": "Voice Prompt có thể nhập văn bản thay bạn",
   "typing.blocked": "macOS chặn việc nhập cho đến khi bạn cho phép",
+  "typing.newMacOS": "macOS 27.3 trở lên: mở System & App Protection Override (Ghi đè biện pháp bảo vệ hệ thống & ứng dụng), nhấp vào + rồi thêm Voice Prompt.",
   "typing.commandsHint": "Nói “{phrase}” để nhập {command}.",
   "typing.seeAll": "Xem tất cả",
 

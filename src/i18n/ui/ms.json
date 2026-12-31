@@ -139,6 +139,7 @@
   "typing.accessibility": "Kebenaran Kebolehcapaian",
   "typing.granted": "Voice Prompt boleh menaip untuk anda",
   "typing.blocked": "macOS menyekat penaipan sehingga anda membenarkannya",
+  "typing.newMacOS": "macOS 27.3 atau lebih baharu: buka System & App Protection Override, klik + dan tambah Voice Prompt.",
   "typing.commandsHint": "Sebut “{phrase}” untuk menaip {command}.",
   "typing.seeAll": "Lihat semua",
   "terminal.title": "Terminal",

@@ -148,6 +148,7 @@
   "typing.accessibility": "د Accessibility اجازه",
   "typing.granted": "Voice Prompt ستاسو پر ځای لیکل کولی شي",
   "typing.blocked": "تر څو اجازه ورنه کړئ، macOS د لیکلو مخه نیسي",
+  "typing.newMacOS": "macOS 27.3 یا نوی: System & App Protection Override پرانیزئ، پر + کلیک وکړئ او Voice Prompt ورزیات کړئ.",
   "typing.commandsHint": "«{phrase}» ووایئ چې {command} ولیکل شي.",
   "typing.seeAll": "ټول کتل",
 

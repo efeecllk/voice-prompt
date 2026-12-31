@@ -148,6 +148,7 @@
   "typing.accessibility": "Accessibility அனுமதி",
   "typing.granted": "Voice Prompt உங்களுக்காக எழுத முடியும்",
   "typing.blocked": "நீங்கள் அனுமதிக்கும் வரை macOS எழுத விடாது",
+  "typing.newMacOS": "macOS 27.3 அல்லது அதற்குப் பிந்தையது: System & App Protection Override பகுதியைத் திறந்து, + ஐக் கிளிக் செய்து Voice Prompt-ஐச் சேருங்கள்.",
   "typing.commandsHint": "{command} எழுத “{phrase}” என்று சொல்லுங்கள்.",
   "typing.seeAll": "அனைத்தும் காட்டு",
 

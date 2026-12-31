@@ -148,6 +148,7 @@
   "typing.accessibility": "Erlaabnis fir Accessibility",
   "typing.granted": "Voice Prompt kann fir Iech tippen",
   "typing.blocked": "macOS blockéiert d’Tippen, bis Dir dat erlaabt",
+  "typing.newMacOS": "macOS 27.3 oder méi nei: maacht System & App Protection Override op, klickt op + a setzt Voice Prompt derbäi.",
   "typing.commandsHint": "Sot „{phrase}“, fir {command} ze tippen.",
   "typing.seeAll": "Alles weisen",
 

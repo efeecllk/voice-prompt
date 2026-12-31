@@ -148,6 +148,7 @@
   "typing.accessibility": "アクセシビリティの許可",
   "typing.granted": "Voice Promptが文字を入力できます",
   "typing.blocked": "許可するまで、macOSが入力をブロックします",
+  "typing.newMacOS": "macOS 27.3以降：「システムとアプリの保護の上書き」を開き、＋をクリックしてVoice Promptを追加してください。",
   "typing.commandsHint": "「{phrase}」と言うと{command}が入力されます。",
   "typing.seeAll": "すべて表示",
 

@@ -148,6 +148,7 @@
   "typing.accessibility": "Универсальный доступ",
   "typing.granted": "Voice Prompt может вводить текст за вас",
   "typing.blocked": "macOS блокирует ввод, пока вы не дадите разрешение",
+  "typing.newMacOS": "macOS 27.3 или новее: откройте «Обход защиты системы и приложений», нажмите + и добавьте Voice Prompt.",
   "typing.commandsHint": "Скажите «{phrase}», чтобы ввести {command}.",
   "typing.seeAll": "Показать все",
 

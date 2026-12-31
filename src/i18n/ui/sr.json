@@ -148,6 +148,7 @@
   "typing.accessibility": "Дозвола за Accessibility",
   "typing.granted": "Voice Prompt може да куца уместо вас",
   "typing.blocked": "macOS блокира унос док ово не дозволите",
+  "typing.newMacOS": "macOS 27.3 или новији: отворите „System & App Protection Override”, кликните на + и додајте Voice Prompt.",
   "typing.commandsHint": "Реците „{phrase}” да бисте унели {command}.",
   "typing.seeAll": "Прикажи све",
 

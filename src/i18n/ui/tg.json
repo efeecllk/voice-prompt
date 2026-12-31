@@ -148,6 +148,7 @@
   "typing.accessibility": "Иҷозати дастрасӣ",
   "typing.granted": "Voice Prompt метавонад ба ҷои шумо нависад",
   "typing.blocked": "То иҷозат надиҳед, macOS навиштанро манъ мекунад",
+  "typing.newMacOS": "macOS 27.3 ё навтар: «System & App Protection Override»-ро кушоед, + -ро пахш кунед ва Voice Prompt-ро илова кунед.",
   "typing.commandsHint": "Барои навиштани {command} «{phrase}» гӯед.",
   "typing.seeAll": "Дидани ҳама",
 

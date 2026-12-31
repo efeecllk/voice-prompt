@@ -148,6 +148,7 @@
   "typing.accessibility": "Kisegítő lehetőségek engedélye",
   "typing.granted": "A Voice Prompt gépelhet Ön helyett",
   "typing.blocked": "A macOS letiltja a gépelést, amíg ezt nem engedélyezi",
+  "typing.newMacOS": "macOS 27.3 vagy újabb: nyissa meg a(z) „System & App Protection Override” részt, kattintson a + gombra, és adja hozzá a Voice Prompt appot.",
   "typing.commandsHint": "Mondja azt, hogy „{phrase}”, és ez kerül a szövegbe: {command}.",
   "typing.seeAll": "Összes",
 

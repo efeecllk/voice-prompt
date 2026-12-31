@@ -148,6 +148,7 @@
   "typing.accessibility": "اجازهٔ Accessibility",
   "typing.granted": "Voice Prompt می‌تواند به جای شما تایپ کند",
   "typing.blocked": "تا اجازه ندهید، macOS جلوی تایپ را می‌گیرد",
+  "typing.newMacOS": "macOS 27.3 یا جدیدتر: System & App Protection Override را باز کنید، روی + کلیک کنید و Voice Prompt را اضافه کنید.",
   "typing.commandsHint": "بگویید «{phrase}» تا {command} تایپ شود.",
   "typing.seeAll": "دیدن همه",
 

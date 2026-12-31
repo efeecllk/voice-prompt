@@ -139,6 +139,7 @@
   "typing.accessibility": "Accessibility ခွင့်ပြုချက်",
   "typing.granted": "Voice Prompt က သင့်အစား စာရိုက်နိုင်သည်",
   "typing.blocked": "သင်ခွင့်မပြုမချင်း macOS က စာရိုက်ခြင်းကို ပိတ်ထားသည်",
+  "typing.newMacOS": "macOS 27.3 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း- System & App Protection Override ကို ဖွင့်ပြီး + ကို နှိပ်ကာ Voice Prompt ကို ထည့်ပါ။",
   "typing.commandsHint": "{command} ရိုက်ရန် “{phrase}” ဟု ပြောပါ။",
   "typing.seeAll": "အားလုံးကြည့်ရန်",
   "terminal.title": "Terminal",

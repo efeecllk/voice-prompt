@@ -139,6 +139,7 @@
   "typing.accessibility": "Ruhusa ya Accessibility",
   "typing.granted": "Voice Prompt inaweza kukuandikia",
   "typing.blocked": "macOS inazuia kuandika hadi uruhusu hii",
+  "typing.newMacOS": "macOS 27.3 au mpya zaidi: fungua System & App Protection Override, bofya + kisha uongeze Voice Prompt.",
   "typing.commandsHint": "Sema “{phrase}” ili kuandika {command}.",
   "typing.seeAll": "Ona zote",
   "terminal.title": "Terminal",

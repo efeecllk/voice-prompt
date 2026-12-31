@@ -148,6 +148,7 @@
   "typing.accessibility": "Permisiunea Accesibilitate",
   "typing.granted": "Voice Prompt poate scrie în locul dvs.",
   "typing.blocked": "macOS blochează scrierea până când permiteți acest lucru",
+  "typing.newMacOS": "macOS 27.3 sau mai nou: deschideți „Evitare protecție sistem și aplicații”, faceți clic pe + și adăugați Voice Prompt.",
   "typing.commandsHint": "Spuneți „{phrase}” pentru a scrie {command}.",
   "typing.seeAll": "Vedeți tot",
 

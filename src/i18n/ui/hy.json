@@ -148,6 +148,7 @@
   "typing.accessibility": "Accessibility թույլտվություն",
   "typing.granted": "Voice Prompt-ը կարող է մուտքագրել ձեր փոխարեն",
   "typing.blocked": "macOS-ն արգելափակում է մուտքագրումը, մինչև թույլ տաք",
+  "typing.newMacOS": "macOS 27.3 կամ ավելի նոր՝ բացեք System & App Protection Override բաժինը, սեղմեք + և ավելացրեք Voice Prompt-ը։",
   "typing.commandsHint": "Ասեք «{phrase}»՝ {command} մուտքագրելու համար։",
   "typing.seeAll": "Տեսնել բոլորը",
 

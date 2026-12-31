@@ -148,6 +148,7 @@
   "typing.accessibility": "Caniatâd hygyrchedd",
   "typing.granted": "Gall Voice Prompt deipio ar eich rhan",
   "typing.blocked": "Mae macOS yn rhwystro teipio nes i chi ganiatáu hyn",
+  "typing.newMacOS": "macOS 27.3 neu’n hwyrach: agorwch “System & App Protection Override”, cliciwch + ac ychwanegwch Voice Prompt.",
   "typing.commandsHint": "Dywedwch “{phrase}” i deipio {command}.",
   "typing.seeAll": "Gweld y cyfan",
 

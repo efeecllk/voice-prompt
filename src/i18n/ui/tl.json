@@ -139,6 +139,7 @@
   "typing.accessibility": "Pahintulot sa Accessibility",
   "typing.granted": "Makakapag-type ang Voice Prompt para sa iyo",
   "typing.blocked": "Hinaharang ng macOS ang pag-type hangga’t hindi mo ito pinapayagan",
+  "typing.newMacOS": "macOS 27.3 o mas bago: buksan ang System & App Protection Override, i-click ang + at idagdag ang Voice Prompt.",
   "typing.commandsHint": "Sabihin ang “{phrase}” para i-type ang {command}.",
   "typing.seeAll": "Tingnan lahat",
   "terminal.title": "Terminal",

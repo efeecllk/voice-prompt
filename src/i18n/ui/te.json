@@ -148,6 +148,7 @@
   "typing.accessibility": "Accessibility అనుమతి",
   "typing.granted": "Voice Prompt మీ కోసం టైప్ చేయగలదు",
   "typing.blocked": "మీరు అనుమతించే వరకు macOS టైప్ చేయనివ్వదు",
+  "typing.newMacOS": "macOS 27.3 లేదా తర్వాతిది: System & App Protection Override తెరిచి, + క్లిక్ చేసి Voice Prompt ను జోడించండి.",
   "typing.commandsHint": "{command} టైప్ చేయడానికి “{phrase}” అనండి.",
   "typing.seeAll": "అన్నీ చూడండి",
 

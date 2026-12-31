@@ -148,6 +148,7 @@
   "typing.accessibility": "Доступність",
   "typing.granted": "Voice Prompt може вводити текст за вас",
   "typing.blocked": "macOS блокує введення, доки ви не надасте дозвіл",
+  "typing.newMacOS": "macOS 27.3 або новіша: відкрийте «Дозвіл на обхід захисту системи та програм» (System & App Protection Override), натисніть + і додайте Voice Prompt.",
   "typing.commandsHint": "Скажіть «{phrase}», щоб ввести {command}.",
   "typing.seeAll": "Показати всі",
 

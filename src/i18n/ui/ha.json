@@ -148,6 +148,7 @@
   "typing.accessibility": "Izinin Accessibility",
   "typing.granted": "Voice Prompt na iya yi maka rubutu",
   "typing.blocked": "macOS na hana rubutu har sai ka ba da wannan izinin",
+  "typing.newMacOS": "macOS 27.3 ko sabo: buɗe System & App Protection Override, danna + sannan ka ƙara Voice Prompt.",
   "typing.commandsHint": "Ka ce “{phrase}” don a rubuta {command}.",
   "typing.seeAll": "Duba duka",
 

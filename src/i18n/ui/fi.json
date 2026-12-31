@@ -148,6 +148,7 @@
   "typing.accessibility": "Käyttöapu-lupa",
   "typing.granted": "Voice Prompt voi kirjoittaa puolestasi",
   "typing.blocked": "macOS estää kirjoittamisen, kunnes sallit tämän",
+  "typing.newMacOS": "macOS 27.3 tai uudempi: avaa Järjestelmä- ja appisuojauksen ohitus, klikkaa + ja lisää Voice Prompt.",
   "typing.commandsHint": "Sano ”{phrase}”, niin saat komennon {command}.",
   "typing.seeAll": "Näytä kaikki",
 

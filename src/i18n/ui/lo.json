@@ -139,6 +139,7 @@
   "typing.accessibility": "ສິດ Accessibility",
   "typing.granted": "Voice Prompt ພິມແທນທ່ານໄດ້",
   "typing.blocked": "macOS ຈະບລັອກການພິມຈົນກວ່າທ່ານຈະອະນຸຍາດ",
+  "typing.newMacOS": "macOS 27.3 ຫຼືໃໝ່ກວ່າ: ເປີດ System & App Protection Override, ຄລິກ + ແລ້ວເພີ່ມ Voice Prompt.",
   "typing.commandsHint": "ເວົ້າ “{phrase}” ເພື່ອພິມ {command}.",
   "typing.seeAll": "ເບິ່ງທັງໝົດ",
   "terminal.title": "Terminal",

@@ -148,6 +148,7 @@
   "typing.accessibility": "Aðgengisheimild (Accessibility)",
   "typing.granted": "Voice Prompt getur skrifað fyrir þig",
   "typing.blocked": "macOS lokar á innslátt þar til þú leyfir þetta",
+  "typing.newMacOS": "macOS 27.3 eða nýrra: opnaðu System & App Protection Override, smelltu á + og bættu Voice Prompt við.",
   "typing.commandsHint": "Segðu „{phrase}“ til að skrifa {command}.",
   "typing.seeAll": "Sjá allt",
 

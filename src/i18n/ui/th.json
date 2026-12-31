@@ -148,6 +148,7 @@
   "typing.accessibility": "สิทธิ์การช่วยการเข้าถึง",
   "typing.granted": "Voice Prompt พิมพ์แทนคุณได้",
   "typing.blocked": "macOS จะบล็อกการพิมพ์จนกว่าคุณจะอนุญาต",
+  "typing.newMacOS": "macOS 27.3 ขึ้นไป: เปิด “การข้ามการป้องกันระบบและแอป” คลิก + แล้วเพิ่ม Voice Prompt",
   "typing.commandsHint": "พูด “{phrase}” เพื่อพิมพ์ {command}",
   "typing.seeAll": "ดูทั้งหมด",
 

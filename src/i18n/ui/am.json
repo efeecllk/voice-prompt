@@ -148,6 +148,7 @@
   "typing.accessibility": "የAccessibility ፈቃድ",
   "typing.granted": "Voice Prompt ለእርስዎ መጻፍ ይችላል",
   "typing.blocked": "ይህን እስኪፈቅዱ ድረስ macOS መጻፍን ይከለክላል",
+  "typing.newMacOS": "macOS 27.3 ወይም ከዚያ በኋላ፦ System & App Protection Override ይክፈቱ፣ + ን ጠቅ ያድርጉ እና Voice Prompt ያክሉ።",
   "typing.commandsHint": "{command} ለመጻፍ «{phrase}» ይበሉ።",
   "typing.seeAll": "ሁሉንም አሳይ",
 

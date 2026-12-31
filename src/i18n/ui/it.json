@@ -148,6 +148,7 @@
   "typing.accessibility": "Permesso di accessibilità",
   "typing.granted": "Voice Prompt può scrivere per te",
   "typing.blocked": "macOS blocca la scrittura finché non lo consenti",
+  "typing.newMacOS": "macOS 27.3 o successivo: apri “Ignora protezioni di sistema e app”, fai clic su + e aggiungi Voice Prompt.",
   "typing.commandsHint": "Di’ “{phrase}” per scrivere {command}.",
   "typing.seeAll": "Mostra tutti",
 
