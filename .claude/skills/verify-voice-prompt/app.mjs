@@ -70,7 +70,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     type_text: () => null,
     paste: () => null,
     paste_into_last_app: () => { if (native.pasteError) throw native.pasteError; },
-    engine_status: () => engine,
+    engine_status: ({ engine: name }) => engine[name] ?? engine,
     start_dictation: () => new Promise((resolve) => setTimeout(resolve, native.startDelayMs)),
     stop_dictation: () => native.emit('dictation', { type: 'done' }),
     start_recording: () => {
@@ -142,7 +142,7 @@ export async function startApp(evidenceDir) {
       : await playwright[engine].launch();
 
   async function open(name, options = {}) {
-    const context = await browser.newContext({ viewport: options.viewport ?? { width: 380, height: 560 }, colorScheme: options.colorScheme ?? 'light' });
+    const context = await browser.newContext({ viewport: options.viewport ?? { width: 380, height: 560 }, colorScheme: options.colorScheme ?? 'light', userAgent: options.userAgent });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const problems = [];
