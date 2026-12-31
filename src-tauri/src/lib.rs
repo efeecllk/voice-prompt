@@ -144,7 +144,7 @@ fn activate_windows_app(window: &tauri::WebviewWindow) {
     }
 }
 
-fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
+fn show_window(window: &tauri::WebviewWindow) {
     // Configure platform-specific window properties
     #[cfg(target_os = "macos")]
     configure_macos_window(window);
@@ -155,9 +155,6 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
     #[cfg(target_os = "linux")]
     configure_linux_window(window);
 
-    if let Some((x, y)) = position {
-        let _ = window.set_position(PhysicalPosition::new(x as i32, y as i32));
-    }
     let _ = window.show();
     let _ = window.set_focus();
 
@@ -301,11 +298,8 @@ pub fn run() {
                             if window.is_visible().unwrap_or(false) {
                                 let _ = window.hide();
                             } else {
-                                // Position window below tray icon
-                                let width = window.outer_size().map_or(380.0, |size| size.width as f64);
-                                let x = (position.x - width / 2.0).max(0.0);
-                                let y = position.y + 5.0;
-                                show_window(&window, Some((x, y)));
+                                position_at_click(&window, position);
+                                show_window(&window);
                             }
                         }
                     }
@@ -400,7 +394,7 @@ pub fn run() {
 fn open_app(app: AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.center();
-        show_window(&window, None);
+        show_window(&window);
     }
 }
 
@@ -489,6 +483,37 @@ fn move_to(window: &tauri::WebviewWindow, monitor: &tauri::Monitor, x: f64, y: f
     ));
     #[cfg(not(target_os = "macos"))]
     let _ = window.set_position(PhysicalPosition::new(x, y));
+}
+
+// Below the click and centred on it, but inside `area` (x, y, width, height). A window that
+// does not fit keeps its top left corner visible.
+fn beside_click(click: (f64, f64), size: (f64, f64), area: (f64, f64, f64, f64)) -> (f64, f64) {
+    let (left, top, width, height) = area;
+    let x = (click.0 - size.0 / 2.0).min(left + width - size.0).max(left);
+    let y = (click.1 + 5.0).min(top + height - size.1).max(top);
+    (x, y)
+}
+
+fn position_at_click(window: &tauri::WebviewWindow, click: PhysicalPosition<f64>) {
+    let (Some(monitor), Ok(size), Ok(window_scale)) =
+        (pointer_monitor(window), window.outer_size(), window.scale_factor())
+    else {
+        return;
+    };
+    // The size is still in the scale of the screen the window was last on
+    let rescale = monitor.scale_factor() / window_scale;
+    let area = monitor.work_area();
+    let (x, y) = beside_click(
+        (click.x, click.y),
+        (size.width as f64 * rescale, size.height as f64 * rescale),
+        (
+            area.position.x as f64,
+            area.position.y as f64,
+            area.size.width as f64,
+            area.size.height as f64,
+        ),
+    );
+    move_to(window, &monitor, x, y);
 }
 
 // Top centre of the screen the pointer is on, below the menu bar
@@ -795,5 +820,42 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     {
         Err("send_to_terminal is not supported on this platform".to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WINDOW: (f64, f64) = (380.0, 590.0);
+    const SCREEN: (f64, f64, f64, f64) = (0.0, 0.0, 1920.0, 1040.0);
+
+    #[test]
+    fn window_opens_centred_below_a_menu_bar_icon() {
+        let area = (0.0, 25.0, 1920.0, 1055.0);
+        assert_eq!(beside_click((1200.0, 22.0), WINDOW, area), (1010.0, 27.0));
+    }
+
+    #[test]
+    fn window_stays_above_a_taskbar_at_the_bottom() {
+        assert_eq!(beside_click((1200.0, 1060.0), WINDOW, SCREEN), (1010.0, 450.0));
+    }
+
+    #[test]
+    fn window_stays_left_of_the_right_edge() {
+        assert_eq!(beside_click((1900.0, 10.0), WINDOW, SCREEN), (1540.0, 15.0));
+    }
+
+    #[test]
+    fn window_opens_on_a_screen_left_of_the_main_one() {
+        let area = (-1920.0, 0.0, 1920.0, 1040.0);
+        assert_eq!(beside_click((-600.0, 10.0), WINDOW, area), (-790.0, 15.0));
+        assert_eq!(beside_click((-1900.0, 10.0), WINDOW, area), (-1920.0, 15.0));
+    }
+
+    #[test]
+    fn window_taller_than_the_screen_keeps_its_title_bar_visible() {
+        let area = (0.0, 25.0, 1024.0, 500.0);
+        assert_eq!(beside_click((500.0, 10.0), WINDOW, area), (310.0, 25.0));
     }
 }
