@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { transcribeAudio } from '../lib/cloud';
 import { runDictation, type DictationEvent } from '../lib/dictationSession';
-import { localeFor } from '../lib/engine';
+import { localeFor } from '../lib/languages';
 import { useAppStore } from '../stores/appStore';
 
 async function hearOnDevice(onListening: () => void, stopRequested: Promise<void>): Promise<string> {
@@ -11,14 +11,14 @@ async function hearOnDevice(onListening: () => void, stopRequested: Promise<void
   const { source, error } = await runDictation(
     {
       listen: (handler) => listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
-      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate: false }),
+      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate: false, phrases: [] }),
       stop: () => invoke('stop_dictation'),
       type: async () => {},
       onListening,
       onStopping: nothing,
       onLiveText: nothing,
     },
-    { translate: false, voiceCommands: false, typeAtCursor: false, timeoutMs: 35_000 },
+    { translate: false, matcher: null, typeAtCursor: false, timeoutMs: 35_000 },
     stopRequested
   );
   if (error) throw new Error(error);

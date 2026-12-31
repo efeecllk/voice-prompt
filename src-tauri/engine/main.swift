@@ -3,7 +3,7 @@
 //   voice-engine status  --locale tr-TR
 //   voice-engine install --locale tr-TR
 //   voice-engine install-translation --locale tr-TR   (shows Apple's download window)
-//   voice-engine stream  --locale tr-TR [--translate]   (stdin: s16le mono 16 kHz PCM, EOF finishes)
+//   voice-engine stream  --locale tr-TR [--translate] [--phrases <one per line>]   (stdin: s16le mono 16 kHz PCM, EOF finishes)
 //
 // Every command answers with JSON lines on stdout.
 
@@ -24,25 +24,58 @@ func emit(_ event: [String: Any]) {
     try? FileHandle.standardOutput.write(contentsOf: line)
 }
 
-/// DictationTranscriber rather than SpeechTranscriber: only the former supports Turkish.
-func makeTranscriber(_ locale: Locale) async throws -> DictationTranscriber {
-    guard let supported = await DictationTranscriber.supportedLocale(equivalentTo: locale) else {
-        throw EngineError("On-device dictation does not support \(locale.identifier).")
+/// Apple has two recognisers with different languages. DictationTranscriber comes first, because it is the
+/// one that also takes contextual strings; SpeechTranscriber adds Bengali, Urdu, Tamil and others.
+enum Transcriber {
+    case dictation(DictationTranscriber)
+    case speech(SpeechTranscriber)
+
+    init(_ locale: Locale) async throws {
+        if let supported = await DictationTranscriber.supportedLocale(equivalentTo: locale) {
+            // progressiveLongDictation finalises only at the very end; this also finalises at every pause.
+            var preset = DictationTranscriber.Preset.progressiveLongDictation
+            preset.reportingOptions.insert(.frequentFinalization)
+            self = .dictation(DictationTranscriber(locale: supported, preset: preset))
+        } else if SpeechTranscriber.isAvailable, let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) {
+            self = .speech(SpeechTranscriber(locale: supported, preset: .progressiveTranscription))
+        } else {
+            throw EngineError("On-device dictation does not support \(locale.identifier).")
+        }
     }
-    // progressiveLongDictation finalises only at the very end; this also finalises at every pause.
-    var preset = DictationTranscriber.Preset.progressiveLongDictation
-    preset.reportingOptions.insert(.frequentFinalization)
-    return DictationTranscriber(locale: supported, preset: preset)
+
+    var module: any SpeechModule {
+        switch self {
+        case .dictation(let transcriber): transcriber
+        case .speech(let transcriber): transcriber
+        }
+    }
+
+    /// AssetInventory.status reports only models this process's app has reserved, so a model that is already
+    /// on the Mac (macOS Dictation shares them) would look missing. installedLocales lists what is really there.
+    var isInstalled: Bool {
+        get async {
+            switch self {
+            case .dictation(let transcriber):
+                let installed = await DictationTranscriber.installedLocales.map(\.identifier)
+                return transcriber.selectedLocales.contains { installed.contains($0.identifier) }
+            case .speech(let transcriber):
+                let installed = await SpeechTranscriber.installedLocales.map(\.identifier)
+                return transcriber.selectedLocales.contains { installed.contains($0.identifier) }
+            }
+        }
+    }
+
+    func forEachResult(_ body: (_ text: String, _ isFinal: Bool) async -> Void) async throws {
+        switch self {
+        case .dictation(let transcriber):
+            for try await result in transcriber.results { await body(String(result.text.characters), result.isFinal) }
+        case .speech(let transcriber):
+            for try await result in transcriber.results { await body(String(result.text.characters), result.isFinal) }
+        }
+    }
 }
 
-/// AssetInventory.status reports only models this process's app has reserved, so a model that is already
-/// on the Mac (macOS Dictation shares them) would look missing. installedLocales lists what is really there.
-func isInstalled(_ transcriber: DictationTranscriber) async -> Bool {
-    let installed = await DictationTranscriber.installedLocales.map(\.identifier)
-    return transcriber.selectedLocales.contains { installed.contains($0.identifier) }
-}
-
-/// English coding terms that Turkish recognition otherwise mishears: "pul request" for "pull request",
+/// English coding terms that recognition in other languages otherwise mishears: "pul request" for "pull request",
 /// "komik" for "commit", or "by the way" dropped entirely.
 let vocabulary = [
     "by the way", "slash", "ultrathink", "Claude Code", "commit", "pull request", "compact", "clear", "review", "plan",
@@ -56,9 +89,9 @@ func translationStatus(_ locale: Locale) async -> LanguageAvailability.Status {
 }
 
 func status(_ locale: Locale) async {
-    let transcriber = try? await makeTranscriber(locale)
+    let transcriber = try? await Transcriber(locale)
     var installed = false
-    if let transcriber { installed = await isInstalled(transcriber) }
+    if let transcriber { installed = await transcriber.isInstalled }
     let translation = switch await translationStatus(locale) {
     case .installed: "installed"
     case .supported: "supported"
@@ -68,9 +101,9 @@ func status(_ locale: Locale) async {
 }
 
 func install(_ locale: Locale) async throws {
-    let transcriber = try await makeTranscriber(locale)
+    let transcriber = try await Transcriber(locale)
     // nil means there is nothing left to download.
-    if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+    if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber.module]) {
         let progress = Task {
             while !Task.isCancelled {
                 emit(["type": "progress", "value": request.progress.fractionCompleted])
@@ -201,9 +234,9 @@ func readAudio(into input: AsyncStream<AnalyzerInput>.Continuation, as format: A
     }
 }
 
-func stream(_ locale: Locale, translate: Bool) async throws {
-    let transcriber = try await makeTranscriber(locale)
-    guard await isInstalled(transcriber) else {
+func stream(_ locale: Locale, translate: Bool, phrases: [String]) async throws {
+    let transcriber = try await Transcriber(locale)
+    guard await transcriber.isInstalled else {
         throw EngineError("The speech model for \(locale.identifier) is not downloaded yet.")
     }
     var translator: TranslationSession?
@@ -220,16 +253,16 @@ func stream(_ locale: Locale, translate: Bool) async throws {
         default: throw EngineError("On-device translation from \(locale.identifier) to English is not supported.")
         }
     }
-    guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+    guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module]) else {
         throw EngineError("No compatible audio format for \(locale.identifier).")
     }
 
     let (audio, input) = AsyncStream.makeStream(of: AnalyzerInput.self)
     readAudio(into: input, as: format)
 
-    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    let analyzer = SpeechAnalyzer(modules: [transcriber.module])
     let context = AnalysisContext()
-    context.contextualStrings[.general] = vocabulary
+    context.contextualStrings[.general] = vocabulary + phrases
     try await analyzer.setContext(context)
     try await analyzer.prepareToAnalyze(in: format)
     emit(["type": "ready"])
@@ -240,12 +273,11 @@ func stream(_ locale: Locale, translate: Bool) async throws {
     }
 
     var translationError: Error?
-    for try await result in transcriber.results {
-        let text = String(result.text.characters)
-        guard result.isFinal else {
+    try await transcriber.forEachResult { text, isFinal in
+        guard isFinal else {
             emit(["type": "partial", "text": text])
             await preview?.update(text)
-            continue
+            return
         }
         await preview?.finishSentence()
         var event = ["type": "final", "text": text]
@@ -266,14 +298,18 @@ signal(SIGPIPE, SIG_DFL)
 let arguments = CommandLine.arguments
 do {
     guard let flag = arguments.firstIndex(of: "--locale"), flag + 1 < arguments.count else {
-        throw EngineError("Usage: voice-engine status|install|install-translation|stream --locale <id> [--translate]")
+        throw EngineError("Usage: voice-engine status|install|install-translation|stream --locale <id> [--translate] [--phrases <text>]")
     }
     let locale = Locale(identifier: arguments[flag + 1])
     switch arguments[1] {
     case "status": await status(locale)
     case "install": try await install(locale)
     case "install-translation": installTranslation(locale)
-    case "stream": try await stream(locale, translate: arguments.contains("--translate"))
+    case "stream":
+        let phrases = arguments.firstIndex(of: "--phrases").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
+        try await stream(
+            locale, translate: arguments.contains("--translate"),
+            phrases: phrases?.split(separator: "\n").map(String.init) ?? [])
     default: throw EngineError("Unknown command \(arguments[1]).")
     }
 } catch {

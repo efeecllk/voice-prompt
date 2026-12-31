@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useAppStore } from '../../stores/appStore';
 import { Row, Section, Toggle } from '../ui';
+import { t } from '../../i18n';
 
 interface Terminal {
   id: string;
@@ -27,28 +28,28 @@ export default function TerminalSection() {
   }, []);
 
   return (
-    <Section title="Terminal">
-      <Row title="Send results to" hint="Used when results are sent automatically">
+    <Section title={t('terminal.title')}>
+      <Row title={t('terminal.target')} hint={t('terminal.targetHint')}>
         <select
-          aria-label="Terminal"
+          aria-label={t('terminal.title')}
           value={targetTerminal}
           onChange={(e) => setTargetTerminal(e.target.value)}
           className="h-7 max-w-[130px] flex-none rounded-lg bg-ink/[0.07] px-2 text-label font-medium"
         >
-          <option value="">None</option>
-          {terminals.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.running ? t.name : `${t.name} (closed)`}
+          <option value="">{t('common.none')}</option>
+          {terminals.map((terminal) => (
+            <option key={terminal.id} value={terminal.id}>
+              {terminal.running ? terminal.name : t('terminal.closed', { terminal: terminal.name })}
             </option>
           ))}
         </select>
       </Row>
-      <Row title="Send automatically" hint={typeAtCursor ? 'Only when Type at the cursor is off' : 'Paste every result into the terminal'}>
-        <Toggle label="Send automatically" checked={autoPaste} onChange={setAutoPaste} />
+      <Row title={t('terminal.auto')} hint={t(typeAtCursor ? 'terminal.autoOffHint' : 'terminal.autoHint')}>
+        <Toggle label={t('terminal.auto')} checked={autoPaste} onChange={setAutoPaste} />
       </Row>
       {autoPaste && (
-        <Row title="Press Enter after pasting" hint="Runs the text without letting you check it first">
-          <Toggle label="Press Enter after pasting" checked={autoSubmit} onChange={setAutoSubmit} />
+        <Row title={t('terminal.enter')} hint={t('terminal.enterHint')}>
+          <Toggle label={t('terminal.enter')} checked={autoSubmit} onChange={setAutoSubmit} />
         </Row>
       )}
     </Section>

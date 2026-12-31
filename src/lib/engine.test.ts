@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseRoute, localeFor, NO_ENGINE, upgradeSettings, type RouteInput } from './engine.ts';
+import { readFileSync } from 'node:fs';
+import { chooseRoute, NO_ENGINE, upgradeSettings, type RouteInput } from './engine.ts';
+
+const advice = JSON.parse(readFileSync(new URL('../i18n/ui/en.json', import.meta.url), 'utf8'));
 
 const ready: RouteInput = {
   engine: 'local',
@@ -12,12 +15,6 @@ const ready: RouteInput = {
   status: { supported: true, installed: true, translation: 'installed' },
 };
 const route = (change: Partial<RouteInput>) => chooseRoute({ ...ready, ...change });
-
-test('localeFor adds a region and resolves auto from the system', () => {
-  assert.equal(localeFor('tr', 'en-GB'), 'tr-TR');
-  assert.equal(localeFor('auto', 'en-GB'), 'en-GB');
-  assert.equal(localeFor('auto', 'tr'), 'tr-TR');
-});
 
 test('local engine is used when it can do the job', () => {
   assert.deepEqual(route({}), { via: 'local', translate: false, rewrite: false });
@@ -34,7 +31,7 @@ test('on-device speech never goes to the cloud on its own, even with a key', () 
   ]) {
     for (const hasKey of [true, false]) {
       const chosen = route({ ...change, hasSpeechKey: hasKey, hasTextKey: hasKey });
-      assert.ok(chosen.via === 'none' && /Settings|Open Voice Prompt/.test(chosen.reason));
+      assert.ok(chosen.via === 'none' && advice[chosen.reason].match(/Settings|Open Voice Prompt/));
     }
   }
 });
@@ -51,7 +48,7 @@ test('the cloud engine needs a speech key, and a text key only when it rewrites'
     { ...cloud, outputPrompt: 'ralph-wiggum' },
   ]) {
     const chosen = route(change);
-    assert.ok(chosen.via === 'none' && /Settings/.test(chosen.reason));
+    assert.ok(chosen.via === 'none' && advice[chosen.reason].match(/Settings/));
   }
 });
 

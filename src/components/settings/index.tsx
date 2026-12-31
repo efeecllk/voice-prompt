@@ -7,6 +7,7 @@ import GeneralSection from './GeneralSection';
 import TerminalSection from './TerminalSection';
 import AdvancedSection from './AdvancedSection';
 import PromptLibrary, { LibraryKind } from './PromptLibrary';
+import { t } from '../../i18n';
 
 interface SettingsProps {
   showKey: boolean;
@@ -22,7 +23,7 @@ export default function Settings({ showKey, onBack, onCommandsClick }: SettingsP
 
   return (
     <div className="flex h-full flex-col">
-      <ViewHeader title="Settings" onBack={onBack} />
+      <ViewHeader title={t('common.settings')} onBack={onBack} />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
         <EngineSection />
         <CloudSection focusKey={showKey} />

@@ -1,54 +1,53 @@
-import { SUPPORTED_LANGUAGES, useAppStore } from '../../stores/appStore';
+import { useAppStore } from '../../stores/appStore';
 import LanguageSelect from '../LanguageSelect';
 import { useEngineInstall } from '../useEngineInstall';
 import { Button, ErrorText, Row, Section, Segmented } from '../ui';
+import { languageName, percent, t } from '../../i18n';
 
-const Installed = () => <span className="text-label font-medium text-good">Installed</span>;
+const Installed = () => <span className="text-label font-medium text-good">{t('common.installed')}</span>;
 
 export default function EngineSection() {
   const { engine, setEngine, engineStatus, sourceLanguage, isRecording, isProcessing } = useAppStore();
   const { progress, translationPending, error, install, installTranslation } = useEngineInstall();
-  const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
+  const language = languageName(sourceLanguage);
 
   let model;
   if (!engineStatus) {
-    model = <Row title="Speech model" hint="Checking…" />;
+    model = <Row title={t('engine.model')} hint={t('common.checking')} />;
   } else if (!engineStatus.supported) {
-    model = <Row title="Speech model" hint={`${language} isn't available on this computer. On-device speech needs macOS 26 or later.`} />;
+    model = <Row title={t('engine.model')} hint={t('engine.unavailable', { language })} />;
   } else if (engineStatus.installed) {
-    model = <Row title={`${language} speech model`} hint="Works offline"><Installed /></Row>;
+    model = <Row title={`${t('engine.model')}: ${language}`} hint={t('common.worksOffline')}><Installed /></Row>;
   } else {
     model = (
-      <Row title={`${language} speech model`} hint={progress === null ? 'Not downloaded yet' : `Downloading, ${Math.round(progress * 100)}% done`}>
+      <Row title={`${t('engine.model')}: ${language}`} hint={progress === null ? t('common.notDownloaded') : t('common.downloading', { percent: percent(progress) })}>
         {progress === null ? (
-          <Button variant="primary" onClick={install}>Download</Button>
+          <Button variant="primary" onClick={install}>{t('common.download')}</Button>
         ) : (
-          <progress aria-label="Speech model download" value={progress} className="h-1.5 w-20 accent-ink" />
+          <progress aria-label={t('panel.modelDownload')} value={progress} className="h-1.5 w-20 accent-ink" />
         )}
       </Row>
     );
   }
 
   return (
-    <Section title="Speech engine">
+    <Section title={t('engine.title')}>
       <div className="p-2">
         <Segmented
-          label="Speech engine"
+          label={t('engine.title')}
           value={engine}
           onChange={setEngine}
           disabled={isRecording || isProcessing}
           options={[
-            { value: 'local', label: 'On-device' },
-            { value: 'cloud', label: 'Cloud' },
+            { value: 'local', label: t('engine.device') },
+            { value: 'cloud', label: t('engine.cloud') },
           ]}
         />
         <p className="px-1 pt-2 text-label text-muted">
-          {engine === 'local'
-            ? 'Free and private. Your voice stays on this computer, and words appear as you speak.'
-            : 'Uses your API key. Your voice is sent to the service you pick, and the text appears when you stop.'}
+          {t(engine === 'local' ? 'engine.deviceHint' : 'engine.cloudHint')}
         </p>
       </div>
-      <Row title="Spoken language">
+      <Row title={t('language.spoken')}>
         <LanguageSelect />
       </Row>
       {engine === 'local' && (
@@ -57,18 +56,18 @@ export default function EngineSection() {
           {error && <ErrorText>{error}</ErrorText>}
           {engineStatus?.supported && (
             <Row
-              title="Translation to English"
+              title={t('engine.translation')}
               hint={
                 {
-                  installed: 'Works offline',
-                  supported: translationPending ? 'Downloading, this can take a few minutes' : 'Not downloaded yet',
-                  unsupported: `Not available for ${language}`,
+                  installed: t('common.worksOffline'),
+                  supported: t(translationPending ? 'common.downloadingSlow' : 'common.notDownloaded'),
+                  unsupported: t('engine.noTranslation', { language }),
                 }[engineStatus.translation]
               }
             >
               {engineStatus.translation === 'installed' && <Installed />}
               {engineStatus.translation === 'supported' && !translationPending && (
-                <Button variant="primary" onClick={installTranslation}>Download</Button>
+                <Button variant="primary" onClick={installTranslation}>{t('common.download')}</Button>
               )}
             </Row>
           )}

@@ -1,42 +1,47 @@
 import { useAppStore } from '../../stores/appStore';
-import { VOICE_COMMANDS } from '../../lib/voiceCommands';
+import { phrasesFor, VOICE_COMMANDS } from '../../lib/voiceCommands';
 import { useAccessibility } from '../hooks';
 import { Button, Row, Section, Toggle } from '../ui';
+import { t } from '../../i18n';
+import { voiceSetup } from '../../i18n/voice';
 
 export default function TypingSection({ onCommandsClick }: { onCommandsClick: () => void }) {
-  const { typeAtCursor, setTypeAtCursor, pasteWhenDone, setPasteWhenDone, voiceCommands, setVoiceCommands } = useAppStore();
+  const settings = useAppStore();
+  const { typeAtCursor, setTypeAtCursor, pasteWhenDone, setPasteWhenDone, voiceCommands, setVoiceCommands } = settings;
+  const setup = voiceSetup(settings);
+  const example = VOICE_COMMANDS.find(({ command }) => phrasesFor(command, setup).length > 0);
   const accessibility = useAccessibility();
 
   return (
-    <Section title="Typing">
-      <Row title="Type at the cursor" hint="Puts your words into whichever app you're using">
-        <Toggle label="Type at the cursor" checked={typeAtCursor} onChange={setTypeAtCursor} />
+    <Section title={t('typing.title')}>
+      <Row title={t('typing.cursor')} hint={t('typing.cursorHint')}>
+        <Toggle label={t('typing.cursor')} checked={typeAtCursor} onChange={setTypeAtCursor} />
       </Row>
       {typeAtCursor && (
-        <Row title="Paste when I finish" hint="Copies the full text, then pastes it wherever your cursor is. Off: types while you speak">
-          <Toggle label="Paste when I finish" checked={pasteWhenDone} onChange={setPasteWhenDone} />
+        <Row title={t('typing.paste')} hint={t('typing.pasteHint')}>
+          <Toggle label={t('typing.paste')} checked={pasteWhenDone} onChange={setPasteWhenDone} />
         </Row>
       )}
       <Row
-        title="Accessibility permission"
-        hint={accessibility.granted ? 'Voice Prompt can type for you' : 'macOS blocks typing until you allow this'}
+        title={t('typing.accessibility')}
+        hint={t(accessibility.granted ? 'typing.granted' : 'typing.blocked')}
       >
         {accessibility.granted ? (
-          <span className="text-label font-medium text-good">Allowed</span>
+          <span className="text-label font-medium text-good">{t('common.allowed')}</span>
         ) : (
-          <Button variant="primary" onClick={accessibility.request}>Allow</Button>
+          <Button variant="primary" onClick={accessibility.request}>{t('common.allow')}</Button>
         )}
       </Row>
       <Row
-        title="Voice commands"
+        title={t('commands.title')}
         hint={
           <>
-            Say “{VOICE_COMMANDS[0].phrases[0]}” to type {VOICE_COMMANDS[0].command}.{' '}
-            <button type="button" onClick={onCommandsClick} className="font-medium text-ink underline underline-offset-2">See all</button>
+            {example && t('typing.commandsHint', { phrase: phrasesFor(example.command, setup)[0], command: example.command })}{' '}
+            <button type="button" onClick={onCommandsClick} className="font-medium text-ink underline underline-offset-2">{t('typing.seeAll')}</button>
           </>
         }
       >
-        <Toggle label="Voice commands" checked={voiceCommands} onChange={setVoiceCommands} />
+        <Toggle label={t('commands.title')} checked={voiceCommands} onChange={setVoiceCommands} />
       </Row>
     </Section>
   );

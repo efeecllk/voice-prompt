@@ -129,9 +129,6 @@
   "src/lib/cloud.ts": {
     "app/no-comments": {
       "count": 6
-    },
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "src/lib/dictationSession.test.ts": {
@@ -146,7 +143,7 @@
   },
   "src/lib/engine.ts": {
     "app/no-comments": {
-      "count": 7
+      "count": 5
     }
   },
   "src/lib/liveText.test.ts": {
@@ -177,11 +174,6 @@
   "src/lib/voiceCommands.test.ts": {
     "app/no-comments": {
       "count": 2
-    }
-  },
-  "src/lib/voiceCommands.ts": {
-    "app/no-comments": {
-      "count": 12
     }
   },
   "src/main.tsx": {

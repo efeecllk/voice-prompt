@@ -1,6 +1,7 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Radio, RadioGroup, Switch } from '@headlessui/react';
 import { BackIcon } from './icons';
+import { t } from '../i18n';
 
 export const isMac = navigator.userAgent.includes('Mac');
 
@@ -17,7 +18,7 @@ export function shortcutKeys(shortcut: string): string[] {
 
 export function Shortcut({ value, className = 'bg-well text-ink' }: { value: string; className?: string }) {
   return (
-    <span className="inline-flex gap-[3px] align-[1px]">
+    <span dir="ltr" className="inline-flex gap-[3px] align-[1px]">
       {shortcutKeys(value).map((key) => (
         <kbd key={key} className={`min-w-[20px] rounded-[5px] px-1.5 text-center font-sans text-label font-medium leading-5 ${className}`}>
           {key}
@@ -30,8 +31,8 @@ export function Shortcut({ value, className = 'bg-well text-ink' }: { value: str
 export function ViewHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
   return (
     <header className="flex h-12 flex-none items-center gap-1 px-2.5">
-      <IconButton label="Back" onClick={onBack}>
-        <BackIcon size={16} />
+      <IconButton label={t('common.back')} onClick={onBack}>
+        <BackIcon size={16} className="rtl:-scale-x-100" />
       </IconButton>
       <h1 className="flex-1 truncate text-title font-semibold">{title}</h1>
       {children}
@@ -105,7 +106,7 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
       aria-label={label}
       className="group relative h-[22px] w-[38px] flex-none rounded-full bg-muted/45 transition-colors data-[checked]:bg-ink"
     >
-      <span className="absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-card shadow-sm transition-transform group-data-[checked]:translate-x-4" />
+      <span className="absolute start-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-card shadow-sm transition-transform group-data-[checked]:translate-x-4 rtl:group-data-[checked]:-translate-x-4" />
     </Switch>
   );
 }
