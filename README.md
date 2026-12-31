@@ -94,18 +94,21 @@ Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. No
 <img width="380" alt="The list of voice commands" src="docs/images/voice-commands.png" />
 </div>
 
-### Two speech engines
+### Three speech engines
 
-| | On-device | Cloud |
-|---|---|---|
-| Works on | macOS 26 or newer | macOS, Windows, Linux |
-| Languages | What Apple offers, about 40 | About 100 |
-| API key | Not needed | Your own key |
-| Your voice | Stays on your Mac | Is sent to OpenAI or Groq |
-| Text appears | While you speak | After you stop |
-| Cost | Free | See [API keys](#api-keys) |
+You pick one when you first open the app, and can change it in Settings. The app marks the one it recommends: Apple's where it works, TinyASR on Windows, Linux and older Macs.
 
-The on-device engine uses the speech models built into macOS. If the model for your language is missing, Voice Prompt offers to download it. It never switches to the cloud on its own.
+| | Apple | TinyASR | Cloud |
+|---|---|---|---|
+| Works on | macOS 26 or newer | macOS, Windows, Linux | macOS, Windows, Linux |
+| Languages | What Apple offers, about 40 | About 70 | About 100 |
+| API key | Not needed | Not needed | Your own key |
+| Your voice | Stays on your Mac | Stays on your computer | Is sent to OpenAI or Groq |
+| Text appears | While you speak | While you speak | After you stop |
+| Translates to English | Yes | On macOS 26 or newer | Yes |
+| Cost | Free | Free | See [API keys](#api-keys) |
+
+The Apple engine uses the speech models built into macOS. [TinyASR](https://github.com/dkaraush/tinyasr) is an open-source engine by Telegram (Apache 2.0), with a model of 30 to 40 MB per language group. If the model for your language is missing, Voice Prompt offers to download it. Neither switches to the cloud on its own.
 
 Translating on-device needs Apple's language pack. Voice Prompt offers the download during setup and in Settings; it is a few hundred megabytes and only needed once.
 
@@ -185,7 +188,7 @@ Keys are stored in the app's settings file on your computer, and each one is onl
 
 ## Supported languages
 
-**Spoken:** about 100 languages, listed with regional variants under the language name in the app. The cloud engine takes all of them, though the service may do poorly in the smaller ones. On-device offers the ones Apple has a speech model for. Translating to English on-device needs Apple's translation model as well, which some of them lack (Greek and Czech, for example). The app says so and offers the cloud or plain dictation.
+**Spoken:** about 100 languages, listed with regional variants under the language name in the app. The cloud engine takes all of them, though the service may do poorly in the smaller ones. The Apple engine offers the ones Apple has a speech model for, TinyASR its own. Translating to English on-device needs Apple's translation model as well, which some of them lack (Greek and Czech, for example). The app says so and offers the cloud or plain dictation.
 
 **Interface:** 82 languages and variants, right-to-left ones included. It follows your system, or choose one under **Settings → App language**.
 
@@ -227,7 +230,7 @@ pnpm tauri build    # production build
 
 **There is no punctuation.** Apple's recogniser does not add any for some languages, Turkish included. Claude understands it fine without.
 
-**On-device is not available.** It needs macOS 26 or newer and a language Apple supports. Use the cloud engine otherwise.
+**The Apple engine is not available.** It needs macOS 26 or newer and a language Apple supports. Use TinyASR or the cloud engine otherwise.
 
 **No sound is recorded.** Check the microphone permission: System Settings → Privacy & Security → Microphone on macOS, Settings → Privacy → Microphone on Windows. On Linux, check the default input device.
 
