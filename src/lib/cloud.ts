@@ -8,6 +8,8 @@ export interface Account {
 }
 
 const MAX_TOKENS = 4000;
+const ANSWER_MS = 60_000;
+const SLOW_UPLOAD_BYTES_PER_MS = 100;
 
 function headers({ provider, apiKey }: Account): Record<string, string> {
   if (provider !== 'anthropic') return { Authorization: `Bearer ${apiKey}` };
@@ -26,17 +28,29 @@ class ServiceError extends Error {
 
 async function post(account: Account, path: string, body: FormData | object) {
   const form = body instanceof FormData;
-  const response = await fetch(`${PROVIDERS[account.provider].baseUrl}${path}`, {
-    method: 'POST',
-    headers: { ...headers(account), ...(form ? {} : { 'Content-Type': 'application/json' }) },
-    body: form ? body : JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const details = Array.isArray(data) ? data[0] : data;
-    throw new ServiceError(details?.error?.message || `${PROVIDERS[account.provider].name} error: ${response.status}`, response.status);
+  const file = form ? body.get('file') : null;
+  const uploadMs = file instanceof Blob ? file.size / SLOW_UPLOAD_BYTES_PER_MS : 0;
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), ANSWER_MS + uploadMs);
+  try {
+    const response = await fetch(`${PROVIDERS[account.provider].baseUrl}${path}`, {
+      method: 'POST',
+      headers: { ...headers(account), ...(form ? {} : { 'Content-Type': 'application/json' }) },
+      body: form ? body : JSON.stringify(body),
+      signal: timeout.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    timeout.signal.throwIfAborted();
+    if (!response.ok) {
+      const details = Array.isArray(data) ? data[0] : data;
+      throw new ServiceError(details?.error?.message || `${PROVIDERS[account.provider].name} error: ${response.status}`, response.status);
+    }
+    return data;
+  } catch (err) {
+    throw timeout.signal.aborted ? new Error('The service did not answer in time.') : err;
+  } finally {
+    clearTimeout(timer);
   }
-  return data;
 }
 
 async function chat(account: Account, systemPrompt: string, userContent: string): Promise<string> {

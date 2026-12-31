@@ -1,12 +1,15 @@
 import { useAppStore } from '../stores/appStore';
 import { VOICE_COMMANDS } from '../lib/voiceCommands';
-import { useAccessibility, useTemplate } from './hooks';
+import { RETRY_RECORDING_EVENT } from '../hooks/useDictation';
+import { useAccessibility, useRoute, useTemplate } from './hooks';
 import DictationPanel from './DictationPanel';
 import ResultCard from './ResultCard';
 import History from './History';
 import { AppLogoIcon, ChevronIcon, SettingsIcon } from './icons';
 import { Button, ErrorText, IconButton, Notice, Segmented } from './ui';
 import { t } from '../i18n';
+
+const retryRecording = () => window.dispatchEvent(new Event(RETRY_RECORDING_EVENT));
 
 interface MainViewProps {
   onSettingsClick: () => void;
@@ -17,10 +20,12 @@ interface MainViewProps {
 export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }: MainViewProps) {
   const {
     mode, setMode, isRecording, isProcessing, currentTurkish, currentEnglish, error, typeAtCursor,
-    setOutputPrompt,
+    setOutputPrompt, failedRecording,
   } = useAppStore();
   const accessibility = useAccessibility();
   const template = useTemplate();
+  const route = useRoute();
+  const canRetry = failedRecording && route.via === 'cloud';
 
   return (
     <div className="flex h-full flex-col">
@@ -56,7 +61,9 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
         )}
 
         <div className="-mx-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-3">
-          {error && <ErrorText>{error}</ErrorText>}
+          {error && (
+            <ErrorText action={canRetry && <Button onClick={retryRecording}>{t('common.tryAgain')}</Button>}>{error}</ErrorText>
+          )}
 
           {typeAtCursor && !accessibility.granted && (
             <Notice action={<Button onClick={accessibility.request}>{t('common.allow')}</Button>}>

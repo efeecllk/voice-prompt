@@ -3,6 +3,7 @@ import { t, type MessageKey } from '.';
 const KNOWN: [RegExp, MessageKey][] = [
   [/^No (audio recorded|sound was captured)/, 'error.noSound'],
   [/^Speech recognition did not finish/, 'error.notFinished'],
+  [/^The service did not answer in time\.$/, 'error.noAnswer'],
   [/^Already (dictating|recording)/, 'error.busy'],
   [/^The speech engine stopped unexpectedly/, 'error.engineStopped'],
   [/^The download stopped unexpectedly/, 'error.downloadStopped'],
