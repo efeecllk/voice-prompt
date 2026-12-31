@@ -1,6 +1,6 @@
 # Voice Prompt
 
-Talk, and your words appear at the cursor in whatever app you are using. Voice Prompt lives in the menu bar, runs speech recognition on your Mac without an API key, and turns spoken phrases into Claude Code commands.
+Speak your own language, and an English prompt appears at the cursor in whatever app you are using. Voice Prompt lives in the menu bar, runs speech recognition on your Mac without an API key, and turns spoken phrases into Claude Code commands.
 
 <div align="center">
 <a href="docs/demo.mp4"><img width="820" alt="Speaking Turkish while English is typed into Claude Code, a spoken phrase becoming a command, and a past result inserted into a message" src="docs/images/demo.gif" /></a>
@@ -99,6 +99,7 @@ Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. No
 | | On-device | Cloud |
 |---|---|---|
 | Works on | macOS 26 or newer | macOS, Windows, Linux |
+| Languages | What Apple offers, about 40 | About 100 |
 | API key | Not needed | Your own key |
 | Your voice | Stays on your Mac | Is sent to OpenAI or Groq |
 | Text appears | While you speak | After you stop |
@@ -117,13 +118,20 @@ Start with one of these phrases and it becomes the command:
 | Say | Get |
 |---|---|
 | "by the way, why is this called twice" | `/btw why is this called twice` |
+| "计划模式 重新设计登录页面" | `/plan 重新设计登录页面` |
 | "plan modu giriş sayfasını yeniden tasarla" | `/plan giriş sayfasını yeniden tasarla` |
-| "hedef koy bütün testler geçsin" | `/goal bütün testler geçsin` |
+| "muestra el uso" | `/usage` |
 | "ultra think find the race condition" | `ultrathink find the race condition` |
 | "kod incelemesi yap" / "code review" | `/code-review` |
 | "bağlamı sıkıştır" / "compact the conversation" | `/compact` |
 
-There are 20 commands with Turkish and English phrases. The full list is in the app under **Voice commands**, where you can also turn them off. You can say "slash" and the command name too.
+There are 20 commands, with phrases in 83 languages and variants. Those of the language you speak and the English ones work side by side. You can say "slash" and the command name too.
+
+Open **Voice commands** in the app to make them yours:
+
+- **Phrases in** sets their language apart from the one you speak: speak Turkish and give commands in English, for example.
+- Select a command to add your own phrase, or to remove one you do not want.
+- **Say it** records the phrase and keeps what the recogniser heard. That helps when it keeps mishearing you.
 
 Phrases count only at the start of what you say. Commands that take no text need to be the only thing you say, so ordinary sentences are left alone.
 
@@ -177,21 +185,11 @@ Keys are stored in the app's settings file on your computer, and each one is onl
 
 ## Supported languages
 
-On-device availability depends on what Apple offers for your version of macOS. The cloud engine supports all of these.
+**Spoken:** about 100 languages, listed with regional variants under the language name in the app. The cloud engine takes all of them, though the service may do poorly in the smaller ones. On-device offers the ones Apple has a speech model for. Translating to English on-device needs Apple's translation model as well, which some of them lack (Greek and Czech, for example). The app says so and offers the cloud or plain dictation.
 
-| Language | Code | Language | Code |
-|----------|------|----------|------|
-| Auto-detect (cloud only) | auto | Korean | ko |
-| Turkish | tr | Chinese | zh |
-| English | en | Arabic | ar |
-| Spanish | es | Hindi | hi |
-| French | fr | Dutch | nl |
-| German | de | Polish | pl |
-| Italian | it | Swedish | sv |
-| Portuguese | pt | Danish | da |
-| Russian | ru | Norwegian | no |
-| Japanese | ja | Finnish | fi |
-| Greek | el | | |
+**Interface:** 82 languages and variants, right-to-left ones included. It follows your system, or choose one under **Settings → App language**.
+
+The interface texts and command phrases were written by AI and no native speaker has reviewed them yet. Corrections are welcome: each language is one file in [`src/i18n/ui`](src/i18n/ui) and one in [`src/i18n/voice`](src/i18n/voice).
 
 ---
 

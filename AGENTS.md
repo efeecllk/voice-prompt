@@ -47,7 +47,10 @@ Use pnpm, never npm.
 - `src/lib/providers.ts`: the AI services, their models and key pages
 - `src/lib/cloud.ts`: transcription and chat calls to those services
 - `src/hooks/useDictation.ts`: runs a dictation; its logic is in `src/lib/dictationSession.ts`
-- `src/lib/voiceCommands.ts`: spoken phrases and the commands they become
+- `src/lib/voiceCommands.ts`: the voice commands and how a phrase is matched
+- `src/lib/languages.ts`: the languages people can speak
+- `src/i18n/ui/<code>.json`, `src/i18n/voice/<code>.json`: interface texts and command phrases.
+  `en.json` is the source: a new key goes into every language, and `packs.test.ts` checks it
 - `src-tauri/engine/main.swift`: speech engine sidecar, compiled by `build.rs`
 - `src-tauri/src/dictation.rs`, `recorder.rs`, `typing.rs`: sidecar, microphone, typing
 - `src-tauri/src/lib.rs`: tray, window placement, the `TERMINALS` table, and
