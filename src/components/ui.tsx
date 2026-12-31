@@ -150,10 +150,11 @@ export function Notice({ children, action }: { children: ReactNode; action?: Rea
   );
 }
 
-export function ErrorText({ children }: { children: ReactNode }) {
+export function ErrorText({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2.5 text-label text-danger">
-      {children}
-    </p>
+    <div className="flex items-center gap-3 rounded-xl bg-danger/10 px-3 py-2.5 text-label">
+      <p role="alert" className="min-w-0 flex-1 text-danger [overflow-wrap:anywhere]">{children}</p>
+      {action}
+    </div>
   );
 }
