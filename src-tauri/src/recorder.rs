@@ -7,12 +7,14 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{FromSample, SampleFormat, SizedSample};
+use cpal::{ErrorKind, FromSample, SampleFormat, SizedSample};
 use tauri::{AppHandle, Emitter};
 
 use crate::audio::{pcm16, LevelMeter, Resampler};
 
 const OUTPUT_RATE: u32 = 16_000;
+
+const MICROPHONE_LOST: &str = "The microphone stopped or was disconnected.";
 
 type Samples = Arc<Mutex<Vec<f32>>>;
 
@@ -42,16 +44,25 @@ pub async fn start_recording(app: AppHandle, state: tauri::State<'_, Recording>)
 #[tauri::command]
 pub async fn stop_recording(state: tauri::State<'_, Recording>) -> Result<tauri::ipc::Response, String> {
     let (capture, samples) = state.0.lock().unwrap().take().ok_or("Not recording")?;
-    capture.finish()?;
+    let ended = capture.finish();
     let samples = samples.lock().unwrap();
-    Ok(tauri::ipc::Response::new(encode_wav(&samples, OUTPUT_RATE)))
+    recorded(ended, &samples).map(tauri::ipc::Response::new)
 }
 
-// What the capture thread receives. Stop travels the same channel as the audio, so
-// everything captured before it is still processed.
+// What was said before the microphone went away is still worth transcribing
+fn recorded(ended: Result<(), String>, samples: &[f32]) -> Result<Vec<u8>, String> {
+    match ended {
+        Err(message) if message != MICROPHONE_LOST => Err(message),
+        _ => Ok(encode_wav(samples, OUTPUT_RATE)),
+    }
+}
+
+// What the capture thread receives. Stop and Lost travel the same channel as the audio, so
+// everything captured before them is still processed.
 pub enum Audio {
     Samples(Vec<f32>),
     Stop,
+    Lost,
 }
 
 // A running microphone stream. cpal streams are not Send on every platform, so each
@@ -95,7 +106,7 @@ fn run(
     sink: Sender<Audio>,
     incoming: Receiver<Audio>,
     ready: Sender<Result<(), String>>,
-    mut write: impl FnMut(&[f32]) -> bool,
+    write: impl FnMut(&[f32]) -> bool,
 ) -> Result<(), String> {
     let (stream, rate) = match open_stream(sink) {
         Ok(opened) => opened,
@@ -106,6 +117,19 @@ fn run(
     };
     let _ = ready.send(Ok(()));
 
+    let show_level = |level| {
+        let _ = app.emit("mic-level", level);
+    };
+    process_audio(incoming, rate, || drop(stream), show_level, write)
+}
+
+fn process_audio(
+    incoming: Receiver<Audio>,
+    rate: u32,
+    close_stream: impl FnOnce(),
+    mut show_level: impl FnMut(f32),
+    mut write: impl FnMut(&[f32]) -> bool,
+) -> Result<(), String> {
     let mut resampler = Resampler::new(rate, OUTPUT_RATE);
     let mut meter = LevelMeter::default();
     let mut empty = true;
@@ -114,18 +138,26 @@ fn run(
         empty &= samples.is_empty();
         silent &= samples.iter().all(|s| *s == 0.0);
         let chunk = resampler.push(&samples);
-        meter.push(&chunk, |level| {
-            let _ = app.emit("mic-level", level);
-        });
+        meter.push(&chunk, &mut show_level);
         write(&chunk)
     };
 
-    while let Ok(Audio::Samples(samples)) = incoming.recv() {
-        if !process(samples) {
-            return Ok(());
+    let mut lost = false;
+    while let Ok(message) = incoming.recv() {
+        match message {
+            Audio::Samples(samples) => {
+                if !process(samples) {
+                    return Ok(());
+                }
+            }
+            Audio::Lost => {
+                lost = true;
+                break;
+            }
+            Audio::Stop => break,
         }
     }
-    drop(stream);
+    close_stream();
     // The device may have delivered one more buffer before it closed
     for message in incoming.try_iter() {
         if let Audio::Samples(samples) = message {
@@ -139,6 +171,9 @@ fn run(
     // macOS delivers pure silence instead of an error when microphone access is off
     if silent {
         return Err("No sound was captured. Check that Voice Prompt is allowed under System Settings → Privacy & Security → Microphone.".into());
+    }
+    if lost {
+        return Err(MICROPHONE_LOST.into());
     }
     Ok(())
 }
@@ -169,6 +204,7 @@ where
     f32: FromSample<T>,
 {
     let channels = config.channels as usize;
+    let lost = sink.clone();
     device
         .build_input_stream(
             config,
@@ -176,10 +212,22 @@ where
                 let samples = data.iter().step_by(channels).map(|s| s.to_sample::<f32>()).collect();
                 let _ = sink.send(Audio::Samples(samples));
             },
-            |err| eprintln!("Recording stream error: {err}"),
+            move |err| {
+                eprintln!("Recording stream error: {err}");
+                if ends_stream(err.kind()) {
+                    let _ = lost.send(Audio::Lost);
+                }
+            },
             None,
         )
         .map_err(|e| e.to_string())
+}
+
+// Most stream errors are glitches the recording survives. StreamInvalidated means a stopped
+// stream on macOS, but on Windows also that another microphone became the default while this
+// one still records.
+fn ends_stream(kind: ErrorKind) -> bool {
+    kind == ErrorKind::DeviceNotAvailable || (cfg!(target_os = "macos") && kind == ErrorKind::StreamInvalidated)
 }
 
 // 16-bit PCM mono WAV
@@ -215,5 +263,49 @@ mod tests {
         assert_eq!(u16::from_le_bytes(wav[22..24].try_into().unwrap()), 1);
         assert_eq!(i16::from_le_bytes(wav[46..48].try_into().unwrap()), i16::MAX);
         assert_eq!(i16::from_le_bytes(wav[48..50].try_into().unwrap()), -i16::MAX);
+    }
+
+    // Runs a capture at the output rate and returns how it ended and what it passed on
+    fn capture(messages: Vec<Audio>) -> (Result<(), String>, Vec<f32>) {
+        let (audio, incoming) = mpsc::channel();
+        for message in messages {
+            audio.send(message).unwrap();
+        }
+        let mut heard = Vec::new();
+        let ended = process_audio(incoming, OUTPUT_RATE, || {}, |_| {}, |chunk| {
+            heard.extend_from_slice(chunk);
+            true
+        });
+        (ended, heard)
+    }
+
+    #[test]
+    fn a_lost_microphone_ends_the_capture_and_keeps_the_audio() {
+        let speech = vec![0.5; 1600];
+        let (_, whole) = capture(vec![Audio::Samples(speech.clone()), Audio::Stop]);
+        let (ended, heard) = capture(vec![Audio::Samples(speech), Audio::Lost, Audio::Stop]);
+
+        assert_eq!(ended, Err(MICROPHONE_LOST.to_string()));
+        assert!(!heard.is_empty());
+        assert_eq!(heard, whole);
+        assert_eq!(recorded(ended, &heard).unwrap().len(), 44 + heard.len() * 2);
+    }
+
+    #[test]
+    fn a_capture_without_sound_has_nothing_to_return() {
+        let (ended, heard) = capture(vec![Audio::Lost, Audio::Stop]);
+        assert!(recorded(ended, &heard).unwrap_err().starts_with("No audio recorded"));
+
+        let (ended, heard) = capture(vec![Audio::Samples(vec![0.0; 1600]), Audio::Stop]);
+        assert!(recorded(ended, &heard).unwrap_err().starts_with("No sound was captured"));
+    }
+
+    #[test]
+    fn glitches_and_a_rerouted_stream_do_not_end_the_capture() {
+        assert!(ends_stream(ErrorKind::DeviceNotAvailable));
+        assert_eq!(ends_stream(ErrorKind::StreamInvalidated), cfg!(target_os = "macos"));
+        for kind in [ErrorKind::DeviceChanged, ErrorKind::Xrun, ErrorKind::RealtimeDenied] {
+            assert!(!ends_stream(kind), "{kind:?}");
+        }
     }
 }
