@@ -248,6 +248,7 @@
   "error.noOtherApp": "нема друга апликација на која може да се премине. Текстот е копиран.",
   "error.noSound": "Не е снимен звук. Проверете дали Voice Prompt е дозволен во System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Препознавањето говор не заврши.",
+  "error.noAnswer": "Услугата не одговори навреме.",
   "error.busy": "Диктирањето е веќе во тек. Почекајте малку и обидете се повторно.",
   "error.engineStopped": "Препознавањето говор неочекувано запре.",
   "error.downloadStopped": "Преземањето неочекувано запре.",

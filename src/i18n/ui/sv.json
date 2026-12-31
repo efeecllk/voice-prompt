@@ -248,6 +248,7 @@
   "error.noOtherApp": "Det fanns ingen annan app att gå till. Texten kopierades.",
   "error.noSound": "Inget ljud togs upp. Kontrollera att Voice Prompt är tillåten i Systeminställningar > Integritet och säkerhet > Mikrofon.",
   "error.notFinished": "Taligenkänningen slutfördes inte.",
+  "error.noAnswer": "Tjänsten svarade inte i tid.",
   "error.busy": "Diktering pågår redan. Vänta en stund och försök igen.",
   "error.engineStopped": "Talmotorn stoppades oväntat.",
   "error.downloadStopped": "Hämtningen stoppades oväntat.",

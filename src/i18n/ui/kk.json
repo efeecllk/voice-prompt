@@ -248,6 +248,7 @@
   "error.noOtherApp": "ауысатын басқа қолданба болмады. Мәтін көшірілді.",
   "error.noSound": "Дыбыс жазылмады. System Settings > Privacy & Security > Microphone бөлімінде Voice Prompt қолданбасына рұқсат берілгенін тексеріңіз.",
   "error.notFinished": "Сөйлеуді тану аяқталмады.",
+  "error.noAnswer": "Қызмет уақытында жауап бермеді.",
   "error.busy": "Дауыспен теру жүріп жатыр. Сәл күтіп, қайталап көріңіз.",
   "error.engineStopped": "Сөйлеуді тану жүйесі кенет тоқтап қалды.",
   "error.downloadStopped": "Жүктеп алу кенет тоқтап қалды.",

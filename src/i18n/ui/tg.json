@@ -248,6 +248,7 @@
   "error.noOtherApp": "барномаи дигаре барои гузариш набуд. Матн нусха бардошта шуд.",
   "error.noSound": "Овоз сабт нашуд. Санҷед, ки дар System Settings > Privacy & Security > Microphone ба Voice Prompt иҷозат дода шудааст.",
   "error.notFinished": "Шинохти нутқ ба анҷом нарасид.",
+  "error.noAnswer": "Хидмат сари вақт ҷавоб надод.",
   "error.busy": "Навишти овозӣ аллакай рафта истодааст. Каме сабр карда, боз кӯшиш кунед.",
   "error.engineStopped": "Шинохти нутқ ногаҳон қатъ шуд.",
   "error.downloadStopped": "Боргирӣ ногаҳон қатъ шуд.",

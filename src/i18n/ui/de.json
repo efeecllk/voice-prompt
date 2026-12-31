@@ -248,6 +248,7 @@
   "error.noOtherApp": "Es gab keine andere App, zu der gewechselt werden konnte. Der Text wurde kopiert.",
   "error.noSound": "Es wurde kein Ton aufgenommen. Prüfe, ob Voice Prompt unter Systemeinstellungen > Datenschutz & Sicherheit > Mikrofon erlaubt ist.",
   "error.notFinished": "Die Spracherkennung wurde nicht abgeschlossen.",
+  "error.noAnswer": "Der Dienst hat nicht rechtzeitig geantwortet.",
   "error.busy": "Es läuft bereits ein Diktat. Warte kurz und versuch es noch einmal.",
   "error.engineStopped": "Die Spracherkennung wurde unerwartet beendet.",
   "error.downloadStopped": "Der Download wurde unerwartet beendet.",

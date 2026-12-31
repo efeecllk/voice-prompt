@@ -248,6 +248,7 @@
   "error.noOtherApp": "doedd dim ap arall i fynd iddo. Copïwyd y testun.",
   "error.noSound": "Ni chlywyd unrhyw sain. Gwiriwch fod Voice Prompt wedi’i ganiatáu yn System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Ni orffennodd yr adnabod lleferydd.",
+  "error.noAnswer": "Wnaeth y gwasanaeth ddim ateb mewn pryd.",
   "error.busy": "Mae arddweud ar waith yn barod. Arhoswch eiliad a rhowch gynnig arall arni.",
   "error.engineStopped": "Stopiodd y peiriant lleferydd yn annisgwyl.",
   "error.downloadStopped": "Stopiodd y lawrlwytho’n annisgwyl.",

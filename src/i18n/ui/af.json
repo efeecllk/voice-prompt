@@ -248,6 +248,7 @@
   "error.noOtherApp": "daar was geen ander app om na toe te gaan nie. Die teks is gekopieer.",
   "error.noSound": "Geen klank is opgeneem nie. Maak seker dat Voice Prompt toegelaat word onder System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Die spraakherkenning is nie voltooi nie.",
+  "error.noAnswer": "Die diens het nie betyds geantwoord nie.",
   "error.busy": "Daar word reeds gedikteer. Wag ’n oomblik en probeer weer.",
   "error.engineStopped": "Die spraakenjin het onverwags gestop.",
   "error.downloadStopped": "Die aflaai het onverwags gestop.",

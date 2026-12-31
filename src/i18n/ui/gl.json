@@ -248,6 +248,7 @@
   "error.noOtherApp": "non había outra app á que ir. O texto copiouse.",
   "error.noSound": "Non se captou ningún son. Comproba que Voice Prompt ten permiso en System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "O recoñecemento de voz non rematou.",
+  "error.noAnswer": "O servizo non respondeu a tempo.",
   "error.busy": "Xa hai un ditado en curso. Agarda un momento e téntao de novo.",
   "error.engineStopped": "O motor de voz detívose de forma inesperada.",
   "error.downloadStopped": "A descarga detívose de forma inesperada.",

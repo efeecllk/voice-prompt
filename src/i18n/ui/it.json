@@ -248,6 +248,7 @@
   "error.noOtherApp": "non c’era un’altra app a cui passare. Il testo è stato copiato.",
   "error.noSound": "Non è stato rilevato alcun suono. Controlla che Voice Prompt sia consentito in Impostazioni di Sistema > Privacy e sicurezza > Microfono.",
   "error.notFinished": "Il riconoscimento vocale non è stato completato.",
+  "error.noAnswer": "Il servizio non ha risposto in tempo.",
   "error.busy": "C’è già una dettatura in corso. Aspetta un momento e riprova.",
   "error.engineStopped": "Il motore vocale si è interrotto in modo imprevisto.",
   "error.downloadStopped": "Il download si è interrotto in modo imprevisto.",

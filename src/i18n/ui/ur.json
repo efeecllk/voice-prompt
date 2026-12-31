@@ -248,6 +248,7 @@
   "error.noOtherApp": "جانے کے لیے کوئی دوسری ایپ کھلی نہیں تھی۔ متن کاپی ہو گیا ہے۔",
   "error.noSound": "کوئی آواز نہیں ملی۔ دیکھیں کہ یہاں Voice Prompt کو اجازت ہے: System Settings > Privacy & Security > Microphone",
   "error.notFinished": "آواز کی پہچان مکمل نہیں ہوئی۔",
+  "error.noAnswer": "سروس نے وقت پر جواب نہیں دیا۔",
   "error.busy": "ڈکٹیشن پہلے ہی چل رہی ہے۔ ذرا رک کر دوبارہ کوشش کریں۔",
   "error.engineStopped": "اسپیچ انجن اچانک بند ہو گیا۔",
   "error.downloadStopped": "ڈاؤن لوڈ اچانک رک گیا۔",

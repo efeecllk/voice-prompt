@@ -248,6 +248,7 @@
   "error.noOtherApp": "ni bilo druge aplikacije, na katero bi preklopili. Besedilo je kopirano.",
   "error.noSound": "Zvok ni bil zajet. Preverite, ali je Voice Prompt dovoljen v: Nastavitve sistema > Zasebnost in varnost > Mikrofon.",
   "error.notFinished": "Prepoznavanje govora se ni dokončalo.",
+  "error.noAnswer": "Storitev ni odgovorila pravočasno.",
   "error.busy": "Narekovanje že poteka. Počakajte trenutek in poskusite znova.",
   "error.engineStopped": "Prepoznavanje govora se je nepričakovano ustavilo.",
   "error.downloadStopped": "Prenos se je nepričakovano ustavil.",

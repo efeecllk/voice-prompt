@@ -233,6 +233,7 @@
   "error.noOtherApp": "tiada app lain untuk dituju. Teks telah disalin.",
   "error.noSound": "Tiada bunyi dirakam. Pastikan Voice Prompt dibenarkan di bawah Seting Sistem > Privasi & Keselamatan > Mikrofon.",
   "error.notFinished": "Pengecaman pertuturan tidak selesai.",
+  "error.noAnswer": "Perkhidmatan tidak menjawab dalam masa yang ditetapkan.",
   "error.busy": "Imlak sedang berjalan. Tunggu sebentar dan cuba lagi.",
   "error.engineStopped": "Enjin pertuturan terhenti tanpa diduga.",
   "error.downloadStopped": "Muat turun terhenti tanpa diduga.",

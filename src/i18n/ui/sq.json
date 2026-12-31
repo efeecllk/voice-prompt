@@ -248,6 +248,7 @@
   "error.noOtherApp": "nuk kishte aplikacion tjetër ku të kalohej. Teksti u kopjua.",
   "error.noSound": "Nuk u kap asnjë tingull. Kontrolloni që Voice Prompt të jetë lejuar te System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Njohja e të folurit nuk përfundoi.",
+  "error.noAnswer": "Shërbimi nuk u përgjigj në kohë.",
   "error.busy": "Një diktim është tashmë në vazhdim. Prisni pak dhe provoni përsëri.",
   "error.engineStopped": "Njohja e të folurit u ndal papritur.",
   "error.downloadStopped": "Shkarkimi u ndal papritur.",

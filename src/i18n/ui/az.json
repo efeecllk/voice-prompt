@@ -248,6 +248,7 @@
   "error.noOtherApp": "keçmək üçün başqa tətbiq yox idi. Mətn kopyalandı.",
   "error.noSound": "Səs alınmadı. System Settings > Privacy & Security > Microphone bölməsində Voice Prompt tətbiqinə icazə verildiyini yoxlayın.",
   "error.notFinished": "Nitqin tanınması başa çatmadı.",
+  "error.noAnswer": "Xidmət vaxtında cavab vermədi.",
   "error.busy": "Diktə artıq gedir. Bir az gözləyib yenidən cəhd edin.",
   "error.engineStopped": "Nitq mühərriki gözlənilmədən dayandı.",
   "error.downloadStopped": "Endirmə gözlənilmədən dayandı.",

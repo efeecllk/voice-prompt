@@ -248,6 +248,7 @@
   "error.noOtherApp": "Det var ingen annen app å gå til. Teksten ble kopiert.",
   "error.noSound": "Ingen lyd ble tatt opp. Sjekk at Voice Prompt er tillatt i Systeminnstillinger > Personvern og sikkerhet > Mikrofon.",
   "error.notFinished": "Talegjenkjenningen ble ikke fullført.",
+  "error.noAnswer": "Tjenesten svarte ikke i tide.",
   "error.busy": "Diktering pågår allerede. Vent litt og prøv igjen.",
   "error.engineStopped": "Talemotoren stoppet uventet.",
   "error.downloadStopped": "Nedlastingen stoppet uventet.",

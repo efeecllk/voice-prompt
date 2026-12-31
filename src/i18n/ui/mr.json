@@ -248,6 +248,7 @@
   "error.noOtherApp": "जाण्यासाठी दुसरे ॲप उघडे नव्हते. मजकूर कॉपी केला आहे.",
   "error.noSound": "आवाज मिळाला नाही. System Settings > Privacy & Security > Microphone मध्ये Voice Prompt ला परवानगी आहे का ते पाहा.",
   "error.notFinished": "बोलणे ओळखण्याचे काम पूर्ण झाले नाही.",
+  "error.noAnswer": "सेवेने वेळेत उत्तर दिले नाही.",
   "error.busy": "डिक्टेशन आधीच सुरू आहे. थोडे थांबा आणि पुन्हा प्रयत्न करा.",
   "error.engineStopped": "स्पीच इंजिन अचानक बंद पडले.",
   "error.downloadStopped": "डाउनलोड अचानक थांबले.",

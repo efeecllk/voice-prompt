@@ -233,6 +233,7 @@
   "error.noOtherApp": "tidak ada app lain yang bisa dituju. Teks sudah disalin.",
   "error.noSound": "Tidak ada suara yang terekam. Pastikan Voice Prompt diizinkan di Pengaturan Sistem > Privasi & Keamanan > Mikrofon.",
   "error.notFinished": "Pengenalan ucapan tidak selesai.",
+  "error.noAnswer": "Layanan tidak menjawab tepat waktu.",
   "error.busy": "Dikte sedang berjalan. Tunggu sebentar, lalu coba lagi.",
   "error.engineStopped": "Mesin ucapan berhenti tiba-tiba.",
   "error.downloadStopped": "Unduhan berhenti tiba-tiba.",

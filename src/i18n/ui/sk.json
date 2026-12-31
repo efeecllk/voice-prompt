@@ -248,6 +248,7 @@
   "error.noOtherApp": "nebola otvorená žiadna iná aplikácia. Text bol skopírovaný.",
   "error.noSound": "Nezachytil sa žiadny zvuk. Skontrolujte, či je Voice Prompt povolený v: Systémové nastavenia > Súkromie a bezpečnosť > Mikrofón.",
   "error.notFinished": "Rozpoznávanie reči sa nedokončilo.",
+  "error.noAnswer": "Služba neodpovedala včas.",
   "error.busy": "Diktovanie už prebieha. Chvíľu počkajte a skúste to znova.",
   "error.engineStopped": "Rozpoznávanie reči sa neočakávane zastavilo.",
   "error.downloadStopped": "Sťahovanie sa neočakávane zastavilo.",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "যাওয়ার মতো অন্য কোনো অ্যাপ খোলা ছিল না। লেখাটি কপি করা হয়েছে।",
   "error.noSound": "কোনো শব্দ পাওয়া যায়নি। System Settings > Privacy & Security > Microphone-এ Voice Prompt-এর অনুমতি আছে কি না দেখুন।",
   "error.notFinished": "কথা শনাক্ত করা শেষ হয়নি।",
+  "error.noAnswer": "সার্ভিসটি সময়মতো সাড়া দেয়নি।",
   "error.busy": "ডিকটেশন আগে থেকেই চলছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
   "error.engineStopped": "স্পিচ ইঞ্জিন হঠাৎ বন্ধ হয়ে গেছে।",
   "error.downloadStopped": "ডাউনলোড হঠাৎ থেমে গেছে।",

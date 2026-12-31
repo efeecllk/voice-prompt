@@ -248,6 +248,7 @@
   "error.noOtherApp": "pa t gen lòt aplikasyon pou ale. Tèks la kopye.",
   "error.noSound": "Pa gen okenn son ki antre. Verifye si Voice Prompt otorize nan System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Rekonesans vwa a pa fini.",
+  "error.noAnswer": "Sèvis la pa t reponn atan.",
   "error.busy": "Gen yon dikte k ap fèt deja. Tann yon ti moman epi eseye ankò.",
   "error.engineStopped": "Motè vwa a kanpe sanzatann.",
   "error.downloadStopped": "Telechajman an kanpe sanzatann.",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "nebuvo kitos programos, į kurią būtų galima pereiti. Tekstas nukopijuotas.",
   "error.noSound": "Garso negauta. Patikrinkite, ar Voice Prompt leidžiama čia: System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Šnekos atpažinimas nebuvo užbaigtas.",
+  "error.noAnswer": "Paslauga laiku neatsakė.",
   "error.busy": "Jau diktuojama. Truputį palaukite ir bandykite dar kartą.",
   "error.engineStopped": "Šnekos atpažinimas netikėtai sustojo.",
   "error.downloadStopped": "Atsisiuntimas netikėtai nutrūko.",

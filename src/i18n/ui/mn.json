@@ -248,6 +248,7 @@
   "error.noOtherApp": "шилжих өөр апп байсангүй. Текстийг хуулсан.",
   "error.noSound": "Дуу бичигдсэнгүй. System Settings > Privacy & Security > Microphone хэсэгт Voice Prompt зөвшөөрөгдсөн эсэхийг шалгана уу.",
   "error.notFinished": "Яриа таних ажиллагаа дуусаагүй.",
+  "error.noAnswer": "Үйлчилгээ хугацаандаа хариу өгсөнгүй.",
   "error.busy": "Аль хэдийн сонсож байна. Түр хүлээгээд дахин оролдоно уу.",
   "error.engineStopped": "Яриа таних систем гэнэт зогслоо.",
   "error.downloadStopped": "Таталт гэнэт зогслоо.",

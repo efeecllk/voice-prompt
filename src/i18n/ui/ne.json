@@ -248,6 +248,7 @@
   "error.noOtherApp": "जानका लागि अरू कुनै एप खुला थिएन। टेक्स्ट कपी गरिएको छ।",
   "error.noSound": "कुनै आवाज आएन। System Settings > Privacy & Security > Microphone मा Voice Prompt लाई अनुमति छ कि छैन हेर्नुहोस्।",
   "error.notFinished": "आवाज पहिचान पूरा भएन।",
+  "error.noAnswer": "सेवाले समयमै जवाफ दिएन।",
   "error.busy": "डिक्टेसन पहिल्यै चलिरहेको छ। एकछिन पर्खेर फेरि प्रयास गर्नुहोस्।",
   "error.engineStopped": "स्पिच इन्जिन अचानक बन्द भयो।",
   "error.downloadStopped": "डाउनलोड अचानक रोकियो।",

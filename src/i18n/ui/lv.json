@@ -248,6 +248,7 @@
   "error.noOtherApp": "nebija citas lietotnes, uz kuru pāriet. Teksts tika nokopēts.",
   "error.noSound": "Skaņa netika uztverta. Pārbaudiet, vai Voice Prompt ir atļauts sadaļā System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Runas atpazīšana netika pabeigta.",
+  "error.noAnswer": "Pakalpojums laikus neatbildēja.",
   "error.busy": "Diktēšana jau notiek. Mirkli uzgaidiet un mēģiniet vēlreiz.",
   "error.engineStopped": "Runas atpazinējs negaidīti apstājās.",
   "error.downloadStopped": "Lejupielāde negaidīti pārtrūka.",

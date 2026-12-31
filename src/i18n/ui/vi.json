@@ -248,6 +248,7 @@
   "error.noOtherApp": "không có ứng dụng nào khác để chuyển đến. Văn bản đã được sao chép.",
   "error.noSound": "Không thu được âm thanh. Hãy kiểm tra xem Voice Prompt đã được cho phép trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô chưa.",
   "error.notFinished": "Quá trình nhận dạng giọng nói chưa hoàn tất.",
+  "error.noAnswer": "Dịch vụ không phản hồi kịp thời.",
   "error.busy": "Đang đọc chính tả rồi. Hãy đợi một chút rồi thử lại.",
   "error.engineStopped": "Bộ nhận dạng giọng nói đã dừng đột ngột.",
   "error.downloadStopped": "Quá trình tải về đã dừng đột ngột.",

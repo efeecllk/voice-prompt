@@ -248,6 +248,7 @@
   "error.noOtherApp": "برنامهٔ دیگری باز نبود. متن کپی شد.",
   "error.noSound": "صدایی ضبط نشد. مطمئن شوید Voice Prompt در این بخش مجاز است: System Settings > Privacy & Security > Microphone",
   "error.notFinished": "تشخیص گفتار کامل نشد.",
+  "error.noAnswer": "سرویس به‌موقع پاسخ نداد.",
   "error.busy": "دیکته در حال انجام است. کمی صبر کنید و دوباره امتحان کنید.",
   "error.engineStopped": "موتور گفتار ناگهان متوقف شد.",
   "error.downloadStopped": "دانلود ناگهان متوقف شد.",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "Der var ingen anden app at gå til. Teksten blev kopieret.",
   "error.noSound": "Der blev ikke optaget nogen lyd. Tjek, at Voice Prompt er tilladt i Systemindstillinger > Anonymitet & sikkerhed > Mikrofon.",
   "error.notFinished": "Talegenkendelsen blev ikke færdig.",
+  "error.noAnswer": "Tjenesten svarede ikke i tide.",
   "error.busy": "Diktering er allerede i gang. Vent et øjeblik, og prøv igen.",
   "error.engineStopped": "Talemotoren stoppede uventet.",
   "error.downloadStopped": "Hentningen stoppede uventet.",

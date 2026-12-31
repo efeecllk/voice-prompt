@@ -233,6 +233,7 @@
   "error.noOtherApp": "walang ibang app na mapupuntahan. Nakopya ang text.",
   "error.noSound": "Walang nakuhang tunog. Tiyaking pinapayagan ang Voice Prompt sa System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Hindi natapos ang speech recognition.",
+  "error.noAnswer": "Hindi sumagot ang service sa tamang oras.",
   "error.busy": "Nagdidikta na. Maghintay sandali at subukan ulit.",
   "error.engineStopped": "Biglang huminto ang speech engine.",
   "error.downloadStopped": "Biglang huminto ang pag-download.",

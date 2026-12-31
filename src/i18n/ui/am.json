@@ -248,6 +248,7 @@
   "error.noOtherApp": "የሚኬድበት ሌላ መተግበሪያ አልነበረም። ጽሑፉ ተቀድቷል።",
   "error.noSound": "ምንም ድምፅ አልተቀዳም። Voice Prompt እዚህ መፈቀዱን ያረጋግጡ፦ System Settings > Privacy & Security > Microphone",
   "error.notFinished": "ንግግሩን መለየት አልተጠናቀቀም።",
+  "error.noAnswer": "አገልግሎቱ በጊዜው አልመለሰም።",
   "error.busy": "የድምፅ ጽሕፈት ቀድሞ በሂደት ላይ ነው። ትንሽ ቆይተው እንደገና ይሞክሩ።",
   "error.engineStopped": "የንግግር ሞተሩ ሳይታሰብ ቆሟል።",
   "error.downloadStopped": "ማውረዱ ሳይታሰብ ቆሟል።",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "nem volt másik app, amelyre át lehetne váltani. A szöveg a vágólapra került.",
   "error.noSound": "Nem érkezett hang. Ellenőrizze, hogy a Voice Prompt engedélyezve van-e itt: Rendszerbeállítások > Adatvédelem és biztonság > Mikrofon.",
   "error.notFinished": "A beszédfelismerés nem fejeződött be.",
+  "error.noAnswer": "A szolgáltatás nem válaszolt időben.",
   "error.busy": "Már folyamatban van egy diktálás. Várjon egy kicsit, és próbálja újra.",
   "error.engineStopped": "A beszédfelismerő váratlanul leállt.",
   "error.downloadStopped": "A letöltés váratlanul leállt.",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "няма друго приложение, към което да се премине. Текстът е копиран.",
   "error.noSound": "Не беше записан звук. Проверете дали Voice Prompt е разрешен в System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Разпознаването на речта не завърши.",
+  "error.noAnswer": "Услугата не отговори навреме.",
   "error.busy": "Вече тече диктовка. Изчакайте малко и опитайте отново.",
   "error.engineStopped": "Разпознаването на речта спря неочаквано.",
   "error.downloadStopped": "Изтеглянето спря неочаквано.",

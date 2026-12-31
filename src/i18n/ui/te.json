@@ -248,6 +248,7 @@
   "error.noOtherApp": "వెళ్లడానికి వేరే యాప్ ఏదీ లేదు. టెక్స్ట్ కాపీ అయింది.",
   "error.noSound": "శబ్దం ఏదీ రికార్డ్ కాలేదు. System Settings > Privacy & Security > Microphone లో Voice Prompt కు అనుమతి ఉందో లేదో చూడండి.",
   "error.notFinished": "మాటలను గుర్తించడం పూర్తి కాలేదు.",
+  "error.noAnswer": "సర్వీస్ సమయానికి స్పందించలేదు.",
   "error.busy": "ఇప్పటికే వింటోంది. కాసేపు ఆగి మళ్లీ ప్రయత్నించండి.",
   "error.engineStopped": "స్పీచ్ ఇంజిన్ అనుకోకుండా ఆగిపోయింది.",
   "error.downloadStopped": "డౌన్‌లోడ్ అనుకోకుండా ఆగిపోయింది.",

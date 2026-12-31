@@ -248,6 +248,7 @@
   "error.noOtherApp": "沒有其他 App 可以切換。文字已拷貝。",
   "error.noSound": "沒有錄到聲音。請確認「系統設定」>「隱私權與安全性」>「麥克風」中已允許 Voice Prompt。",
   "error.notFinished": "語音辨識未能完成。",
+  "error.noAnswer": "服務未能及時回應。",
   "error.busy": "正在聽寫中。請稍候再試。",
   "error.engineStopped": "語音引擎意外停止。",
   "error.downloadStopped": "下載意外中斷。",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "nema druge aplikacije na koju bi se prešlo. Tekst je kopiran.",
   "error.noSound": "Zvuk nije snimljen. Provjerite je li Voice Prompt dozvoljen u odjeljku System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Prepoznavanje govora se nije završilo.",
+  "error.noAnswer": "Usluga nije odgovorila na vrijeme.",
   "error.busy": "Diktiranje je već u toku. Sačekajte malo i pokušajte ponovo.",
   "error.engineStopped": "Prepoznavanje govora je neočekivano stalo.",
   "error.downloadStopped": "Preuzimanje je neočekivano stalo.",

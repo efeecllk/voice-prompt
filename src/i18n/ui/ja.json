@@ -248,6 +248,7 @@
   "error.noOtherApp": "移動先のアプリがありませんでした。テキストはコピーしました。",
   "error.noSound": "音声が録音されませんでした。「システム設定」>「プライバシーとセキュリティ」>「マイク」でVoice Promptが許可されているか確認してください。",
   "error.notFinished": "音声認識が完了しませんでした。",
+  "error.noAnswer": "サービスから時間内に応答がありませんでした。",
   "error.busy": "すでに音声入力中です。少し待ってからもう一度お試しください。",
   "error.engineStopped": "音声認識エンジンが予期せず停止しました。",
   "error.downloadStopped": "ダウンロードが予期せず停止しました。",

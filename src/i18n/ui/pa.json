@@ -248,6 +248,7 @@
   "error.noOtherApp": "ਜਾਣ ਲਈ ਕੋਈ ਹੋਰ ਐਪ ਖੁੱਲ੍ਹੀ ਨਹੀਂ ਸੀ। ਟੈਕਸਟ ਕਾਪੀ ਹੋ ਗਿਆ ਹੈ।",
   "error.noSound": "ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਮਿਲੀ। ਦੇਖੋ ਕਿ System Settings > Privacy & Security > Microphone ਵਿੱਚ Voice Prompt ਨੂੰ ਇਜਾਜ਼ਤ ਹੈ।",
   "error.notFinished": "ਆਵਾਜ਼ ਦੀ ਪਛਾਣ ਪੂਰੀ ਨਹੀਂ ਹੋਈ।",
+  "error.noAnswer": "ਸੇਵਾ ਨੇ ਸਮੇਂ ਸਿਰ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ।",
   "error.busy": "ਡਿਕਟੇਸ਼ਨ ਪਹਿਲਾਂ ਹੀ ਚੱਲ ਰਹੀ ਹੈ। ਥੋੜ੍ਹਾ ਰੁਕ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "error.engineStopped": "ਸਪੀਚ ਇੰਜਣ ਅਚਾਨਕ ਬੰਦ ਹੋ ਗਿਆ।",
   "error.downloadStopped": "ਡਾਊਨਲੋਡ ਅਚਾਨਕ ਰੁਕ ਗਿਆ।",

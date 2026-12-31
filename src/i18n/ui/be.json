@@ -248,6 +248,7 @@
   "error.noOtherApp": "няма іншай праграмы, у якую можна перайсці. Тэкст скапіяваны.",
   "error.noSound": "Гук не запісаны. Праверце, ці дазволены Voice Prompt у раздзеле System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Распазнаванне маўлення не завяршылася.",
+  "error.noAnswer": "Сэрвіс не адказаў своечасова.",
   "error.busy": "Дыктоўка ўжо ідзе. Пачакайце крыху і паспрабуйце яшчэ раз.",
   "error.engineStopped": "Распазнаванне маўлення нечакана спынілася.",
   "error.downloadStopped": "Спампоўка нечакана перарвалася.",

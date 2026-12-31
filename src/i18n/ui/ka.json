@@ -248,6 +248,7 @@
   "error.noOtherApp": "არ იყო სხვა აპი, სადაც გადავიდოდა. ტექსტი დაკოპირდა.",
   "error.noSound": "ხმა ვერ ჩაიწერა. შეამოწმეთ, დაშვებულია თუ არა Voice Prompt აქ: System Settings > Privacy & Security > Microphone",
   "error.notFinished": "მეტყველების ამოცნობა არ დასრულდა.",
+  "error.noAnswer": "სერვისმა დროულად არ უპასუხა.",
   "error.busy": "კარნახი უკვე მიმდინარეობს. ცოტა მოიცადეთ და სცადეთ თავიდან.",
   "error.engineStopped": "მეტყველების ძრავა მოულოდნელად გაჩერდა.",
   "error.downloadStopped": "ჩამოტვირთვა მოულოდნელად შეწყდა.",

@@ -248,6 +248,7 @@
   "error.noOtherApp": "kò sí áàpù mìíràn láti lọ sí. A ti ṣe ẹ̀dà ọ̀rọ̀ náà.",
   "error.noSound": "A kò gbọ́ ohùn kankan. Rí i dájú pé a gba Voice Prompt láàyè lábẹ́ System Settings > Privacy & Security > Microphone.",
   "error.notFinished": "Ìdámọ̀ ọ̀rọ̀ kò parí.",
+  "error.noAnswer": "Iṣẹ́ náà kò dáhùn lásìkò.",
   "error.busy": "Àpèkọ ti ń lọ lọ́wọ́. Dúró díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
   "error.engineStopped": "Ẹ́ńjìnnì ọ̀rọ̀ dúró lójijì.",
   "error.downloadStopped": "Gbígbà wálẹ̀ dúró lójijì.",
