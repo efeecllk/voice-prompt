@@ -83,6 +83,7 @@ interface AppState {
   error: string | null;
   engineStatus: EngineStatus | null;
   liveText: string; // what is being said now
+  failedRecording: Blob | null;
 
   // Actions
   loadApiKeys: () => Promise<void>;
@@ -106,6 +107,7 @@ interface AppState {
   resetPhrases: (command: string) => void;
   refreshEngineStatus: () => Promise<void>;
   setLiveText: (liveText: string) => void;
+  setFailedRecording: (failedRecording: Blob) => void;
   setTargetTerminal: (terminal: string) => void;
   setAutoPaste: (autoPaste: boolean) => void;
   setAutoSubmit: (autoSubmit: boolean) => void;
@@ -173,6 +175,7 @@ export const useAppStore = create<AppState>()(
       error: null,
       engineStatus: null,
       liveText: '',
+      failedRecording: null,
 
       // Actions
       loadApiKeys: async () => {
@@ -231,6 +234,7 @@ export const useAppStore = create<AppState>()(
         if (localeFor(get().sourceLanguage) === locale) set({ engineStatus });
       },
       setLiveText: (liveText) => set({ liveText }),
+      setFailedRecording: (failedRecording) => set({ failedRecording }),
       setTargetTerminal: (targetTerminal) => set({ targetTerminal }),
       setAutoPaste: (autoPaste) => set({ autoPaste }),
       setAutoSubmit: (autoSubmit) => set({ autoSubmit }),
@@ -256,7 +260,7 @@ export const useAppStore = create<AppState>()(
       clearHistory: () => set({ history: [] }),
 
       clearCurrent: () =>
-        set({ currentTurkish: '', currentEnglish: '', liveText: '', error: null }),
+        set({ currentTurkish: '', currentEnglish: '', liveText: '', error: null, failedRecording: null }),
 
       toggleFavorite: (id) => {
         const history = get().history;
