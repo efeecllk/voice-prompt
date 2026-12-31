@@ -8,6 +8,7 @@ export interface Account {
 }
 
 const MAX_TOKENS = 4000;
+const CUT_OFF = ['length', 'max_tokens', 'model_context_window_exceeded'];
 const ANSWER_MS = 60_000;
 const SLOW_UPLOAD_BYTES_PER_MS = 100;
 
@@ -54,12 +55,14 @@ async function post(account: Account, path: string, body: FormData | object) {
 }
 
 async function chat(account: Account, systemPrompt: string, userContent: string): Promise<string> {
-  const answer = await ask(account, systemPrompt, userContent);
-  if (!answer) throw new Error(`${PROVIDERS[account.provider].name} returned no text.`);
-  return answer;
+  const { name } = PROVIDERS[account.provider];
+  const { text, stopReason } = await ask(account, systemPrompt, userContent);
+  if (CUT_OFF.includes(stopReason)) throw new Error(`${name} stopped before its answer was complete.`);
+  if (!text) throw new Error(`${name} returned no text.`);
+  return text;
 }
 
-async function ask(account: Account, systemPrompt: string, userContent: string): Promise<string> {
+async function ask(account: Account, systemPrompt: string, userContent: string) {
   const { textModel, textOptions } = PROVIDERS[account.provider];
   const user = { role: 'user', content: userContent };
 
@@ -71,7 +74,8 @@ async function ask(account: Account, systemPrompt: string, userContent: string):
       messages: [user],
     });
     const blocks: { type: string; text?: string }[] = data.content ?? [];
-    return blocks.map((block) => (block.type === 'text' ? block.text : '')).join('').trim();
+    const text = blocks.map((block) => (block.type === 'text' ? block.text : '')).join('').trim();
+    return { text, stopReason: data.stop_reason };
   }
 
   const data = await post(account, '/chat/completions', {
@@ -80,7 +84,8 @@ async function ask(account: Account, systemPrompt: string, userContent: string):
     max_completion_tokens: MAX_TOKENS,
     ...textOptions,
   });
-  return data.choices?.[0]?.message?.content?.trim() || '';
+  const choice = data.choices?.[0];
+  return { text: choice?.message?.content?.trim() || '', stopReason: choice?.finish_reason };
 }
 
 // Listing models is free, so it is a cheap way to check a key before saving it
