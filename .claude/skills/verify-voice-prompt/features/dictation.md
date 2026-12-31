@@ -9,7 +9,8 @@ global shortcut (`CommandOrControl+Shift+Space` by default), which works with th
 the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
 `dictate-with-shortcut-and-space`, `dictation-failures-recover`, `no-key-blocks-recording`,
 `template-on-device-sends-only-text`, `overlay-is-the-opposite-of-the-theme`,
-`cloud-never-loses-the-words`, `lost-microphone-keeps-the-words`.
+`cloud-never-loses-the-words`, `lost-microphone-keeps-the-words`,
+`a-cut-off-answer-is-not-delivered`.
 
 **Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
 `type_text` typed it when the window was not in front. In the cloud the request carried the
@@ -21,5 +22,7 @@ recorded audio and the chosen language. On-device made no request at all.
 - English input skips the translation request.
 - After any failure the next recording must work and the old error must be gone.
 - Typed text never holds a line break.
+- An AI answer that hit its length limit is not delivered as if it were whole. The words as spoken
+  are copied instead, with an error.
 - A microphone that disappears ends an on-device dictation with an error, and the words so far are
   copied. In the cloud the screen keeps listening until you stop; the audio so far is transcribed.
