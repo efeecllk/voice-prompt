@@ -20,6 +20,8 @@ import { appLanguage, t } from '../i18n';
 import { explain } from '../i18n/nativeErrors';
 import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
 
+export const RETRY_RECORDING_EVENT = 'voice-prompt:retry-recording';
+
 const DEFAULT_OUTPUT = 'default-translation';
 
 async function pressKeys(command: 'type_text' | 'paste', args?: { backspaces: number; text: string }) {
@@ -163,19 +165,25 @@ async function dictateInCloud(
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { apiKeys, speechProvider, sourceLanguage, mode, outputPrompt } = useAppStore.getState();
-  const { matcher } = voice();
-
   await invoke('start_recording');
   onListening();
   await stopRequested;
   onStopping();
   const wav = await invoke<ArrayBuffer>('stop_recording');
+  return processInCloud(new Blob([wav], { type: 'audio/wav' }), typeAtCursor);
+}
+
+async function processInCloud(recording: Blob, typeAtCursor: boolean): Promise<DictationResult> {
+  const { apiKeys, speechProvider, sourceLanguage, mode, outputPrompt, setFailedRecording } = useAppStore.getState();
+  const { matcher } = voice();
   const { text: source, detectedLanguage } = await transcribeAudio(
-    new Blob([wav], { type: 'audio/wav' }),
+    recording,
     { provider: speechProvider, apiKey: apiKeys[speechProvider] },
     sourceLanguage
-  );
+  ).catch((err) => {
+    setFailedRecording(recording);
+    throw err;
+  });
 
   let output = source;
   try {
@@ -270,6 +278,20 @@ async function dictate(stopRequested: Promise<void>) {
   }
 }
 
+async function retry(recording: Blob) {
+  const { clearCurrent, setProcessing } = useAppStore.getState();
+  clearCurrent();
+  setProcessing(true);
+  showHud('processing');
+  try {
+    await deliver(await processInCloud(recording, false));
+  } catch (err) {
+    fail(err);
+  } finally {
+    setProcessing(false);
+  }
+}
+
 // Mounted once in App, so the global shortcut works whichever view is open (or none).
 // The record button, Space and the global shortcut all dispatch the same event.
 export function useDictation() {
@@ -284,9 +306,17 @@ export function useDictation() {
       const stopRequested = new Promise<void>((resolve) => (stop.current = resolve));
       void dictate(stopRequested).finally(() => (stop.current = null));
     };
+    const retryRecording = () => {
+      const { failedRecording } = useAppStore.getState();
+      if (stop.current || !failedRecording) return;
+      stop.current = () => {};
+      void retry(failedRecording).finally(() => (stop.current = null));
+    };
     window.addEventListener(TOGGLE_RECORDING_EVENT, toggle);
+    window.addEventListener(RETRY_RECORDING_EVENT, retryRecording);
     return () => {
       window.removeEventListener(TOGGLE_RECORDING_EVENT, toggle);
+      window.removeEventListener(RETRY_RECORDING_EVENT, retryRecording);
       stop.current?.();
     };
   }, []);
