@@ -200,11 +200,13 @@ fn activate_menu_bar_owner(app: &AppHandle) {
 
 #[cfg(target_os = "macos")]
 fn press_paste() -> Result<(), String> {
-    use core_graphics::event::CGEventFlags;
+    use core_graphics::event::{CGEventFlags, CGEventTapLocation};
     const KEY_V: u16 = 0x09;
 
-    crate::post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand)?;
-    crate::post_key_event(KEY_V, false, CGEventFlags::CGEventFlagCommand)
+    // On macOS 27.3 an app allowed for chosen apps only is reported to lose keys posted at
+    // the HID level, but not these
+    crate::post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)?;
+    crate::post_key_event(KEY_V, false, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)
 }
 
 #[cfg(target_os = "windows")]
@@ -325,6 +327,9 @@ fn press_keys(
 
     // CGEventKeyboardSetUnicodeString uses at most this many units per event
     const MAX_UNITS: usize = 20;
+    // Not the session level that a paste uses: with permission for chosen apps only, macOS 27.3
+    // is reported to hide the user's keys from user_input, so typing would not stop for them
+    const LOCATION: CGEventTapLocation = CGEventTapLocation::HID;
     // Some apps lose keys that arrive in one burst
     let pause = || std::thread::sleep(std::time::Duration::from_millis(2));
 
@@ -332,8 +337,8 @@ fn press_keys(
         if i % 10 == 0 {
             check_focus()?;
         }
-        crate::post_key_event(KeyCode::DELETE, true, CGEventFlags::CGEventFlagNull)?;
-        crate::post_key_event(KeyCode::DELETE, false, CGEventFlags::CGEventFlagNull)?;
+        crate::post_key_event(KeyCode::DELETE, true, CGEventFlags::CGEventFlagNull, LOCATION)?;
+        crate::post_key_event(KeyCode::DELETE, false, CGEventFlags::CGEventFlagNull, LOCATION)?;
         pause();
     }
 
@@ -349,7 +354,7 @@ fn press_keys(
             event.set_flags(CGEventFlags::CGEventFlagNull);
             event.set_string_from_utf16_unchecked(&chunk);
             event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, crate::OWN_EVENT);
-            event.post(CGEventTapLocation::HID);
+            event.post(LOCATION);
         }
         pause();
     }

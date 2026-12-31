@@ -701,8 +701,9 @@ fn post_key_event(
     virtual_key: core_graphics::event::CGKeyCode,
     key_down: bool,
     flags: core_graphics::event::CGEventFlags,
+    location: core_graphics::event::CGEventTapLocation,
 ) -> Result<(), String> {
-    use core_graphics::event::{CGEvent, CGEventTapLocation, EventField};
+    use core_graphics::event::{CGEvent, EventField};
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
     let source = CGEventSource::new(CGEventSourceStateID::HIDSystemState)
@@ -713,7 +714,7 @@ fn post_key_event(
 
     event.set_flags(flags);
     event.set_integer_value_field(EventField::EVENT_SOURCE_USER_DATA, OWN_EVENT);
-    event.post(CGEventTapLocation::HID);
+    event.post(location);
     Ok(())
 }
 
@@ -721,7 +722,7 @@ fn post_key_event(
 fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        use core_graphics::event::{CGEventFlags, KeyCode};
+        use core_graphics::event::{CGEventFlags, CGEventTapLocation, KeyCode};
 
         const KEY_V: u16 = 0x09;
 
@@ -731,13 +732,13 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
             .ok_or_else(|| format!("Unknown terminal '{}'", terminal))?;
         activate_target_app(app_name)?;
 
-        post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand)?;
-        post_key_event(KEY_V, false, CGEventFlags::CGEventFlagCommand)?;
+        post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)?;
+        post_key_event(KEY_V, false, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)?;
 
         if auto_submit {
             std::thread::sleep(std::time::Duration::from_millis(100));
-            post_key_event(KeyCode::RETURN, true, CGEventFlags::CGEventFlagNull)?;
-            post_key_event(KeyCode::RETURN, false, CGEventFlags::CGEventFlagNull)?;
+            post_key_event(KeyCode::RETURN, true, CGEventFlags::CGEventFlagNull, CGEventTapLocation::Session)?;
+            post_key_event(KeyCode::RETURN, false, CGEventFlags::CGEventFlagNull, CGEventTapLocation::Session)?;
         }
 
         Ok(())
