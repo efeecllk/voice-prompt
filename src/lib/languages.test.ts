@@ -23,6 +23,10 @@ test('the system language finds the closest language on offer', () => {
   assert.deepEqual(['nb-NO', 'nn-NO', 'fil-PH', 'iw', 'xx-YY'].map(match), ['no', 'no', 'tl', 'he', 'en']);
 });
 
+test('a system without a proper language gets English', () => {
+  for (const tag of ['C', 'POSIX', 'en_US.UTF-8', '']) assert.equal(matchLanguage(tag, ['tr', 'en']), 'en');
+});
+
 test('spoken languages are listed once and have a name', () => {
   assert.equal(new Set(SPOKEN_LANGUAGES).size, SPOKEN_LANGUAGES.length);
   for (const code of SPOKEN_LANGUAGES) assert.notEqual(englishName(code), code);

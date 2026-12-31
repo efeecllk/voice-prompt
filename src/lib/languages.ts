@@ -14,8 +14,16 @@ export const SPOKEN_LANGUAGES = [
 const RENAMED: Record<string, string> = { nb: 'no', fil: 'tl', iw: 'he', in: 'id' };
 const TRADITIONAL = ['TW', 'HK', 'MO'];
 
+function parse(tag: string): Intl.Locale {
+  try {
+    return new Intl.Locale(tag);
+  } catch {
+    return new Intl.Locale('en');
+  }
+}
+
 export function matchLanguage(tag: string, available: string[]): string {
-  const { language, region, script } = new Intl.Locale(tag);
+  const { language, region, script } = parse(tag);
   const base = RENAMED[language] ?? language;
   const wanted = [`${base}-${region}`, base];
   if (base === 'yue') wanted.push('zh-TW');

@@ -62,6 +62,7 @@ export default function LanguageMenu({ label, value, first, codes, onChange, dis
             >
               <ComboboxInput
                 autoFocus
+                displayValue={() => ''}
                 aria-label={t('common.search')}
                 placeholder={t('common.search')}
                 onChange={(e) => setQuery(e.target.value)}

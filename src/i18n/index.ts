@@ -37,8 +37,11 @@ const subscribe = (listener: () => void) => {
 export const appLanguage = () => current.code;
 export const useAppLanguage = () => useSyncExternalStore(subscribe, appLanguage);
 
+const keepSlashFirst = (value: string) =>
+  value.startsWith('/') && RIGHT_TO_LEFT.includes(current.code) ? `\u2066${value}\u2069` : value;
+
 export function t(key: MessageKey, values: Record<string, string | number> = {}): string {
-  return current.messages[key].replace(/\{(\w+)\}/g, (placeholder, name) => String(values[name] ?? placeholder));
+  return current.messages[key].replace(/\{(\w+)\}/g, (placeholder, name) => keepSlashFirst(String(values[name] ?? placeholder)));
 }
 
 export function tx(key: MessageKey, nodes: Record<string, ReactNode>): ReactNode[] {
