@@ -6,6 +6,7 @@ import ResultCard from './ResultCard';
 import History from './History';
 import { AppLogoIcon, ChevronIcon, SettingsIcon } from './icons';
 import { Button, ErrorText, IconButton, Notice, Segmented } from './ui';
+import { t } from '../i18n';
 
 interface MainViewProps {
   onSettingsClick: () => void;
@@ -23,12 +24,12 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-12 flex-none items-center justify-between pl-4 pr-2.5">
+      <header className="flex h-12 flex-none items-center justify-between ps-4 pe-2.5">
         <div className="flex items-center gap-2">
           <AppLogoIcon size={18} />
           <h1 className="text-body font-semibold">Voice Prompt</h1>
         </div>
-        <IconButton label="Settings" onClick={onSettingsClick}>
+        <IconButton label={t('common.settings')} onClick={onSettingsClick}>
           <SettingsIcon size={16} />
         </IconButton>
       </header>
@@ -38,18 +39,18 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
 
         {template ? (
           // A template replaces both modes, so it takes their place
-          <Notice action={<Button onClick={() => setOutputPrompt('default-translation')}>Turn off</Button>}>
-            {template.name} rewrites everything you say.
+          <Notice action={<Button onClick={() => setOutputPrompt('default-translation')}>{t('main.turnOff')}</Button>}>
+            {t('main.templateActive', { template: template.name })}
           </Notice>
         ) : (
           <Segmented
-            label="What to type"
+            label={t('mode.label')}
             value={mode}
             onChange={setMode}
             disabled={isRecording || isProcessing}
             options={[
-              { value: 'translate', label: 'Translate to English' },
-              { value: 'dictate', label: 'Dictate' },
+              { value: 'translate', label: t('mode.translate') },
+              { value: 'dictate', label: t('mode.dictate') },
             ]}
           />
         )}
@@ -58,8 +59,8 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
           {error && <ErrorText>{error}</ErrorText>}
 
           {typeAtCursor && !accessibility.granted && (
-            <Notice action={<Button onClick={accessibility.request}>Allow</Button>}>
-              macOS needs your permission before Voice Prompt can type for you.
+            <Notice action={<Button onClick={accessibility.request}>{t('common.allow')}</Button>}>
+              {t('main.needsPermission')}
             </Notice>
           )}
 
@@ -70,13 +71,13 @@ export default function MainView({ onSettingsClick, onAddKey, onCommandsClick }:
             onClick={onCommandsClick}
             className="flex h-10 w-full items-center gap-2 rounded-xl bg-card px-3 transition-colors hover:bg-card/70"
           >
-            <span className="flex-none text-body font-medium">Voice commands</span>
+            <span className="flex-none text-body font-medium">{t('commands.title')}</span>
             <span className="flex min-w-0 flex-1 justify-end gap-2.5 overflow-hidden font-mono text-label text-amber-ink">
               {VOICE_COMMANDS.slice(0, 3).map((c) => (
-                <span key={c.command}>{c.command}</span>
+                <span key={c.command} dir="ltr">{c.command}</span>
               ))}
             </span>
-            <ChevronIcon size={12} className="flex-none -rotate-90 text-muted" />
+            <ChevronIcon size={12} className="flex-none -rotate-90 text-muted rtl:rotate-90" />
           </button>
 
           <History />

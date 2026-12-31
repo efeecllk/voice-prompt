@@ -1,5 +1,5 @@
 import { diffText, singleLine } from './liveText.ts';
-import { applyVoiceCommand, applyVoiceCommandTo } from './voiceCommands.ts';
+import type { VoiceMatcher } from './voiceCommands.ts';
 
 // The engine's JSON lines, forwarded by Rust as "dictation" events
 export type DictationEvent =
@@ -55,7 +55,7 @@ export interface DictationPort {
 
 export interface DictationOptions {
   translate: boolean;
-  voiceCommands: boolean;
+  matcher: VoiceMatcher | null;
   typeAtCursor: boolean;
   timeoutMs: number; // silence from the engine, after stop, that counts as a hang
 }
@@ -87,17 +87,17 @@ export async function runDictation(
   let preview = '';
 
   const source = () => join(finals, partial);
-  const spoken = () => (options.voiceCommands ? applyVoiceCommand(source()) : source());
+  const spoken = () => options.matcher?.apply(source()) ?? source();
   const output = () => {
     if (!options.translate) return spoken();
-    return options.voiceCommands ? applyVoiceCommandTo(finals, translations) : translations;
+    return options.matcher?.applyTo(finals, translations) ?? translations;
   };
 
   // What the user sees: the translation as soon as there is one, unfinished words included
   const live = () => {
     const translation = options.translate ? join(translations, preview) : '';
     if (!translation) return spoken();
-    return options.voiceCommands ? applyVoiceCommandTo(source(), translation) : translation;
+    return options.matcher?.applyTo(source(), translation) ?? translation;
   };
 
   const typer = createTyper(port.type);

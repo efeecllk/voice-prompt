@@ -7,12 +7,14 @@ import UpdateBanner from './components/UpdateBanner';
 import { useAppStore } from './stores/appStore';
 import { useGlobalShortcut } from './hooks/useGlobalShortcut';
 import { useDictation } from './hooks/useDictation';
+import { useAppLanguage } from './i18n';
 
 // Lazy load views - not needed at startup
 const Settings = lazy(() => import('./components/settings'));
 const CommandsView = lazy(() => import('./components/CommandsView'));
 
 function App() {
+  useAppLanguage();
   const [view, setView] = useState<'main' | 'settings' | 'api-key' | 'commands'>('main');
   const { theme, apiKeys, apiKeysLoaded, loadApiKeys, onboardingDone, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
   // Decided once the key has loaded, so saving the key mid-onboarding doesn't end it early

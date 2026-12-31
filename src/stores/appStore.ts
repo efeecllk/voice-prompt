@@ -2,7 +2,12 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { invoke } from '@tauri-apps/api/core';
 import { secureStorage } from '../lib/secureStorage';
-import { localeFor, NO_ENGINE, upgradeSettings, type EngineStatus } from '../lib/engine';
+import { NO_ENGINE, upgradeSettings, type EngineStatus } from '../lib/engine';
+import { localeFor, matchLanguage, SPOKEN_LANGUAGES } from '../lib/languages';
+import { phraseKey, type PhraseEdits } from '../lib/voiceCommands';
+import { applyAppLanguage } from '../lib/appLanguage';
+import { SYSTEM } from '../i18n';
+import { AS_SPOKEN } from '../i18n/voice';
 import { NO_KEYS, type ApiKeys, type ProviderId } from '../lib/providers';
 
 export interface HistoryItem {
@@ -34,36 +39,6 @@ export interface CustomOutputFormat {
   updatedAt: number;
 }
 
-export interface LanguageOption {
-  code: string;
-  name: string;
-  nativeName: string;
-}
-
-export const SUPPORTED_LANGUAGES: LanguageOption[] = [
-  { code: 'auto', name: 'Auto-detect', nativeName: 'Auto-detect' },
-  { code: 'tr', name: 'Turkish', nativeName: 'Türkçe' },
-  { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'es', name: 'Spanish', nativeName: 'Español' },
-  { code: 'fr', name: 'French', nativeName: 'Français' },
-  { code: 'de', name: 'German', nativeName: 'Deutsch' },
-  { code: 'it', name: 'Italian', nativeName: 'Italiano' },
-  { code: 'pt', name: 'Portuguese', nativeName: 'Português' },
-  { code: 'ru', name: 'Russian', nativeName: 'Русский' },
-  { code: 'ja', name: 'Japanese', nativeName: '日本語' },
-  { code: 'ko', name: 'Korean', nativeName: '한국어' },
-  { code: 'zh', name: 'Chinese', nativeName: '中文' },
-  { code: 'ar', name: 'Arabic', nativeName: 'العربية' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' },
-  { code: 'nl', name: 'Dutch', nativeName: 'Nederlands' },
-  { code: 'pl', name: 'Polish', nativeName: 'Polski' },
-  { code: 'sv', name: 'Swedish', nativeName: 'Svenska' },
-  { code: 'da', name: 'Danish', nativeName: 'Dansk' },
-  { code: 'no', name: 'Norwegian', nativeName: 'Norsk' },
-  { code: 'fi', name: 'Finnish', nativeName: 'Suomi' },
-  { code: 'el', name: 'Greek', nativeName: 'Ελληνικά' },
-];
-
 interface AppState {
   // Settings
   apiKeys: ApiKeys;
@@ -71,6 +46,7 @@ interface AppState {
   speechProvider: ProviderId;
   textProvider: ProviderId;
   sourceLanguage: string;
+  appLanguage: string;
   outputPrompt: string;
   shortcut: string;
   theme: 'light' | 'dark' | 'system';
@@ -82,6 +58,8 @@ interface AppState {
   typeAtCursor: boolean;
   pasteWhenDone: boolean; // instead of typing while speaking
   voiceCommands: boolean;
+  phraseLanguage: string;
+  phraseEdits: PhraseEdits;
 
   // Terminal settings
   targetTerminal: string;
@@ -112,6 +90,7 @@ interface AppState {
   setSpeechProvider: (speechProvider: ProviderId) => void;
   setTextProvider: (textProvider: ProviderId) => void;
   setSourceLanguage: (language: string) => void;
+  setAppLanguage: (language: string) => void;
   setOutputPrompt: (promptId: string) => void;
   setShortcut: (shortcut: string) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
@@ -121,6 +100,10 @@ interface AppState {
   setTypeAtCursor: (typeAtCursor: boolean) => void;
   setPasteWhenDone: (pasteWhenDone: boolean) => void;
   setVoiceCommands: (voiceCommands: boolean) => void;
+  setPhraseLanguage: (phraseLanguage: string) => void;
+  addPhrase: (command: string, phrase: string) => void;
+  removePhrase: (command: string, phrase: string) => void;
+  resetPhrases: (command: string) => void;
   refreshEngineStatus: () => Promise<void>;
   setLiveText: (liveText: string) => void;
   setTargetTerminal: (terminal: string) => void;
@@ -152,7 +135,8 @@ export const useAppStore = create<AppState>()(
       apiKeysLoaded: false,
       speechProvider: 'openai',
       textProvider: 'openai',
-      sourceLanguage: 'tr',
+      sourceLanguage: matchLanguage(navigator.language, SPOKEN_LANGUAGES),
+      appLanguage: SYSTEM,
       outputPrompt: 'default-translation',
       shortcut: 'CommandOrControl+Shift+Space',
       theme: 'system',
@@ -164,6 +148,8 @@ export const useAppStore = create<AppState>()(
       typeAtCursor: true,
       pasteWhenDone: false,
       voiceCommands: true,
+      phraseLanguage: AS_SPOKEN,
+      phraseEdits: {},
 
       // Terminal settings
       targetTerminal: '',
@@ -204,6 +190,10 @@ export const useAppStore = create<AppState>()(
         set({ sourceLanguage, engineStatus: null });
         void get().refreshEngineStatus();
       },
+      setAppLanguage: (appLanguage) => {
+        set({ appLanguage });
+        void applyAppLanguage(appLanguage);
+      },
       setOutputPrompt: (outputPrompt) => set({ outputPrompt }),
       setShortcut: (shortcut) => set({ shortcut }),
       setTheme: (theme) => set({ theme }),
@@ -213,6 +203,25 @@ export const useAppStore = create<AppState>()(
       setTypeAtCursor: (typeAtCursor) => set({ typeAtCursor }),
       setPasteWhenDone: (pasteWhenDone) => set({ pasteWhenDone }),
       setVoiceCommands: (voiceCommands) => set({ voiceCommands }),
+      setPhraseLanguage: (phraseLanguage) => set({ phraseLanguage }),
+      addPhrase: (command, phrase) => {
+        const { phraseEdits } = get();
+        const { added = [], removed = [] } = phraseEdits[command] ?? {};
+        const key = phraseKey(phrase);
+        const edit = { added: [...added, phrase], removed: removed.filter((other) => other !== key) };
+        set({ phraseEdits: { ...phraseEdits, [command]: edit } });
+      },
+      removePhrase: (command, phrase) => {
+        const { phraseEdits } = get();
+        const { added = [], removed = [] } = phraseEdits[command] ?? {};
+        const key = phraseKey(phrase);
+        const edit = { added: added.filter((other) => phraseKey(other) !== key), removed: [...removed, key] };
+        set({ phraseEdits: { ...phraseEdits, [command]: edit } });
+      },
+      resetPhrases: (command) => {
+        const { [command]: _, ...phraseEdits } = get().phraseEdits;
+        set({ phraseEdits });
+      },
       refreshEngineStatus: async () => {
         const locale = localeFor(get().sourceLanguage);
         const engineStatus = await invoke<EngineStatus>('engine_status', { locale }).catch(
@@ -311,6 +320,7 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         // Note: apiKeys are stored separately via secureStorage (Tauri Store plugin)
         sourceLanguage: state.sourceLanguage,
+        appLanguage: state.appLanguage,
         outputPrompt: state.outputPrompt,
         shortcut: state.shortcut,
         theme: state.theme,
@@ -322,6 +332,8 @@ export const useAppStore = create<AppState>()(
         typeAtCursor: state.typeAtCursor,
         pasteWhenDone: state.pasteWhenDone,
         voiceCommands: state.voiceCommands,
+        phraseLanguage: state.phraseLanguage,
+        phraseEdits: state.phraseEdits,
         targetTerminal: state.targetTerminal,
         autoPaste: state.autoPaste,
         autoSubmit: state.autoSubmit,

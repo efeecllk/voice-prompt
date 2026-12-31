@@ -8,7 +8,7 @@ export default {
     const { page, shot, requests } = app;
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Spoken language: Turkish' }).click();
-    await page.getByRole('option', { name: /German/ }).click();
+    await page.getByRole('option', { name: 'Deutsch German', exact: true }).click();
     await shot('chosen');
     await page.reload();
     await dictate(app);

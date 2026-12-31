@@ -4,6 +4,8 @@ import { insertAtCursor } from '../lib/insert';
 import { useFlash } from './hooks';
 import { IconButton } from './ui';
 import { AppLogoIcon, CheckIcon, CopyIcon, FileTextIcon, StarFilledIcon, StarIcon } from './icons';
+import { t } from '../i18n';
+import { explain } from '../i18n/nativeErrors';
 
 interface EntryActionsProps {
   text: string;
@@ -21,7 +23,7 @@ export default function EntryActions({ text, item, onError }: EntryActionsProps)
       await navigator.clipboard.writeText(text);
       flash('copy');
     } catch (err) {
-      onError(`Couldn't copy: ${err}`);
+      onError(t('entry.copyFailed', { error: String(err) }));
     }
   };
 
@@ -31,7 +33,7 @@ export default function EntryActions({ text, item, onError }: EntryActionsProps)
       await insertAtCursor(text);
       flash('insert');
     } catch (err) {
-      onError(`Couldn't insert it: ${err instanceof Error ? err.message : err}`);
+      onError(t('entry.insertFailed', { error: explain(err) }));
     } finally {
       setSending(false);
     }
@@ -52,19 +54,19 @@ export default function EntryActions({ text, item, onError }: EntryActionsProps)
   return (
     <div className="flex flex-none items-center">
       {item?.isFavorite && (
-        <IconButton label={done === 'prompt' ? 'Saved' : 'Save to My prompts'} onClick={() => saveAsPrompt(item)}>
+        <IconButton label={t(done === 'prompt' ? 'common.saved' : 'entry.savePrompt')} onClick={() => saveAsPrompt(item)}>
           {done === 'prompt' ? check : <FileTextIcon size={14} />}
         </IconButton>
       )}
       {item && (
-        <IconButton label="Favorite" aria-pressed={!!item.isFavorite} onClick={() => toggleFavorite(item.id)}>
+        <IconButton label={t('entry.favorite')} aria-pressed={!!item.isFavorite} onClick={() => toggleFavorite(item.id)}>
           {item.isFavorite ? <StarFilledIcon size={14} className="text-amber-ink" /> : <StarIcon size={14} />}
         </IconButton>
       )}
-      <IconButton label={done === 'insert' ? 'Inserted' : 'Insert at your cursor'} onClick={insert} disabled={sending}>
+      <IconButton label={t(done === 'insert' ? 'entry.inserted' : 'entry.insert')} onClick={insert} disabled={sending}>
         {done === 'insert' ? check : <AppLogoIcon size={15} />}
       </IconButton>
-      <IconButton label={done === 'copy' ? 'Copied' : 'Copy'} onClick={copy}>
+      <IconButton label={t(done === 'copy' ? 'common.copied' : 'common.copy')} onClick={copy}>
         {done === 'copy' ? check : <CopyIcon size={14} />}
       </IconButton>
     </div>

@@ -1,5 +1,5 @@
-import { SUPPORTED_LANGUAGES } from '../stores/appStore';
 import { getPromptById } from '../prompts';
+import { AUTO, englishName, isEnglish } from './languages';
 import { PROVIDERS, type ProviderId } from './providers';
 
 export interface Account {
@@ -18,6 +18,12 @@ function headers({ provider, apiKey }: Account): Record<string, string> {
   };
 }
 
+class ServiceError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function post(account: Account, path: string, body: FormData | object) {
   const form = body instanceof FormData;
   const response = await fetch(`${PROVIDERS[account.provider].baseUrl}${path}`, {
@@ -28,7 +34,7 @@ async function post(account: Account, path: string, body: FormData | object) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const details = Array.isArray(data) ? data[0] : data;
-    throw new Error(details?.error?.message || `${PROVIDERS[account.provider].name} error: ${response.status}`);
+    throw new ServiceError(details?.error?.message || `${PROVIDERS[account.provider].name} error: ${response.status}`, response.status);
   }
   return data;
 }
@@ -69,6 +75,13 @@ export async function validateApiKey(account: Account): Promise<boolean> {
   return response.ok;
 }
 
+function languageHint(provider: ProviderId, language: string): string | null {
+  if (language === AUTO) return null;
+  if (provider === 'openai' && language.startsWith('zh-')) return language.toLowerCase();
+  const base = language.split('-')[0];
+  return provider === 'groq' && base === 'jv' ? 'jw' : base;
+}
+
 export async function transcribeAudio(
   audioBlob: Blob,
   account: Account,
@@ -80,20 +93,24 @@ export async function transcribeAudio(
   const formData = new FormData();
   formData.append('file', audioBlob, 'audio.wav');
   formData.append('model', speech.model);
-  if (language !== 'auto') formData.append(speech.languageField, language);
+  const hint = languageHint(account.provider, language);
+  if (hint) formData.append(speech.languageField, hint);
 
-  const data = await post(account, '/audio/transcriptions', formData);
+  const data = await post(account, '/audio/transcriptions', formData).catch((err) => {
+    if (!hint || !(err instanceof ServiceError) || err.status !== 400) throw err;
+    formData.delete(speech.languageField);
+    return post(account, '/audio/transcriptions', formData);
+  });
   return {
     text: data.text || '',
-    detectedLanguage: language === 'auto' ? data.languages?.[0]?.code || 'auto' : language,
+    detectedLanguage: language === AUTO ? data.languages?.[0]?.code || AUTO : language,
   };
 }
 
 function getLanguageName(code: string): string {
   // Detection can come back empty; let the model infer the language from the text
-  if (code === 'auto') return 'source-language';
-  const lang = SUPPORTED_LANGUAGES.find((l) => l.code === code);
-  return lang?.name || code;
+  if (code === AUTO) return 'source-language';
+  return englishName(code);
 }
 
 export interface ProcessResult {
@@ -122,7 +139,7 @@ export async function processWithPrompt(
   }
 
   // If using default translation and source is already English, return as-is
-  if (promptId === 'default-translation' && sourceLanguage === 'en') {
+  if (promptId === 'default-translation' && isEnglish(sourceLanguage)) {
     return {
       text: sourceText,
       outputFormat: 'text',

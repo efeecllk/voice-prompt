@@ -5,6 +5,7 @@ import { useFlash } from '../hooks';
 import { CheckIcon, CopyIcon, PlusIcon, TrashIcon } from '../icons';
 import { Button, IconButton, ViewHeader } from '../ui';
 import VoiceFill from './VoiceFill';
+import { t, tx } from '../../i18n';
 
 export type LibraryKind = 'formats' | 'prompts';
 
@@ -29,17 +30,9 @@ const SAMPLE = `You are a helpful assistant. Process the following {sourceLang} 
 Provide your response based on the input.`;
 
 const COPY = {
-  formats: {
-    title: 'Custom templates',
-    item: 'template',
-    empty: 'A template says how to rewrite what you say, such as turning it into a commit message.',
-  },
-  prompts: {
-    title: 'My prompts',
-    item: 'prompt',
-    empty: 'Keep prompts you use often here, ready to copy. You can also save a favorite result.',
-  },
-};
+  formats: { title: 'advanced.templates', add: 'library.newTemplate', edit: 'library.editTemplate', empty: 'library.emptyTemplates' },
+  prompts: { title: 'advanced.prompts', add: 'library.newPrompt', edit: 'library.editPrompt', empty: 'library.emptyPrompts' },
+} as const;
 
 const input = 'w-full rounded-lg bg-card px-2.5 py-2 text-body placeholder:text-muted disabled:opacity-60';
 
@@ -87,7 +80,7 @@ export default function PromptLibrary({ kind, onBack }: { kind: LibraryKind; onB
           <span className="flex items-center gap-1">
             {extra}
             {text[key] && (
-              <IconButton label={copied === key ? 'Copied' : `Copy ${label.toLowerCase()}`} onClick={() => copyText(draft[key], key)}>
+              <IconButton label={copied === key ? t('common.copied') : t('library.copyField', { field: label })} onClick={() => copyText(draft[key], key)}>
                 {copied === key ? <CheckIcon size={13} className="text-good" /> : <CopyIcon size={13} />}
               </IconButton>
             )}
@@ -105,8 +98,8 @@ export default function PromptLibrary({ kind, onBack }: { kind: LibraryKind; onB
 
     return (
       <div className="flex h-full flex-col">
-        <ViewHeader title={`${draft.id ? 'Edit' : 'New'} ${copy.item}`} onBack={() => setDraft(null)}>
-          <Button variant="primary" onClick={save} disabled={busy || !text.name || !text.systemPrompt}>Save</Button>
+        <ViewHeader title={t(draft.id ? copy.edit : copy.add)} onBack={() => setDraft(null)}>
+          <Button variant="primary" onClick={save} disabled={busy || !text.name || !text.systemPrompt}>{t('common.save')}</Button>
         </ViewHeader>
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3 pt-1">
           {!draft.id && (
@@ -116,23 +109,23 @@ export default function PromptLibrary({ kind, onBack }: { kind: LibraryKind; onB
               onBusyChange={setBusy}
             />
           )}
-          {field('name', 'Name', <input type="text" placeholder="Commit message" className={input} {...bind('name')} />)}
-          {field('description', 'Description', <input type="text" placeholder="Optional" className={input} {...bind('description')} />)}
+          {field('name', t('library.name'), <input type="text" placeholder={t('library.namePlaceholder')} className={input} {...bind('name')} />)}
+          {field('description', t('library.description'), <input type="text" placeholder={t('library.optional')} className={input} {...bind('description')} />)}
           {field(
             'systemPrompt',
-            'Instructions',
-            <textarea rows={8} placeholder="Rewrite the {sourceLang} text as…" className={`${input} resize-none`} {...bind('systemPrompt')} />,
+            t('library.instructions'),
+            <textarea rows={8} placeholder={t('library.instructionsPlaceholder')} className={`${input} resize-none`} {...bind('systemPrompt')} />,
             formats && !draft.systemPrompt && (
               <button type="button" onClick={() => setDraft({ ...draft, systemPrompt: SAMPLE })} className="rounded text-label font-medium underline underline-offset-2">
-                Use an example
+                {t('library.example')}
               </button>
             )
           )}
           <p className="px-1 text-label text-muted">
-            <code className="font-mono text-ink">{'{sourceLang}'}</code> becomes the language you spoke.
+            {tx('library.placeholderHint', { sourceLang: <code className="font-mono text-ink">{'{sourceLang}'}</code> })}
           </p>
           {formats && (
-            <div role="group" aria-label="Icon" className="grid grid-cols-6 gap-1 rounded-xl bg-card p-1.5">
+            <div role="group" aria-label={t('library.icon')} className="grid grid-cols-6 gap-1 rounded-xl bg-card p-1.5">
               {ICONS.map((icon) => (
                 <button
                   key={icon}
@@ -153,34 +146,34 @@ export default function PromptLibrary({ kind, onBack }: { kind: LibraryKind; onB
 
   return (
     <div className="flex h-full flex-col">
-      <ViewHeader title={copy.title} onBack={onBack}>
-        <IconButton label={`New ${copy.item}`} onClick={() => setDraft(EMPTY)}>
+      <ViewHeader title={t(copy.title)} onBack={onBack}>
+        <IconButton label={t(copy.add)} onClick={() => setDraft(EMPTY)}>
           <PlusIcon size={16} />
         </IconButton>
       </ViewHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {items.length === 0 ? (
           <div className="space-y-3 px-1">
-            <p className="text-body text-muted">{copy.empty}</p>
-            <Button variant="primary" onClick={() => setDraft(EMPTY)}>New {copy.item}</Button>
+            <p className="text-body text-muted">{t(copy.empty)}</p>
+            <Button variant="primary" onClick={() => setDraft(EMPTY)}>{t(copy.add)}</Button>
           </div>
         ) : (
           <ul className="divide-y divide-line rounded-xl bg-card">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center gap-1 pr-1.5">
-                <button type="button" onClick={() => setDraft(item)} className="min-w-0 flex-1 rounded-xl py-2.5 pl-3 text-left">
+              <li key={item.id} className="flex items-center gap-1 pe-1.5">
+                <button type="button" onClick={() => setDraft(item)} className="min-w-0 flex-1 rounded-xl py-2.5 ps-3 text-start">
                   <span className="block truncate text-body font-medium">{item.icon} {item.name}</span>
                   <span className="block truncate text-label text-muted">{item.description || item.systemPrompt}</span>
                 </button>
                 {!formats && (
-                  <IconButton label={copied === item.id ? 'Copied' : 'Copy prompt'} onClick={() => copyText(item.systemPrompt, item.id)}>
+                  <IconButton label={t(copied === item.id ? 'common.copied' : 'library.copyPrompt')} onClick={() => copyText(item.systemPrompt, item.id)}>
                     {copied === item.id ? <CheckIcon size={14} className="text-good" /> : <CopyIcon size={14} />}
                   </IconButton>
                 )}
                 {confirming === item.id ? (
-                  <Button className="!text-danger" onClick={() => remove(item.id)} onBlur={() => setConfirming(null)} autoFocus>Delete</Button>
+                  <Button className="!text-danger" onClick={() => remove(item.id)} onBlur={() => setConfirming(null)} autoFocus>{t('common.delete')}</Button>
                 ) : (
-                  <IconButton label={`Delete ${item.name}`} onClick={() => remove(item.id)}>
+                  <IconButton label={t('library.deleteItem', { name: item.name })} onClick={() => remove(item.id)}>
                     <TrashIcon size={14} />
                   </IconButton>
                 )}

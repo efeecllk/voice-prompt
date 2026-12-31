@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { t } from '../i18n';
 import { singleLine, withoutControls } from './liveText';
 
 export async function insertAtCursor(text: string) {
@@ -8,9 +9,9 @@ export async function insertAtCursor(text: string) {
   } catch (err) {
     if (err === 'accessibility') {
       invoke('check_accessibility', { prompt: true }).catch(console.error);
-      throw new Error('allow Voice Prompt under Accessibility first. The text was copied.');
+      throw new Error(t('error.allowFirst'));
     }
-    if (err === 'focus-changed') throw new Error('there was no other app to go to. The text was copied.');
+    if (err === 'focus-changed') throw new Error(t('error.noOtherApp'));
     throw err;
   }
 }

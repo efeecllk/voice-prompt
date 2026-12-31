@@ -3,6 +3,7 @@ import { PROVIDERS, SPEECH_PROVIDERS, TEXT_PROVIDERS } from '../../lib/providers
 import { Row, Section } from '../ui';
 import ApiKeyField from './ApiKeyField';
 import ProviderSelect from './ProviderSelect';
+import { t } from '../../i18n';
 
 export default function CloudSection({ focusKey }: { focusKey: boolean }) {
   const { engine, apiKeys, speechProvider, setSpeechProvider, textProvider, setTextProvider } = useAppStore();
@@ -11,17 +12,17 @@ export default function CloudSection({ focusKey }: { focusKey: boolean }) {
   const missing = inUse.find((id) => !apiKeys[id]) ?? inUse[0];
 
   return (
-    <Section title="AI services">
+    <Section title={t('cloud.title')}>
       {cloud && (
-        <Row title="Speech to text" hint={PROVIDERS[speechProvider].speech?.price}>
-          <ProviderSelect label="Speech to text" value={speechProvider} options={SPEECH_PROVIDERS} onChange={setSpeechProvider} />
+        <Row title={t('cloud.speech')} hint={t('cloud.price', { price: PROVIDERS[speechProvider].speech?.price ?? '' })}>
+          <ProviderSelect label={t('cloud.speech')} value={speechProvider} options={SPEECH_PROVIDERS} onChange={setSpeechProvider} />
         </Row>
       )}
       <Row
-        title={cloud ? 'Translation and templates' : 'Prompt templates'}
-        hint={cloud ? `Uses ${PROVIDERS[textProvider].textModel}` : 'Dictation and translation work without this'}
+        title={t(cloud ? 'cloud.textAndTemplates' : 'cloud.templates')}
+        hint={cloud ? t('cloud.uses', { model: PROVIDERS[textProvider].textModel }) : t('cloud.optional')}
       >
-        <ProviderSelect label="Text" value={textProvider} options={TEXT_PROVIDERS} onChange={setTextProvider} />
+        <ProviderSelect label={t(cloud ? 'cloud.textAndTemplates' : 'cloud.templates')} value={textProvider} options={TEXT_PROVIDERS} onChange={setTextProvider} />
       </Row>
       {inUse.map((id) => (
         <ApiKeyField key={id} provider={id} focused={focusKey && id === missing} />

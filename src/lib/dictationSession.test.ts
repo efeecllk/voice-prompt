@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createMatcher } from './voiceCommands.ts';
 import {
   createTyper,
   runDictation,
   type DictationEvent,
   type DictationOptions,
 } from './dictationSession.ts';
+
+const pack = (code: string) => JSON.parse(readFileSync(new URL(`../i18n/voice/${code}.json`, import.meta.url), 'utf8'));
+const matcher = createMatcher({ packs: [pack('tr'), pack('en')], english: pack('en'), edits: {} });
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -87,7 +92,7 @@ function setup(options: Partial<DictationOptions> = {}, port: { start?: () => Pr
       onStopping: () => log.push('stopping'),
       onLiveText: (text) => spoken.push(text),
     },
-    { translate: false, voiceCommands: true, typeAtCursor: true, timeoutMs: 50, ...options },
+    { translate: false, matcher, typeAtCursor: true, timeoutMs: 50, ...options },
     stopRequested
   );
   return {

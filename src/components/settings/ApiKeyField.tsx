@@ -5,6 +5,7 @@ import { validateApiKey } from '../../lib/cloud';
 import { PROVIDERS, type ProviderId } from '../../lib/providers';
 import { EyeIcon, EyeOffIcon } from '../icons';
 import { Button, IconButton } from '../ui';
+import { t } from '../../i18n';
 
 interface ApiKeyFieldProps {
   provider: ProviderId;
@@ -28,13 +29,13 @@ export default function ApiKeyField({ provider, focused, onSaved }: ApiKeyFieldP
     try {
       // An empty field removes the saved key
       if (key && !(await validateApiKey({ provider, apiKey: key }))) {
-        setError(`${name} rejected this key. Check that you copied all of it.`);
+        setError(t('key.rejected', { service: name }));
         return;
       }
       await setApiKey(provider, key);
       onSaved?.();
     } catch {
-      setError(`Couldn't reach ${name}. Check your internet connection.`);
+      setError(t('key.unreachable', { service: name }));
     } finally {
       setBusy(false);
     }
@@ -48,7 +49,7 @@ export default function ApiKeyField({ provider, focused, onSaved }: ApiKeyFieldP
         save();
       }}
     >
-      <label htmlFor={`${provider}-key`} className="text-body font-medium">{name} API key</label>
+      <label htmlFor={`${provider}-key`} className="text-body font-medium">{t('key.label', { service: name })}</label>
       <div className="mt-1.5 flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <input
@@ -57,30 +58,30 @@ export default function ApiKeyField({ provider, focused, onSaved }: ApiKeyFieldP
             type={visible ? 'text' : 'password'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={keyHint}
+            placeholder={keyHint ?? t('key.paste')}
             autoComplete="off"
             spellCheck={false}
-            className="h-8 w-full rounded-lg bg-well pl-2.5 pr-9 text-body placeholder:text-muted"
+            className="h-8 w-full rounded-lg bg-well ps-2.5 pe-9 text-body placeholder:text-muted"
           />
-          <span className="absolute right-0.5 top-0.5">
-            <IconButton label={visible ? 'Hide key' : 'Show key'} onClick={() => setVisible(!visible)}>
+          <span className="absolute end-0.5 top-0.5">
+            <IconButton label={t(visible ? 'key.hide' : 'key.show')} onClick={() => setVisible(!visible)}>
               {visible ? <EyeOffIcon size={14} /> : <EyeIcon size={14} />}
             </IconButton>
           </span>
         </div>
         <Button type="submit" variant="primary" disabled={busy || key === apiKey}>
-          {busy ? 'Checking…' : key === apiKey && key ? 'Saved' : 'Save'}
+          {t(busy ? 'common.checking' : key === apiKey && key ? 'common.saved' : 'common.save')}
         </Button>
       </div>
       {error && <p role="alert" className="mt-1.5 text-label text-danger">{error}</p>}
       <p className="mt-1.5 text-label text-muted">
-        Stored only on this computer.{' '}
+        {t('key.stored')}{' '}
         <button
           type="button"
           onClick={() => open(keyUrl)}
           className="font-medium text-ink underline underline-offset-2"
         >
-          Get a key
+          {t('key.get')}
         </button>
       </p>
     </form>

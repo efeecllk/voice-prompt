@@ -8,12 +8,16 @@ import {
   type DictationEvent,
   type DictationResult,
 } from '../lib/dictationSession';
-import { chooseRoute, localeFor, NO_ENGINE, type Route } from '../lib/engine';
+import { chooseRoute, NO_ENGINE, type Route } from '../lib/engine';
+import { localeFor } from '../lib/languages';
 import { transcribeAudio, processWithPrompt } from '../lib/cloud';
 import { sounds } from '../lib/sounds';
 import { sendToTerminal } from '../lib/terminal';
 import { singleLine, withoutControls } from '../lib/liveText';
-import { applyVoiceCommand, matchVoiceCommand } from '../lib/voiceCommands';
+import { createMatcher, phrasesFor, VOICE_COMMANDS } from '../lib/voiceCommands';
+import { voiceSetup } from '../i18n/voice';
+import { appLanguage, t } from '../i18n';
+import { explain } from '../i18n/nativeErrors';
 import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
 
 const DEFAULT_OUTPUT = 'default-translation';
@@ -39,7 +43,7 @@ type HudState = 'listening' | 'processing' | 'done' | 'error';
 
 function updateHud(state: HudState, text: string) {
   const dark = document.documentElement.classList.contains('dark');
-  emit('hud-state', { state, text, dark }).catch(console.error);
+  emit('hud-state', { state, text, dark, language: appLanguage() }).catch(console.error);
 }
 
 function showHud(state: HudState, text = '') {
@@ -68,7 +72,8 @@ function onStopping() {
   showHud('processing', liveText);
 }
 
-function fail(message: string) {
+function fail(error: unknown) {
+  const message = explain(error);
   useAppStore.getState().setError(message);
   sounds.error();
   showHud('error', message);
@@ -93,17 +98,25 @@ async function pickRoute(): Promise<Route> {
   });
 }
 
+function voice() {
+  const settings = useAppStore.getState();
+  if (!settings.voiceCommands) return { matcher: null, phrases: [] };
+  const setup = voiceSetup(settings);
+  return { matcher: createMatcher(setup), phrases: VOICE_COMMANDS.flatMap(({ command }) => phrasesFor(command, setup)) };
+}
+
 function dictateLocally(
   translate: boolean,
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { sourceLanguage, voiceCommands, setLiveText } = useAppStore.getState();
+  const { sourceLanguage, setLiveText } = useAppStore.getState();
+  const { matcher, phrases } = voice();
   return runDictation(
     {
       listen: (handler) =>
         listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
-      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate }),
+      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate, phrases }),
       stop: () => invoke('stop_dictation'),
       type: typeText,
       onListening,
@@ -115,7 +128,7 @@ function dictateLocally(
     },
     // Rust kills a hung engine after 30 s and frees the session with an error event. Giving
     // up before that would make the next dictation fail with "Already dictating".
-    { translate, voiceCommands, typeAtCursor, timeoutMs: 35_000 },
+    { translate, matcher, typeAtCursor, timeoutMs: 35_000 },
     stopRequested
   );
 }
@@ -150,7 +163,8 @@ async function dictateInCloud(
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { apiKeys, speechProvider, sourceLanguage, voiceCommands, mode, outputPrompt } = useAppStore.getState();
+  const { apiKeys, speechProvider, sourceLanguage, mode, outputPrompt } = useAppStore.getState();
+  const { matcher } = voice();
 
   await invoke('start_recording');
   onListening();
@@ -171,12 +185,12 @@ async function dictateInCloud(
       output = await rewrite(source, detectedLanguage);
     } else if (mode === 'translate') {
       // Cut the command out first, or its phrase would be translated away
-      const match = voiceCommands ? matchVoiceCommand(source) : null;
+      const match = matcher?.match(source);
       const text = match ? match.rest : source;
       const translated = text && (await rewrite(text, detectedLanguage));
       output = match ? `${match.command.command} ${translated}`.trim() : translated;
-    } else if (voiceCommands) {
-      output = applyVoiceCommand(source);
+    } else if (matcher) {
+      output = matcher.apply(source);
     }
   } catch (err) {
     return { source, output: source, error: err instanceof Error ? err.message : String(err), typingError: null };
@@ -191,7 +205,7 @@ async function deliver(result: DictationResult) {
   const { setResult, addToHistory, typeAtCursor, pasteWhenDone, autoPaste, autoSubmit, targetTerminal } =
     useAppStore.getState();
 
-  if (!output.trim()) return fail(error ?? 'No speech was recognised. Please try again.');
+  if (!output.trim()) return fail(error ?? t('error.noSpeech'));
 
   setResult(source, output);
   addToHistory(source, output);
@@ -200,19 +214,17 @@ async function deliver(result: DictationResult) {
   const pasting = typeAtCursor && pasteWhenDone;
   await invoke('copy_text', { text: withoutControls(pasting ? singleLine(output) : output) });
 
-  if (error) return fail(`${error} The text so far was copied.`);
+  if (error) return fail(t('error.partlyCopied', { error: explain(error) }));
 
   let { typingError } = result;
   if (pasting) {
     typingError = await pressKeys('paste').then(() => null, String);
   }
   if (typingError === 'accessibility') {
-    return fail(
-      'The text was copied but not inserted. Allow Voice Prompt in System Settings > Privacy & Security > Accessibility.'
-    );
+    return fail(t('error.notInsertedPermission'));
   }
   if (typingError && typingError !== 'focus-changed') {
-    return fail(`The text was copied but not inserted: ${typingError}`);
+    return fail(t('error.notInserted', { error: typingError }));
   }
 
   sounds.done();
@@ -221,8 +233,8 @@ async function deliver(result: DictationResult) {
     !typingError
       ? output
       : pasteWhenDone
-        ? 'Copied. There was no other app to paste into.'
-        : 'Typing stopped when you took over. The full text was copied.'
+        ? t('error.noPasteTarget')
+        : t('error.tookOver')
   );
 
   if (!typeAtCursor && autoPaste && targetTerminal) {
@@ -241,7 +253,7 @@ async function dictate(stopRequested: Promise<void>) {
   clearCurrent();
   try {
     const route = await pickRoute();
-    if (route.via === 'none') return fail(route.reason);
+    if (route.via === 'none') return fail(t(route.reason));
     const result =
       route.via === 'local'
         ? await (route.rewrite
@@ -250,7 +262,7 @@ async function dictate(stopRequested: Promise<void>) {
         : await dictateInCloud(typing, stopRequested);
     await deliver(result);
   } catch (err) {
-    fail(err instanceof Error ? err.message : String(err));
+    fail(err);
   } finally {
     setRecording(false);
     setProcessing(false);

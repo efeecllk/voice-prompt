@@ -3,6 +3,8 @@ mod dictation;
 mod recorder;
 mod typing;
 
+use std::sync::Mutex;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -172,6 +174,49 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
     activate_windows_app(window);
 }
 
+#[derive(Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TrayLabels {
+    open: String,
+    settings: String,
+    quit: String,
+    quit_confirm: String,
+    close: String,
+    close_confirm: String,
+    cancel: String,
+}
+
+impl Default for TrayLabels {
+    fn default() -> Self {
+        Self {
+            open: "Open Voice Prompt".into(),
+            settings: "Settings…".into(),
+            quit: "Quit Voice Prompt".into(),
+            quit_confirm: "Are you sure you want to quit?".into(),
+            close: "Close Voice Prompt".into(),
+            close_confirm: "Are you sure you want to close?".into(),
+            cancel: "Cancel".into(),
+        }
+    }
+}
+
+struct TrayMenu {
+    open: MenuItem<tauri::Wry>,
+    settings: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+    labels: Mutex<TrayLabels>,
+}
+
+// The texts live in the frontend, with those of every other language
+#[tauri::command]
+fn translate_menu(menu: tauri::State<'_, TrayMenu>, labels: TrayLabels) -> Result<(), String> {
+    menu.open.set_text(&labels.open).map_err(|e| e.to_string())?;
+    menu.settings.set_text(&labels.settings).map_err(|e| e.to_string())?;
+    menu.quit.set_text(&labels.quit).map_err(|e| e.to_string())?;
+    *menu.labels.lock().unwrap() = labels;
+    Ok(())
+}
+
 pub fn run() {
     #[allow(unused_mut)]
     let mut app = tauri::Builder::default()
@@ -191,10 +236,12 @@ pub fn run() {
         .manage(typing::Target::default())
         .setup(|app| {
             // Create tray menu
-            let quit_item = MenuItem::with_id(app, "quit", "Quit Voice Prompt", true, None::<&str>)?;
-            let open_item = MenuItem::with_id(app, "open", "Open Voice Prompt", true, None::<&str>)?;
-            let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+            let labels = TrayLabels::default();
+            let quit_item = MenuItem::with_id(app, "quit", &labels.quit, true, None::<&str>)?;
+            let open_item = MenuItem::with_id(app, "open", &labels.open, true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", &labels.settings, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &settings_item, &quit_item])?;
+            app.manage(TrayMenu { open: open_item, settings: settings_item, quit: quit_item, labels: Mutex::new(labels) });
 
             // Create tray icon - use platform-specific icon
             #[cfg(target_os = "macos")]
@@ -227,12 +274,13 @@ pub fn run() {
                         open_settings(app.clone());
                     }
                     if event.id == "quit" {
+                        let labels = app.state::<TrayMenu>().labels.lock().unwrap().clone();
                         let confirmed = app
                             .dialog()
-                            .message("Are you sure you want to quit?")
-                            .title("Quit Voice Prompt")
+                            .message(labels.quit_confirm)
+                            .title(labels.quit.clone())
                             .kind(MessageDialogKind::Warning)
-                            .buttons(MessageDialogButtons::OkCancel)
+                            .buttons(MessageDialogButtons::OkCancelCustom(labels.quit, labels.cancel))
                             .blocking_show();
 
                         if confirmed {
@@ -288,6 +336,7 @@ pub fn run() {
             hide_window,
             open_app,
             open_settings,
+            translate_menu,
             set_hud,
             resize_hud,
             check_accessibility,
@@ -312,13 +361,14 @@ pub fn run() {
 
                 // Show confirmation dialog
                 let window_clone = window.clone();
+                let labels = window.state::<TrayMenu>().labels.lock().unwrap().clone();
                 let confirmed = window
                     .app_handle()
                     .dialog()
-                    .message("Are you sure you want to close?")
-                    .title("Close Voice Prompt")
+                    .message(labels.close_confirm)
+                    .title(labels.close.clone())
                     .kind(MessageDialogKind::Warning)
-                    .buttons(MessageDialogButtons::OkCancel)
+                    .buttons(MessageDialogButtons::OkCancelCustom(labels.close, labels.cancel))
                     .blocking_show();
 
                 if confirmed {

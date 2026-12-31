@@ -64,6 +64,7 @@ function installNativeSide({ apiKey, settings, accessibility, engine, window: la
     send_to_terminal: () => null,
     open_app: () => null,
     open_settings: () => null,
+    translate_menu: () => null,
     set_hud: () => null,
     resize_hud: () => null,
     type_text: () => null,
