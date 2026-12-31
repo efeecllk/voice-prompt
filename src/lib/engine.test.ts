@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chooseRoute, NO_ENGINE, upgradeSettings, type RouteInput } from './engine.ts';
+import { chooseRoute, modeAfterSetup, NO_ENGINE, upgradeSettings, type RouteInput } from './engine.ts';
 
 const advice = JSON.parse(readFileSync(new URL('../i18n/ui/en.json', import.meta.url), 'utf8'));
 
@@ -60,20 +60,40 @@ test('a prompt template keeps on-device speech on the device and only sends the 
 });
 
 test('settings from before on-device dictation keep their behaviour', () => {
-  assert.deepEqual(upgradeSettings({ sourceLanguage: 'tr', autoPaste: false }), {
+  assert.deepEqual(upgradeSettings({ sourceLanguage: 'tr', autoPaste: false }, true), {
     sourceLanguage: 'tr',
     autoPaste: false,
     engine: 'cloud',
     mode: 'translate',
     typeAtCursor: true,
   });
-  assert.deepEqual(upgradeSettings({ autoPaste: true }), {
+  assert.deepEqual(upgradeSettings({ autoPaste: true }, true), {
     autoPaste: true,
     engine: 'cloud',
     mode: 'translate',
     typeAtCursor: false,
   });
   const current = { engine: 'local', mode: 'dictate', autoPaste: true };
-  assert.deepEqual(upgradeSettings(current), current);
-  assert.deepEqual(upgradeSettings(undefined), {});
+  assert.deepEqual(upgradeSettings(current, true), current);
+  assert.deepEqual(upgradeSettings(undefined, true), {});
+});
+
+test('setup ends in a mode that works, and keeps the mode when nothing speaks against it', () => {
+  const noTranslation = { supported: true, installed: true, translation: 'unsupported' } as const;
+  const after = (change: Partial<Parameters<typeof modeAfterSetup>[0]>) =>
+    modeAfterSetup({ engine: 'local', mode: 'translate', language: 'tr', status: ready.status, ...change });
+  assert.equal(after({}), 'translate');
+  assert.equal(after({ mode: 'dictate' }), 'translate');
+  assert.equal(after({ engine: 'tinyasr', status: noTranslation }), 'dictate');
+  assert.equal(after({ language: 'en-US', status: noTranslation }), 'translate');
+  assert.equal(after({ status: null }), 'translate');
+  assert.equal(after({ status: NO_ENGINE }), 'translate');
+  assert.equal(after({ engine: 'cloud', mode: 'dictate', status: null }), 'translate');
+});
+
+test('settings that chose the Apple engine off the Mac move to one that runs there', () => {
+  const saved = { engine: 'local', mode: 'translate', sourceLanguage: 'tr' };
+  assert.deepEqual(upgradeSettings(saved, false), { engine: 'tinyasr', mode: 'dictate', sourceLanguage: 'tr' });
+  const cloud = { engine: 'cloud', mode: 'translate' };
+  assert.deepEqual(upgradeSettings(cloud, false), cloud);
 });

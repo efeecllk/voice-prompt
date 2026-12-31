@@ -2,6 +2,8 @@ import { useEffect, ReactNode } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { TOGGLE_RECORDING_EVENT } from '../hooks/useGlobalShortcut';
 import { MicrophoneIcon, SpinnerIcon, ChipIcon, CloudIcon } from './icons';
+import { DEVICE_ENGINE } from '../lib/engine';
+import { isMac } from '../lib/platform';
 import { PROVIDERS } from '../lib/providers';
 import { useEngineInstall } from './useEngineInstall';
 import { useRoute, useTemplate } from './hooks';
@@ -51,11 +53,11 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
         ? { text: t('panel.gettingTranslation', { language }) }
         : { text: installError ?? t('panel.getTranslation', { language }), action: t('common.download'), onAction: installTranslation };
     } else {
-      setup = { text: t('panel.noTranslation', { language }), action: t('common.useCloud'), onAction: useCloud };
+      setup = { text: isMac ? t('panel.noTranslation', { language }) : t('error.noTranslation'), action: t('common.useCloud'), onAction: useCloud };
     }
   }
 
-  const onDevice = engine === 'local';
+  const onDevice = engine !== 'cloud';
   const ready = !setup && !isProcessing;
 
   useEffect(() => {
@@ -103,13 +105,13 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
           className="flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-label font-medium text-display-muted transition-colors hover:bg-display-raised hover:text-display-ink"
         >
           {onDevice ? <ChipIcon size={13} /> : <CloudIcon size={13} />}
-          {onDevice ? t('engine.device') : PROVIDERS[speechProvider].name}
+          {engine === 'tinyasr' ? 'TinyASR' : onDevice ? t('engine.device') : PROVIDERS[speechProvider].name}
           {template && <span className="truncate text-display-ink">{template.name}</span>}
         </button>
         {!onDevice && engineStatus?.supported && (
           <button
             type="button"
-            onClick={() => setEngine('local')}
+            onClick={() => setEngine(DEVICE_ENGINE)}
             disabled={isRecording || isProcessing}
             className="me-auto h-7 rounded-lg px-1.5 text-label font-semibold text-amber transition-colors hover:bg-display-raised disabled:opacity-45"
           >

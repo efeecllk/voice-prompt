@@ -1,9 +1,8 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Radio, RadioGroup, Switch } from '@headlessui/react';
 import { BackIcon } from './icons';
+import { isMac } from '../lib/platform';
 import { t } from '../i18n';
-
-export const isMac = navigator.userAgent.includes('Mac');
 
 const MAC_KEYS: Record<string, string> = { CommandOrControl: '⌘', Alt: '⌥', Shift: '⇧', Period: '.' };
 const PC_KEYS: Record<string, string> = { CommandOrControl: 'Ctrl', Period: '.' };

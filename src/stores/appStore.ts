@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { invoke } from '@tauri-apps/api/core';
 import { secureStorage } from '../lib/secureStorage';
-import { NO_ENGINE, upgradeSettings, type EngineStatus } from '../lib/engine';
+import { DEVICE_ENGINE, deviceEngine, NO_ENGINE, upgradeSettings, type Engine, type EngineStatus } from '../lib/engine';
+import { isMac } from '../lib/platform';
 import { localeFor, matchLanguage, SPOKEN_LANGUAGES } from '../lib/languages';
 import { phraseKey, type PhraseEdits } from '../lib/voiceCommands';
 import { applyAppLanguage } from '../lib/appLanguage';
@@ -53,7 +54,7 @@ interface AppState {
   onboardingDone: boolean;
 
   // Dictation settings
-  engine: 'local' | 'cloud';
+  engine: Engine;
   mode: 'dictate' | 'translate';
   typeAtCursor: boolean;
   pasteWhenDone: boolean; // instead of typing while speaking
@@ -82,6 +83,7 @@ interface AppState {
   currentEnglish: string;
   error: string | null;
   engineStatus: EngineStatus | null;
+  appleSupported: boolean;
   liveText: string; // what is being said now
   failedRecording: Blob | null;
 
@@ -96,7 +98,7 @@ interface AppState {
   setShortcut: (shortcut: string) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
-  setEngine: (engine: 'local' | 'cloud') => void;
+  setEngine: (engine: Engine) => void;
   setMode: (mode: 'dictate' | 'translate') => void;
   setTypeAtCursor: (typeAtCursor: boolean) => void;
   setPasteWhenDone: (pasteWhenDone: boolean) => void;
@@ -145,8 +147,8 @@ export const useAppStore = create<AppState>()(
       onboardingDone: false,
 
       // Dictation settings
-      engine: 'local',
-      mode: 'translate',
+      engine: DEVICE_ENGINE,
+      mode: isMac ? 'translate' : 'dictate',
       typeAtCursor: true,
       pasteWhenDone: false,
       voiceCommands: true,
@@ -174,6 +176,7 @@ export const useAppStore = create<AppState>()(
       currentEnglish: '',
       error: null,
       engineStatus: null,
+      appleSupported: isMac,
       liveText: '',
       failedRecording: null,
 
@@ -201,7 +204,10 @@ export const useAppStore = create<AppState>()(
       setShortcut: (shortcut) => set({ shortcut }),
       setTheme: (theme) => set({ theme }),
       setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
-      setEngine: (engine) => set({ engine }),
+      setEngine: (engine) => {
+        set({ engine, engineStatus: null });
+        void get().refreshEngineStatus();
+      },
       setMode: (mode) => set({ mode }),
       setTypeAtCursor: (typeAtCursor) => set({ typeAtCursor }),
       setPasteWhenDone: (pasteWhenDone) => set({ pasteWhenDone }),
@@ -226,12 +232,14 @@ export const useAppStore = create<AppState>()(
         set({ phraseEdits });
       },
       refreshEngineStatus: async () => {
-        const locale = localeFor(get().sourceLanguage);
-        const engineStatus = await invoke<EngineStatus>('engine_status', { locale }).catch(
-          () => NO_ENGINE
-        );
-        // The language may have changed while the check ran
-        if (localeFor(get().sourceLanguage) === locale) set({ engineStatus });
+        const wanted = () => ({ engine: deviceEngine(get().engine), locale: localeFor(get().sourceLanguage) });
+        const { engine, locale } = wanted();
+        const check = (engine: Engine) => invoke<EngineStatus>('engine_status', { engine, locale }).catch(() => NO_ENGINE);
+        const apple = isMac ? check('local') : NO_ENGINE;
+        const [{ supported: appleSupported }, engineStatus] = await Promise.all([apple, engine === 'local' ? apple : check(engine)]);
+        // The language or the engine may have changed while the check ran
+        if (wanted().locale !== locale || wanted().engine !== engine) return;
+        set({ engineStatus, appleSupported });
       },
       setLiveText: (liveText) => set({ liveText }),
       setFailedRecording: (failedRecording) => set({ failedRecording }),
@@ -320,7 +328,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'voice-prompt-storage',
-      merge: (saved, current) => ({ ...current, ...upgradeSettings(saved) }),
+      merge: (saved, current) => ({ ...current, ...upgradeSettings(saved, isMac) }),
       partialize: (state) => ({
         // Note: apiKeys are stored separately via secureStorage (Tauri Store plugin)
         sourceLanguage: state.sourceLanguage,

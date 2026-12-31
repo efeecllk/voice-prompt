@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compiles voice-engine and checks it end to end with synthesised Turkish speech, sent at the pace of a microphone.
-# Needs macOS 26+, ffmpeg, the "Yelda" system voice and the tr-TR dictation model.
+# Needs macOS 26+, ffmpeg, the "Yelda" system voice, and the tr-TR dictation model and translation.
 set -euo pipefail
 
 dir=$(mktemp -d)
@@ -26,6 +26,12 @@ has '"type":"final"' "$dir/before-eof"
 has 'Giriş sayfasındaki' "$dir/out"
 has 'testleri çalıştır' "$dir/out"
 tail -1 "$dir/out" | grep -q '"type":"done"' || fail "expected done last" "$dir/out"
+
+# What another engine recognised comes back translated, in the same order.
+printf '%s\n' '{"type":"ready"}' '{"type":"final","text":"Testleri çalıştır."}' '{"type":"done"}' |
+  "$engine" translate --locale tr-TR > "$dir/translated"
+has '"translation":"[^"]*tests' "$dir/translated"
+tail -1 "$dir/translated" | grep -q '"type":"done"' || fail "expected done last" "$dir/translated"
 
 # A muted microphone and an empty stream produce no text.
 for blocks in 4 0; do

@@ -1,13 +1,14 @@
 import { useAppStore } from '../../stores/appStore';
+import EnginePicker from '../EnginePicker';
 import LanguageSelect from '../LanguageSelect';
 import { useEngineInstall } from '../useEngineInstall';
-import { Button, ErrorText, Row, Section, Segmented } from '../ui';
+import { Button, ErrorText, Row, Section } from '../ui';
 import { languageName, percent, t } from '../../i18n';
 
 const Installed = () => <span className="text-label font-medium text-good">{t('common.installed')}</span>;
 
 export default function EngineSection() {
-  const { engine, setEngine, engineStatus, sourceLanguage, isRecording, isProcessing } = useAppStore();
+  const { engine, engineStatus, sourceLanguage } = useAppStore();
   const { progress, translationPending, error, install, installTranslation } = useEngineInstall();
   const language = languageName(sourceLanguage);
 
@@ -15,7 +16,7 @@ export default function EngineSection() {
   if (!engineStatus) {
     model = <Row title={t('engine.model')} hint={t('common.checking')} />;
   } else if (!engineStatus.supported) {
-    model = <Row title={t('engine.model')} hint={t('engine.unavailable', { language })} />;
+    model = <Row title={t('engine.model')} hint={t(engine === 'tinyasr' ? 'engine.noTranslation' : 'engine.unavailable', { language })} />;
   } else if (engineStatus.installed) {
     model = <Row title={`${t('engine.model')}: ${language}`} hint={t('common.worksOffline')}><Installed /></Row>;
   } else {
@@ -32,25 +33,11 @@ export default function EngineSection() {
 
   return (
     <Section title={t('engine.title')}>
-      <div className="p-2">
-        <Segmented
-          label={t('engine.title')}
-          value={engine}
-          onChange={setEngine}
-          disabled={isRecording || isProcessing}
-          options={[
-            { value: 'local', label: t('engine.device') },
-            { value: 'cloud', label: t('engine.cloud') },
-          ]}
-        />
-        <p className="px-1 pt-2 text-label text-muted">
-          {t(engine === 'local' ? 'engine.deviceHint' : 'engine.cloudHint')}
-        </p>
-      </div>
+      <EnginePicker />
       <Row title={t('language.spoken')}>
         <LanguageSelect />
       </Row>
-      {engine === 'local' && (
+      {engine !== 'cloud' && (
         <>
           {model}
           {error && <ErrorText>{error}</ErrorText>}
