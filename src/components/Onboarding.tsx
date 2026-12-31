@@ -1,5 +1,5 @@
 import { ReactNode, useState } from 'react';
-import { SUPPORTED_LANGUAGES, useAppStore } from '../stores/appStore';
+import { useAppStore } from '../stores/appStore';
 import { useAccessibility, useAutostart } from './hooks';
 import { useEngineInstall } from './useEngineInstall';
 import Caret from './Caret';
@@ -11,6 +11,7 @@ import ProviderSelect from './settings/ProviderSelect';
 import { PROVIDERS, SPEECH_PROVIDERS } from '../lib/providers';
 import { CheckIcon } from './icons';
 import { Button, ErrorText, Row, Shortcut, Toggle, isMac } from './ui';
+import { languageName, percent, t, tx } from '../i18n';
 
 const STEPS = ['engine', 'permissions', 'try'] as const;
 
@@ -33,7 +34,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
   const [step, setStep] = useState(0);
   const [micGranted, setMicGranted] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
-  const language = SUPPORTED_LANGUAGES.find((l) => l.code === sourceLanguage)?.name ?? '';
+  const language = languageName(sourceLanguage);
 
   const allowMic = async () => {
     setMicError(null);
@@ -43,22 +44,18 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
       stream.getTracks().forEach((track) => track.stop());
       setMicGranted(true);
     } catch {
-      setMicError(
-        isMac
-          ? 'The microphone is blocked. Turn on Voice Prompt in System Settings, under Privacy & Security, Microphone.'
-          : 'The microphone is blocked. Allow it in your system settings, then try again.'
-      );
+      setMicError(t(isMac ? 'onboarding.micBlockedMac' : 'onboarding.micBlocked'));
     }
   };
 
   const engineReady = engineStatus?.supported ? engineStatus.installed && engineStatus.translation !== 'supported' : engine === 'cloud' && !!apiKeys[speechProvider];
   const ready = [engineReady, micGranted && accessibility.granted, true][step];
 
-  const heading = ['Speak, and it types', 'Two permissions', 'Try it'][step];
+  const heading = [t('onboarding.title1'), t('onboarding.title2'), t('onboarding.title3')][step];
   const intro = [
-    'Voice Prompt turns your voice into text wherever you type. Pick the language you speak.',
-    'It needs to hear you, and to type for you in other apps.',
-    <>Press the microphone and say something. After this, <Shortcut value={shortcut} /> does the same in any app.</>,
+    t('onboarding.intro1'),
+    t('onboarding.intro2'),
+    tx('onboarding.intro3', { shortcut: <Shortcut value={shortcut} /> }),
   ][step];
 
   return (
@@ -66,7 +63,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
       <header className="px-2 pb-5 pt-7">
         {step === 0 && (
           <div aria-hidden="true" className="-mx-2 -mt-4 mb-6 rounded-2xl bg-display px-[18px] pb-4 pt-5 text-display-ink">
-            <p className="text-hero font-medium tracking-[-0.012em]">Your words land at your cursor.<Caret /></p>
+            <p className="text-hero font-medium tracking-[-0.012em]">{t('panel.landsWordsCursor')}<Caret /></p>
             <Waveform active={false} bars={52} className="mt-10 h-6" />
           </div>
         )}
@@ -78,57 +75,57 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
         {STEPS[step] === 'engine' && (
           <>
             <div className="divide-y divide-line rounded-xl bg-card">
-              <Row title="I speak">
+              <Row title={t('onboarding.speak')}>
                 <LanguageSelect />
               </Row>
-              {!engineStatus && <Row title="Speech model" hint="Checking…" />}
+              {!engineStatus && <Row title={t('engine.model')} hint={t('common.checking')} />}
               {engineStatus?.supported && (
                 <Row
-                  title={`${language} speech model`}
+                  title={`${t('engine.model')}: ${language}`}
                   hint={
                     engineStatus.installed
-                      ? 'Works offline'
+                      ? t('common.worksOffline')
                       : progress === null
-                        ? 'One download, then it works offline'
-                        : `Downloading, ${Math.round(progress * 100)}% done`
+                        ? t('onboarding.oneDownload')
+                        : t('common.downloading', { percent: percent(progress) })
                   }
                 >
                   {engineStatus.installed ? (
-                    <Done>Ready</Done>
+                    <Done>{t('common.ready')}</Done>
                   ) : progress === null ? (
-                    <Button variant="primary" onClick={install}>Download</Button>
+                    <Button variant="primary" onClick={install}>{t('common.download')}</Button>
                   ) : (
-                    <progress aria-label="Speech model download" value={progress} className="h-1.5 w-20 accent-ink" />
+                    <progress aria-label={t('panel.modelDownload')} value={progress} className="h-1.5 w-20 accent-ink" />
                   )}
                 </Row>
               )}
               {engineStatus?.supported && engineStatus.translation !== 'unsupported' && (
                 <Row
-                  title={`${language} to English`}
+                  title={t('onboarding.toEnglish', { language })}
                   hint={
                     engineStatus.translation === 'installed'
-                      ? 'Works offline'
+                      ? t('common.worksOffline')
                       : translationPending
-                        ? 'Downloading, this can take a few minutes'
-                        : 'Speak your language, get English'
+                        ? t('common.downloadingSlow')
+                        : t('onboarding.toEnglishHint')
                   }
                 >
                   {engineStatus.translation === 'installed' ? (
-                    <Done>Ready</Done>
+                    <Done>{t('common.ready')}</Done>
                   ) : (
-                    !translationPending && <Button variant="primary" onClick={installTranslation}>Download</Button>
+                    !translationPending && <Button variant="primary" onClick={installTranslation}>{t('common.download')}</Button>
                   )}
                 </Row>
               )}
               {engineStatus && !engineStatus.supported && (
                 <>
                   <Row
-                    title="On-device speech isn't available"
-                    hint={`${language} needs macOS 26 or later. You can use your own API key instead.`}
+                    title={t('onboarding.noDevice')}
+                    hint={t('onboarding.noDeviceHint', { language })}
                   />
-                  <Row title="Service" hint={PROVIDERS[speechProvider].speech?.price}>
+                  <Row title={t('onboarding.service')} hint={t('cloud.price', { price: PROVIDERS[speechProvider].speech?.price ?? '' })}>
                     <ProviderSelect
-                      label="Service"
+                      label={t('onboarding.service')}
                       value={speechProvider}
                       options={SPEECH_PROVIDERS}
                       onChange={(provider) => {
@@ -148,11 +145,11 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
         {STEPS[step] === 'permissions' && (
           <>
             <div className="divide-y divide-line rounded-xl bg-card">
-              <Row title="Microphone" hint="Only on while you're dictating">
-                {micGranted ? <Done>Allowed</Done> : <Button variant="primary" onClick={allowMic}>Allow</Button>}
+              <Row title={t('onboarding.microphone')} hint={t('onboarding.microphoneHint')}>
+                {micGranted ? <Done>{t('common.allowed')}</Done> : <Button variant="primary" onClick={allowMic}>{t('common.allow')}</Button>}
               </Row>
-              <Row title="Accessibility" hint="Lets it type at your cursor">
-                {accessibility.granted ? <Done>Allowed</Done> : <Button variant="primary" onClick={accessibility.request}>Allow</Button>}
+              <Row title={t('onboarding.accessibility')} hint={t('onboarding.accessibilityHint')}>
+                {accessibility.granted ? <Done>{t('common.allowed')}</Done> : <Button variant="primary" onClick={accessibility.request}>{t('common.allow')}</Button>}
               </Row>
             </div>
             {micError && <ErrorText>{micError}</ErrorText>}
@@ -163,22 +160,22 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
           <>
             <DictationPanel onEngineClick={() => setStep(0)} onAddKey={onAddKey} />
             <div className="rounded-xl bg-card">
-              <Row title="Launch at login">
-                <Toggle label="Launch at login" checked={autostart} onChange={setAutostart} />
+              <Row title={t('general.login')}>
+                <Toggle label={t('general.login')} checked={autostart} onChange={setAutostart} />
               </Row>
             </div>
           </>
         )}
       </main>
 
-      <footer className="flex items-center justify-between pl-2 pt-3">
-        <span className="text-label text-muted">Step {step + 1} of {STEPS.length}</span>
+      <footer className="flex items-center justify-between ps-2 pt-3">
+        <span className="text-label text-muted">{t('onboarding.step', { step: step + 1, total: STEPS.length })}</span>
         <Button
           variant={ready ? 'primary' : 'quiet'}
           className="!px-5 !py-2.5 !text-body"
           onClick={() => (step === STEPS.length - 1 ? onFinish() : setStep(step + 1))}
         >
-          {step === STEPS.length - 1 ? 'Start using it' : ready ? 'Continue' : 'Skip for now'}
+          {t(step === STEPS.length - 1 ? 'onboarding.finish' : ready ? 'onboarding.continue' : 'onboarding.skip')}
         </Button>
       </footer>
     </div>

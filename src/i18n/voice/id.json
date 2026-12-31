@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "garis miring", "sles", "slas"],
+  "commands": {
+    "/btw": { "phrases": ["pertanyaan sampingan", "tanya sampingan"] },
+    "/plan": { "phrases": ["mode rencana", "mode perencanaan", "mode plan"] },
+    "ultrathink": { "phrases": ["pikirkan dalam-dalam", "berpikir mendalam"], "heardAs": ["pikirkan dalam2"] },
+    "/goal": { "phrases": ["tetapkan tujuan", "pasang tujuan"] },
+    "/code-review": { "phrases": ["tinjau kode", "review kode", "tinjau kodenya"] },
+    "/compact": { "phrases": ["ringkas percakapan", "padatkan percakapan"] },
+    "/clear": { "phrases": ["bersihkan percakapan", "hapus percakapan"] },
+    "/simplify": { "phrases": ["sederhanakan kode", "sederhanakan kodenya"] },
+    "/loop": { "phrases": ["mode perulangan", "mode loop"], "heardAs": ["mode lup"] },
+    "/diff": { "phrases": ["tampilkan perubahan", "lihat perubahan"] },
+    "/rewind": { "phrases": ["putar balik", "kembali ke titik sebelumnya"] },
+    "/resume": { "phrases": ["lanjutkan percakapan", "lanjutkan sesi"] },
+    "/context": { "phrases": ["tampilkan konteks", "lihat konteks"] },
+    "/usage": { "phrases": ["tampilkan penggunaan", "lihat penggunaan", "cek kuota"] },
+    "/model": { "phrases": ["ganti model", "ubah model"] },
+    "/effort": { "phrases": ["tingkat upaya", "ubah tingkat upaya", "ganti effort"] },
+    "/batch": { "phrases": ["perubahan massal", "ubah massal"], "heardAs": ["perubahan masal", "ubah masal"] },
+    "/security-review": { "phrases": ["tinjau keamanan", "tinjauan keamanan", "review keamanan"] },
+    "/branch": { "phrases": ["cabangkan percakapan", "buat cabang percakapan"] },
+    "/init": { "phrases": ["buat claude md"], "heardAs": ["buat cloud md"] }
+  }
+}

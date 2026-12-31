@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "síláàṣì", "sílááṣì"],
+  "commands": {
+    "/btw": { "phrases": ["ìbéèrè ẹ̀gbẹ́ kan", "ìbéèrè ẹ̀gbẹ́"], "heardAs": ["ìbéèrè lẹ́gbẹ̀ẹ́ kan"] },
+    "/plan": { "phrases": ["ipò ìṣètò", "ipò ètò"], "heardAs": ["ipò plan"] },
+    "ultrathink": { "phrases": ["ronú jinlẹ̀ gan", "ronú jinlẹ̀"], "heardAs": ["ronú jinlẹ̀ gan an", "ronú jinlẹ̀ gan-an ni"] },
+    "/goal": { "phrases": ["gbé àfojúsùn kalẹ̀", "ṣètò àfojúsùn"] },
+    "/code-review": { "phrases": ["yẹ kóòdù wò", "àyẹ̀wò kóòdù"], "heardAs": ["yẹ code wò", "àyẹ̀wò code", "yẹ kódù wò"] },
+    "/compact": { "phrases": ["ṣe àkópọ̀ ìjíròrò", "kó ìjíròrò pọ̀"] },
+    "/clear": { "phrases": ["pa ìjíròrò rẹ́", "nu ìjíròrò kúrò"] },
+    "/simplify": { "phrases": ["mú kóòdù rọrùn"], "heardAs": ["mú code rọrùn", "mú kódù rọrùn"] },
+    "/loop": { "phrases": ["bẹ̀rẹ̀ àyípo", "ipò àṣetúnṣe"], "heardAs": ["bẹ̀rẹ̀ loop"] },
+    "/diff": { "phrases": ["fi àyípadà hàn", "fi àwọn àyípadà hàn"] },
+    "/rewind": { "phrases": ["padà sẹ́yìn"] },
+    "/resume": { "phrases": ["padà sí ìjíròrò àtijọ́", "tẹ̀síwájú nínú ìjíròrò"], "heardAs": ["tẹ̀ síwájú nínú ìjíròrò"] },
+    "/context": { "phrases": ["fi context hàn"], "heardAs": ["fi kọ́ńtẹ́ẹ̀sì hàn"] },
+    "/usage": { "phrases": ["fi ìlò hàn", "fi ìlò mi hàn"] },
+    "/model": { "phrases": ["yí módẹ́lì padà", "pààrọ̀ módẹ́lì"], "heardAs": ["yí model padà"] },
+    "/effort": { "phrases": ["ìwọ̀n akitiyan", "yí akitiyan padà"] },
+    "/batch": { "phrases": ["àyípadà alápapọ̀", "àyípadà lẹ́ẹ̀kan ṣoṣo"] },
+    "/security-review": { "phrases": ["yẹ ààbò wò", "àyẹ̀wò ààbò"] },
+    "/branch": { "phrases": ["ya ẹ̀ka ìjíròrò", "pín ìjíròrò"] },
+    "/init": { "phrases": ["ṣẹ̀dá claude md", "ṣe claude md"] }
+  }
+}

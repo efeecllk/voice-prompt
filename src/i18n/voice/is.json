@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "skástrik", "slass"],
+  "commands": {
+    "/btw": { "phrases": ["hliðarspurning", "ein hliðarspurning", "stutt hliðarspurning"], "heardAs": ["hliðar spurning", "ein hliðar spurning"] },
+    "/plan": { "phrases": ["áætlunarhamur", "skipulagshamur"], "heardAs": ["áætlunar hamur", "skipulags hamur", "áætlunarham"] },
+    "ultrathink": { "phrases": ["hugsaðu djúpt", "hugsaðu mjög vandlega"] },
+    "/goal": { "phrases": ["settu markmið", "settu þér markmið", "settu þér það markmið að"] },
+    "/code-review": { "phrases": ["farðu yfir kóðann", "kóðarýni", "rýndu kóðann"], "heardAs": ["kóða rýni", "rýndu í kóðann"] },
+    "/compact": { "phrases": ["þjappaðu samtalinu", "dragðu samtalið saman"], "heardAs": ["þjappaðu samtalinu saman", "þjappa samtalinu"] },
+    "/clear": { "phrases": ["hreinsaðu samtalið", "byrjaðu nýtt samtal"], "heardAs": ["hreinsa samtalið"] },
+    "/simplify": { "phrases": ["einfaldaðu kóðann"], "heardAs": ["einfalda kóðann"] },
+    "/loop": { "phrases": ["byrjaðu lykkju", "settu í lykkju"], "heardAs": ["byrja lykkju"] },
+    "/diff": { "phrases": ["sýndu breytingarnar", "sýndu breytingar"], "heardAs": ["sýna breytingar", "sýndu mér breytingarnar"] },
+    "/rewind": { "phrases": ["spólaðu til baka", "farðu til baka"], "heardAs": ["spóla til baka"] },
+    "/resume": { "phrases": ["haltu samtalinu áfram", "opnaðu fyrra samtal"], "heardAs": ["halda samtalinu áfram"] },
+    "/context": { "phrases": ["sýndu samhengið", "sýndu samhengi"], "heardAs": ["sýna samhengi"] },
+    "/usage": { "phrases": ["sýndu notkun", "sýndu notkunina"], "heardAs": ["sýna notkun"] },
+    "/model": { "phrases": ["skiptu um líkan", "skiptu um módel"], "heardAs": ["skipta um líkan"] },
+    "/effort": { "phrases": ["breyttu hugsunarstigi", "hugsunarstig"], "heardAs": ["hugsunar stig"] },
+    "/batch": { "phrases": ["fjöldabreyting", "magnbreyting"], "heardAs": ["fjölda breyting", "magn breyting"] },
+    "/security-review": { "phrases": ["farðu yfir öryggið", "öryggisrýni", "öryggisúttekt"], "heardAs": ["öryggis rýni", "öryggis úttekt"] },
+    "/branch": { "phrases": ["búðu til grein af samtalinu", "kvíslaðu samtalinu"] },
+    "/init": { "phrases": ["búðu til claude md"], "heardAs": ["búðu til cloud md", "búðu til claude m d", "búa til claude md"] }
+  }
+}

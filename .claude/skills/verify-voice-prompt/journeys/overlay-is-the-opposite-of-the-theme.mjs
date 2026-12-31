@@ -11,7 +11,7 @@ export default {
     await app.pressShortcut(SHORTCUT);
     await expect.poll(async () => (await calls('plugin:event|emit')).length).toBeGreaterThan(0);
     const [{ args }] = await calls('plugin:event|emit');
-    assert.deepEqual(args, { event: 'hud-state', payload: { state: 'listening', text: '', dark: true } });
+    assert.deepEqual(args, { event: 'hud-state', payload: { state: 'listening', text: '', dark: true, language: 'en' } });
 
     const hud = await open('overlay', { window: 'hud', viewport: { width: 440, height: 160 } });
     await expect.poll(async () => (await hud.calls('plugin:event|listen')).length).toBeGreaterThan(1);

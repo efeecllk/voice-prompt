@@ -7,7 +7,7 @@ export interface Provider {
   name: string;
   baseUrl: string;
   keyUrl: string;
-  keyHint: string;
+  keyHint?: string;
   textModel: string;
   textOptions?: Record<string, string>;
   speech?: { model: string; languageField: string; price: string };
@@ -22,7 +22,7 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     keyHint: 'sk-...',
     textModel: 'gpt-6-luna',
     textOptions: { reasoning_effort: 'none' },
-    speech: { model: 'gpt-transcribe', languageField: 'languages[]', price: 'About $0.27 per hour of speech' },
+    speech: { model: 'gpt-transcribe', languageField: 'languages[]', price: '$0.27' },
   },
   groq: {
     id: 'groq',
@@ -32,15 +32,14 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     keyHint: 'gsk_...',
     textModel: 'openai/gpt-oss-20b',
     textOptions: { reasoning_effort: 'low' },
-    speech: { model: 'whisper-large-v3-turbo', languageField: 'language', price: 'About $0.04 per hour of speech' },
+    speech: { model: 'whisper-large-v3-turbo', languageField: 'language', price: '$0.04' },
   },
   gemini: {
     id: 'gemini',
     name: 'Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     keyUrl: 'https://aistudio.google.com/apikey',
-    keyHint: 'Paste your key',
-    textModel: 'gemini-3.5-flash-lite',
+        textModel: 'gemini-3.5-flash-lite',
   },
   anthropic: {
     id: 'anthropic',

@@ -2,9 +2,9 @@ import { API_KEY } from './app.mjs';
 import { expect } from './expect.mjs';
 
 export const SHORTCUT = 'CommandOrControl+Shift+Space';
-export const cloudSettings = { onboardingDone: true, engine: 'cloud', mode: 'translate' };
+export const cloudSettings = { sourceLanguage: 'tr', onboardingDone: true, engine: 'cloud', mode: 'translate' };
 export const ready = { apiKey: API_KEY, settings: cloudSettings };
-export const onDevice = { settings: { onboardingDone: true, engine: 'local', mode: 'translate' } };
+export const onDevice = { settings: { sourceLanguage: 'tr', onboardingDone: true, engine: 'local', mode: 'translate' } };
 
 export const startButton = (page) => page.getByRole('button', { name: 'Start dictation' });
 export const stopButton = (page) => page.getByRole('button', { name: 'Stop dictation' });

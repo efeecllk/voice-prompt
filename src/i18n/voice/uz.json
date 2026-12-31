@@ -1,0 +1,25 @@
+{
+  "slash": ["slesh", "slash", "qiya chiziq"],
+  "commands": {
+    "/btw": { "phrases": ["yon savol", "kichik yon savol"] },
+    "/plan": { "phrases": ["reja rejimi", "reja rejimida", "rejalash rejimi"] },
+    "ultrathink": { "phrases": ["chuqur oʻyla", "chuqur fikrla"], "heardAs": ["chuqur oyla"] },
+    "/goal": { "phrases": ["maqsad belgila", "maqsad qoʻy"], "heardAs": ["maqsad qoy"] },
+    "/code-review": { "phrases": ["kodni tekshir", "kodni koʻrib chiq"], "heardAs": ["kodni korib chiq"] },
+    "/compact": { "phrases": ["suhbatni ixchamla", "suhbatni qisqartir"] },
+    "/clear": { "phrases": ["suhbatni tozala", "chatni tozala"] },
+    "/simplify": { "phrases": ["kodni soddalashtir"] },
+    "/loop": { "phrases": ["siklni boshla", "sikl boshla"], "heardAs": ["tsiklni boshla", "tsikl boshla"] },
+    "/diff": { "phrases": ["oʻzgarishlarni koʻrsat", "farqlarni koʻrsat"], "heardAs": ["ozgarishlarni korsat", "farqlarni korsat"] },
+    "/rewind": { "phrases": ["orqaga qayt", "orqaga qaytar"] },
+    "/resume": { "phrases": ["oldingi suhbatga qayt", "suhbatni davom ettir"] },
+    "/context": { "phrases": ["kontekstni koʻrsat"], "heardAs": ["kontekstni korsat"] },
+    "/usage": { "phrases": ["limitlarni koʻrsat", "limitni koʻrsat"], "heardAs": ["limitlarni korsat", "limitni korsat"] },
+    "/model": { "phrases": ["modelni almashtir", "modelni oʻzgartir"], "heardAs": ["modelni ozgartir"] },
+    "/effort": { "phrases": ["fikrlash darajasi", "fikrlash darajasini almashtir"] },
+    "/batch": { "phrases": ["ommaviy oʻzgarish", "ommaviy oʻzgartirish"], "heardAs": ["ommaviy ozgarish", "ommaviy ozgartirish"] },
+    "/security-review": { "phrases": ["xavfsizlikni tekshir", "xavfsizlik tekshiruvi"] },
+    "/branch": { "phrases": ["suhbatni tarmoqla", "suhbatdan tarmoq och"] },
+    "/init": { "phrases": ["claude md yarat"], "heardAs": ["cloud md yarat", "klod md yarat"] }
+  }
+}

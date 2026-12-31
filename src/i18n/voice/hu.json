@@ -1,0 +1,25 @@
+{
+  "slash": ["per", "perjel", "slash", "sles"],
+  "commands": {
+    "/btw": { "phrases": ["mellékkérdés", "gyors mellékkérdés", "egy mellékkérdés"], "heardAs": ["mellék kérdés", "gyors mellék kérdés", "egy mellék kérdés"] },
+    "/plan": { "phrases": ["tervezési mód", "tervezési módban", "válts tervezési módba"] },
+    "ultrathink": { "phrases": ["gondolkodj mélyen", "gondolkozz mélyen", "gondolkodj nagyon alaposan"] },
+    "/goal": { "phrases": ["tűzz ki célt", "tűzz ki egy célt", "tűzd ki célul", "tűzd ki célul hogy"] },
+    "/code-review": { "phrases": ["nézd át a kódot", "ellenőrizd a kódot", "kódellenőrzés"], "heardAs": ["kód ellenőrzés"] },
+    "/compact": { "phrases": ["foglald össze a beszélgetést", "tömörítsd a beszélgetést"] },
+    "/clear": { "phrases": ["töröld a beszélgetést", "új beszélgetés"] },
+    "/simplify": { "phrases": ["egyszerűsítsd a kódot"] },
+    "/loop": { "phrases": ["ismételd ciklusban", "ciklusban ismételd"] },
+    "/diff": { "phrases": ["mutasd a változásokat", "mutasd a módosításokat"] },
+    "/rewind": { "phrases": ["tekerj vissza", "tekerd vissza"] },
+    "/resume": { "phrases": ["folytasd az előző beszélgetést", "előző beszélgetés folytatása"] },
+    "/context": { "phrases": ["mutasd a kontextust"] },
+    "/usage": { "phrases": ["mutasd a használatot", "mutasd a limiteket"] },
+    "/model": { "phrases": ["válts modellt", "modellváltás", "cserélj modellt"], "heardAs": ["modell váltás", "válts modelt"] },
+    "/effort": { "phrases": ["gondolkodási szint", "gondolkodási szint módosítása"] },
+    "/batch": { "phrases": ["végezz tömeges módosítást", "csinálj tömeges módosítást"] },
+    "/security-review": { "phrases": ["biztonsági ellenőrzés", "ellenőrizd a biztonságot"] },
+    "/branch": { "phrases": ["ágaztasd el a beszélgetést", "beszélgetés elágaztatása"] },
+    "/init": { "phrases": ["hozd létre a claude md-t", "claude md létrehozása", "készíts claude md-t"], "heardAs": ["hozd létre a cloud md-t", "cloud md létrehozása", "készíts cloud md-t"] }
+  }
+}

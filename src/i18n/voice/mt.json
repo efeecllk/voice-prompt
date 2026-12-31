@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slaxx", "islexx"],
+  "commands": {
+    "/btw": { "phrases": ["mistoqsija fil-ġenb", "mistoqsija żgħira fil-ġenb"], "heardAs": ["mistoqsija filġenb", "mistoqsija zghira fil-genb"] },
+    "/plan": { "phrases": ["modalità ta' ppjanar", "modalità ppjanar"], "heardAs": ["modalità ta' pjanar"] },
+    "ultrathink": { "phrases": ["aħseb fil-fond"], "heardAs": ["ahseb fil-fond", "aħseb filfond"] },
+    "/goal": { "phrases": ["issettja għan", "stabbilixxi għan"], "heardAs": ["issettja ghan", "stabbilixxi ghan", "issettja l-għan"] },
+    "/code-review": { "phrases": ["irrevedi l-kodiċi", "reviżjoni tal-kodiċi"] },
+    "/compact": { "phrases": ["qassar il-konversazzjoni"] },
+    "/clear": { "phrases": ["ħassar il-konversazzjoni", "naddaf il-konversazzjoni"], "heardAs": ["hassar il-konversazzjoni"] },
+    "/simplify": { "phrases": ["issimplifika l-kodiċi"], "heardAs": ["simplifika l-kodiċi"] },
+    "/loop": { "phrases": ["ibda loop", "ibda ċiklu"] },
+    "/diff": { "phrases": ["urini l-bidliet", "uri l-bidliet"] },
+    "/rewind": { "phrases": ["mur lura", "erġa' lura"] },
+    "/resume": { "phrases": ["kompli l-konversazzjoni", "erġa' lura għall-konversazzjoni"], "heardAs": ["erġa' lura ghall-konversazzjoni"] },
+    "/context": { "phrases": ["urini l-kuntest", "uri l-kuntest"] },
+    "/usage": { "phrases": ["urini l-użu", "uri l-użu"] },
+    "/model": { "phrases": ["ibdel il-mudell"] },
+    "/effort": { "phrases": ["livell ta' sforz", "ibdel l-isforz"] },
+    "/batch": { "phrases": ["bidla bil-massa", "bidla kbira f'daqqa"] },
+    "/security-review": { "phrases": ["reviżjoni tas-sigurtà", "iċċekkja s-sigurtà"] },
+    "/branch": { "phrases": ["oħloq fergħa tal-konversazzjoni", "oħloq fergħa"], "heardAs": ["ohloq fergha tal-konversazzjoni", "ohloq fergha"] },
+    "/init": { "phrases": ["oħloq claude md"], "heardAs": ["ohloq claude md"] }
+  }
+}

@@ -115,6 +115,7 @@ pub async fn start_dictation(
     state: tauri::State<'_, Dictation>,
     locale: String,
     translate: bool,
+    phrases: Vec<String>,
 ) -> Result<(), String> {
     let mut slot = state.0.lock().unwrap();
     if slot.is_some() {
@@ -126,6 +127,10 @@ pub async fn start_dictation(
     let mut args = vec!["stream", "--locale", locale.as_str()];
     if translate {
         args.push("--translate");
+    }
+    let phrases = phrases.join("\n");
+    if !phrases.is_empty() {
+        args.extend(["--phrases", phrases.as_str()]);
     }
     let mut child = engine(&args)?
         .stdin(Stdio::piped())

@@ -5,23 +5,26 @@ import Waveform from './Waveform';
 import Caret from './Caret';
 import { IconButton } from './ui';
 import { CheckIcon, SettingsIcon, SpinnerIcon } from './icons';
+import { appLanguage, showLanguage, t, useAppLanguage, type MessageKey } from '../i18n';
 
 interface HudState {
   state: 'listening' | 'processing' | 'done' | 'error';
   text: string;
   dark?: boolean;
+  language?: string;
 }
 
-const LABELS: Record<HudState['state'], string> = {
-  listening: 'Listening',
-  processing: 'Finishing',
-  done: 'Done',
-  error: 'Something went wrong',
+const LABELS: Record<HudState['state'], MessageKey> = {
+  listening: 'common.listening',
+  processing: 'common.finishing',
+  done: 'common.done',
+  error: 'common.failed',
 };
 
 // Rendered alone in the "hud" window, from events only: that window has no app state.
 // The card grows with the text up to a limit and scrolls after that.
 export default function Hud() {
+  useAppLanguage();
   const [{ state, text, dark }, setHud] = useState<HudState>({ state: 'listening', text: '' });
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -32,6 +35,7 @@ export default function Hud() {
     const unlisten = listen<HudState>('hud-state', ({ payload }) => {
       if (!payload.text) following.current = true;
       setHud(payload);
+      if (payload.language && payload.language !== appLanguage()) showLanguage(payload.language).catch(console.error);
     });
     // The window follows the card, so it never covers more of the screen than it shows
     const observer = new ResizeObserver(() => {
@@ -59,13 +63,13 @@ export default function Hud() {
           {state === 'processing' && <SpinnerIcon size={16} className="flex-none animate-spin text-amber" />}
           {state === 'done' && <CheckIcon size={16} className="flex-none text-amber" />}
           {state === 'error' && <span className="flex-none text-title font-bold text-amber">!</span>}
-          <p role="status" className="text-body font-semibold">{LABELS[state]}</p>
+          <p role="status" className="text-body font-semibold">{t(LABELS[state])}</p>
           {/* Not while dictating: opening a window then would take the cursor away */}
           {(state === 'done' || state === 'error') && (
             <IconButton
-              label="Settings"
+              label={t('common.settings')}
               onClick={() => invoke('open_settings').catch(console.error)}
-              className="-mr-1.5 ml-auto text-display-muted hover:bg-display-raised hover:text-display-ink"
+              className="-me-1.5 ms-auto text-display-muted hover:bg-display-raised hover:text-display-ink"
             >
               <SettingsIcon size={15} />
             </IconButton>
@@ -80,7 +84,7 @@ export default function Hud() {
             }}
             className="mt-2 max-h-[220px] overflow-y-auto overscroll-contain"
           >
-            <p className="whitespace-pre-wrap break-words text-body font-medium">
+            <p dir="auto" className="whitespace-pre-wrap break-words text-body font-medium">
               {text}
               {listening && <Caret blink={false} />}
             </p>

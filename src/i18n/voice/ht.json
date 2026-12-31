@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "eslach", "slach", "ba oblik"],
+  "commands": {
+    "/btw": { "phrases": ["kesyon sou kote", "yon ti kesyon sou kote"], "heardAs": ["ti kesyon sou kote"] },
+    "/plan": { "phrases": ["mòd plan", "mòd planifikasyon"], "heardAs": ["mode plan", "mode planification"] },
+    "ultrathink": { "phrases": ["reflechi byen fon", "reflechi an pwofondè"] },
+    "/goal": { "phrases": ["fikse yon objektif", "mete yon objektif"], "heardAs": ["fixe yon objectif", "mete yon objectif"] },
+    "/code-review": { "phrases": ["revize kòd la", "revizyon kòd"], "heardAs": ["revize code la", "revizyon code"] },
+    "/compact": { "phrases": ["rezime konvèsasyon an"], "heardAs": ["rezime conversation an"] },
+    "/clear": { "phrases": ["efase konvèsasyon an", "vide konvèsasyon an"], "heardAs": ["efase conversation an"] },
+    "/simplify": { "phrases": ["senplifye kòd la"], "heardAs": ["senplifye code la"] },
+    "/loop": { "phrases": ["kòmanse yon bouk", "mòd bouk"], "heardAs": ["koumanse yon bouk"] },
+    "/diff": { "phrases": ["montre chanjman yo"], "heardAs": ["montre m chanjman yo", "montre mwen chanjman yo"] },
+    "/rewind": { "phrases": ["tounen dèyè", "retounen dèyè"] },
+    "/resume": { "phrases": ["reprann konvèsasyon an", "retounen nan konvèsasyon anvan an"], "heardAs": ["reprann conversation an"] },
+    "/context": { "phrases": ["montre kontèks la"], "heardAs": ["montre m kontèks la", "montre contexte la"] },
+    "/usage": { "phrases": ["montre itilizasyon an", "montre limit mwen yo"], "heardAs": ["montre itilizasyon mwen", "montre limit yo"] },
+    "/model": { "phrases": ["chanje modèl la", "chanje modèl"] },
+    "/effort": { "phrases": ["nivo efò", "chanje nivo efò a"], "heardAs": ["nivo effort"] },
+    "/batch": { "phrases": ["chanjman an mas", "chanjman an gwo"], "heardAs": ["chanjman en masse"] },
+    "/security-review": { "phrases": ["revizyon sekirite", "verifye sekirite a"] },
+    "/branch": { "phrases": ["fè yon branch konvèsasyon an", "separe konvèsasyon an"], "heardAs": ["fè yon branche konvèsasyon an"] },
+    "/init": { "phrases": ["kreye claude md", "fè claude md"] }
+  }
+}

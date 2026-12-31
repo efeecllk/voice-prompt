@@ -1,0 +1,25 @@
+{
+  "slash": ["sleš", "kosa crta"],
+  "commands": {
+    "/btw": { "phrases": ["sporedno pitanje", "usputno pitanje"] },
+    "/plan": { "phrases": ["režim planiranja", "način planiranja", "pređi u režim planiranja"], "heardAs": ["plan mod"] },
+    "ultrathink": { "phrases": ["razmisli dublje", "razmišljaj dublje"], "heardAs": ["ultra tink", "ultratink"] },
+    "/goal": { "phrases": ["postavi cilj", "zadaj cilj"] },
+    "/code-review": { "phrases": ["pregled koda", "pregledaj kod"] },
+    "/compact": { "phrases": ["sažmi razgovor", "sažmi kontekst"] },
+    "/clear": { "phrases": ["izbriši razgovor", "očisti razgovor", "započni novi razgovor"], "heardAs": ["obriši razgovor"] },
+    "/simplify": { "phrases": ["pojednostavi kod"] },
+    "/loop": { "phrases": ["ponavljaj u petlji", "pokreni u petlji", "režim petlje"] },
+    "/diff": { "phrases": ["prikaži izmjene", "pokaži izmjene", "pokaži razlike"], "heardAs": ["prikaži promjene", "pokaži promjene"] },
+    "/rewind": { "phrases": ["premotaj unazad", "vrati unazad"], "heardAs": ["premotaj nazad"] },
+    "/resume": { "phrases": ["nastavi prethodni razgovor", "vrati se na prethodni razgovor"] },
+    "/context": { "phrases": ["prikaži kontekst", "pokaži kontekst"] },
+    "/usage": { "phrases": ["prikaži potrošnju", "pokaži potrošnju", "pokaži limite"] },
+    "/model": { "phrases": ["promijeni model", "zamijeni model"], "heardAs": ["promjeni model", "zamjeni model"] },
+    "/effort": { "phrases": ["nivo napora", "promijeni nivo napora"], "heardAs": ["promjeni nivo napora"] },
+    "/batch": { "phrases": ["masovna izmjena", "grupna izmjena"] },
+    "/security-review": { "phrases": ["sigurnosna provjera", "provjeri sigurnost"] },
+    "/branch": { "phrases": ["razgranaj razgovor", "napravi granu razgovora"] },
+    "/init": { "phrases": ["napravi claude md"], "heardAs": ["napravi klod md", "napravi cloud md", "napravi klod em di"] }
+  }
+}

@@ -3,6 +3,8 @@ mod dictation;
 mod recorder;
 mod typing;
 
+use std::sync::Mutex;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -142,7 +144,7 @@ fn activate_windows_app(window: &tauri::WebviewWindow) {
     }
 }
 
-fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
+fn show_window(window: &tauri::WebviewWindow) {
     // Configure platform-specific window properties
     #[cfg(target_os = "macos")]
     configure_macos_window(window);
@@ -153,9 +155,6 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
     #[cfg(target_os = "linux")]
     configure_linux_window(window);
 
-    if let Some((x, y)) = position {
-        let _ = window.set_position(PhysicalPosition::new(x as i32, y as i32));
-    }
     let _ = window.show();
     let _ = window.set_focus();
 
@@ -170,6 +169,49 @@ fn show_window(window: &tauri::WebviewWindow, position: Option<(f64, f64)>) {
 
     #[cfg(target_os = "windows")]
     activate_windows_app(window);
+}
+
+#[derive(Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TrayLabels {
+    open: String,
+    settings: String,
+    quit: String,
+    quit_confirm: String,
+    close: String,
+    close_confirm: String,
+    cancel: String,
+}
+
+impl Default for TrayLabels {
+    fn default() -> Self {
+        Self {
+            open: "Open Voice Prompt".into(),
+            settings: "Settings…".into(),
+            quit: "Quit Voice Prompt".into(),
+            quit_confirm: "Are you sure you want to quit?".into(),
+            close: "Close Voice Prompt".into(),
+            close_confirm: "Are you sure you want to close?".into(),
+            cancel: "Cancel".into(),
+        }
+    }
+}
+
+struct TrayMenu {
+    open: MenuItem<tauri::Wry>,
+    settings: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+    labels: Mutex<TrayLabels>,
+}
+
+// The texts live in the frontend, with those of every other language
+#[tauri::command]
+fn translate_menu(menu: tauri::State<'_, TrayMenu>, labels: TrayLabels) -> Result<(), String> {
+    menu.open.set_text(&labels.open).map_err(|e| e.to_string())?;
+    menu.settings.set_text(&labels.settings).map_err(|e| e.to_string())?;
+    menu.quit.set_text(&labels.quit).map_err(|e| e.to_string())?;
+    *menu.labels.lock().unwrap() = labels;
+    Ok(())
 }
 
 pub fn run() {
@@ -191,10 +233,12 @@ pub fn run() {
         .manage(typing::Target::default())
         .setup(|app| {
             // Create tray menu
-            let quit_item = MenuItem::with_id(app, "quit", "Quit Voice Prompt", true, None::<&str>)?;
-            let open_item = MenuItem::with_id(app, "open", "Open Voice Prompt", true, None::<&str>)?;
-            let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+            let labels = TrayLabels::default();
+            let quit_item = MenuItem::with_id(app, "quit", &labels.quit, true, None::<&str>)?;
+            let open_item = MenuItem::with_id(app, "open", &labels.open, true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", &labels.settings, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &settings_item, &quit_item])?;
+            app.manage(TrayMenu { open: open_item, settings: settings_item, quit: quit_item, labels: Mutex::new(labels) });
 
             // Create tray icon - use platform-specific icon
             #[cfg(target_os = "macos")]
@@ -227,12 +271,13 @@ pub fn run() {
                         open_settings(app.clone());
                     }
                     if event.id == "quit" {
+                        let labels = app.state::<TrayMenu>().labels.lock().unwrap().clone();
                         let confirmed = app
                             .dialog()
-                            .message("Are you sure you want to quit?")
-                            .title("Quit Voice Prompt")
+                            .message(labels.quit_confirm)
+                            .title(labels.quit.clone())
                             .kind(MessageDialogKind::Warning)
-                            .buttons(MessageDialogButtons::OkCancel)
+                            .buttons(MessageDialogButtons::OkCancelCustom(labels.quit, labels.cancel))
                             .blocking_show();
 
                         if confirmed {
@@ -253,11 +298,8 @@ pub fn run() {
                             if window.is_visible().unwrap_or(false) {
                                 let _ = window.hide();
                             } else {
-                                // Position window below tray icon
-                                let width = window.outer_size().map_or(380.0, |size| size.width as f64);
-                                let x = (position.x - width / 2.0).max(0.0);
-                                let y = position.y + 5.0;
-                                show_window(&window, Some((x, y)));
+                                position_at_click(&window, position);
+                                show_window(&window);
                             }
                         }
                     }
@@ -288,6 +330,7 @@ pub fn run() {
             hide_window,
             open_app,
             open_settings,
+            translate_menu,
             set_hud,
             resize_hud,
             check_accessibility,
@@ -312,13 +355,14 @@ pub fn run() {
 
                 // Show confirmation dialog
                 let window_clone = window.clone();
+                let labels = window.state::<TrayMenu>().labels.lock().unwrap().clone();
                 let confirmed = window
                     .app_handle()
                     .dialog()
-                    .message("Are you sure you want to close?")
-                    .title("Close Voice Prompt")
+                    .message(labels.close_confirm)
+                    .title(labels.close.clone())
                     .kind(MessageDialogKind::Warning)
-                    .buttons(MessageDialogButtons::OkCancel)
+                    .buttons(MessageDialogButtons::OkCancelCustom(labels.close, labels.cancel))
                     .blocking_show();
 
                 if confirmed {
@@ -350,7 +394,7 @@ pub fn run() {
 fn open_app(app: AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.center();
-        show_window(&window, None);
+        show_window(&window);
     }
 }
 
@@ -413,23 +457,70 @@ fn resize_hud(app: AppHandle, height: f64) {
     }
 }
 
-// Top centre of the screen the pointer is on, below the menu bar
-fn position_hud(hud: &tauri::WebviewWindow) {
-    const WIDTH: f64 = 440.0;
-
-    let primary = hud.primary_monitor().ok().flatten();
+fn pointer_monitor(window: &tauri::WebviewWindow) -> Option<tauri::Monitor> {
+    let primary = window.primary_monitor().ok().flatten();
     // On macOS the pointer comes scaled by the primary screen's factor while monitors are
     // looked up in unscaled points
     let pointer_scale = match &primary {
         Some(monitor) if cfg!(target_os = "macos") => monitor.scale_factor(),
         _ => 1.0,
     };
-    let active = hud
+    window
         .cursor_position()
-        .and_then(|p| hud.monitor_from_point(p.x / pointer_scale, p.y / pointer_scale))
+        .and_then(|p| window.monitor_from_point(p.x / pointer_scale, p.y / pointer_scale))
         .ok()
-        .flatten();
-    let Some(monitor) = active.or(primary) else {
+        .flatten()
+        .or(primary)
+}
+
+fn move_to(window: &tauri::WebviewWindow, monitor: &tauri::Monitor, x: f64, y: f64) {
+    // macOS would convert physical positions with the scale of the screen the window is
+    // still on, so undo the scaling here
+    #[cfg(target_os = "macos")]
+    let _ = window.set_position(tauri::LogicalPosition::new(
+        x / monitor.scale_factor(),
+        y / monitor.scale_factor(),
+    ));
+    #[cfg(not(target_os = "macos"))]
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+}
+
+// Below the click and centred on it, but inside `area` (x, y, width, height). A window that
+// does not fit keeps its top left corner visible.
+fn beside_click(click: (f64, f64), size: (f64, f64), area: (f64, f64, f64, f64)) -> (f64, f64) {
+    let (left, top, width, height) = area;
+    let x = (click.0 - size.0 / 2.0).min(left + width - size.0).max(left);
+    let y = (click.1 + 5.0).min(top + height - size.1).max(top);
+    (x, y)
+}
+
+fn position_at_click(window: &tauri::WebviewWindow, click: PhysicalPosition<f64>) {
+    let (Some(monitor), Ok(size), Ok(window_scale)) =
+        (pointer_monitor(window), window.outer_size(), window.scale_factor())
+    else {
+        return;
+    };
+    // The size is still in the scale of the screen the window was last on
+    let rescale = monitor.scale_factor() / window_scale;
+    let area = monitor.work_area();
+    let (x, y) = beside_click(
+        (click.x, click.y),
+        (size.width as f64 * rescale, size.height as f64 * rescale),
+        (
+            area.position.x as f64,
+            area.position.y as f64,
+            area.size.width as f64,
+            area.size.height as f64,
+        ),
+    );
+    move_to(window, &monitor, x, y);
+}
+
+// Top centre of the screen the pointer is on, below the menu bar
+fn position_hud(hud: &tauri::WebviewWindow) {
+    const WIDTH: f64 = 440.0;
+
+    let Some(monitor) = pointer_monitor(hud) else {
         return;
     };
 
@@ -438,12 +529,7 @@ fn position_hud(hud: &tauri::WebviewWindow) {
     let x = area.position.x as f64 + (area.size.width as f64 - WIDTH * scale) / 2.0;
     let y = area.position.y as f64;
 
-    // macOS would convert physical positions with the scale of the screen the window is
-    // still on, so undo the scaling here
-    #[cfg(target_os = "macos")]
-    let _ = hud.set_position(tauri::LogicalPosition::new(x / scale, y / scale));
-    #[cfg(not(target_os = "macos"))]
-    let _ = hud.set_position(PhysicalPosition::new(x, y));
+    move_to(hud, &monitor, x, y);
 }
 
 // Send-to-terminal and typing at the cursor post synthetic keystrokes, which macOS silently drops unless the app
@@ -734,5 +820,42 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     {
         Err("send_to_terminal is not supported on this platform".to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WINDOW: (f64, f64) = (380.0, 590.0);
+    const SCREEN: (f64, f64, f64, f64) = (0.0, 0.0, 1920.0, 1040.0);
+
+    #[test]
+    fn window_opens_centred_below_a_menu_bar_icon() {
+        let area = (0.0, 25.0, 1920.0, 1055.0);
+        assert_eq!(beside_click((1200.0, 22.0), WINDOW, area), (1010.0, 27.0));
+    }
+
+    #[test]
+    fn window_stays_above_a_taskbar_at_the_bottom() {
+        assert_eq!(beside_click((1200.0, 1060.0), WINDOW, SCREEN), (1010.0, 450.0));
+    }
+
+    #[test]
+    fn window_stays_left_of_the_right_edge() {
+        assert_eq!(beside_click((1900.0, 10.0), WINDOW, SCREEN), (1540.0, 15.0));
+    }
+
+    #[test]
+    fn window_opens_on_a_screen_left_of_the_main_one() {
+        let area = (-1920.0, 0.0, 1920.0, 1040.0);
+        assert_eq!(beside_click((-600.0, 10.0), WINDOW, area), (-790.0, 15.0));
+        assert_eq!(beside_click((-1900.0, 10.0), WINDOW, area), (-1920.0, 15.0));
+    }
+
+    #[test]
+    fn window_taller_than_the_screen_keeps_its_title_bar_visible() {
+        let area = (0.0, 25.0, 1024.0, 500.0);
+        assert_eq!(beside_click((500.0, 10.0), WINDOW, area), (310.0, 25.0));
     }
 }

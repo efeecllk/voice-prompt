@@ -9,7 +9,7 @@ export default {
   async run(app) {
     const { page, shot, openai, requests } = app;
     openai.hosts = ['api.groq.com', 'api.anthropic.com', 'generativelanguage.googleapis.com'];
-    const text = page.getByLabel('Text', { exact: true });
+    const text = page.getByLabel(/^(Translation and templates|Prompt templates)$/);
     const save = async (name) => {
       const form = page.locator('form').filter({ hasText: `${name} API key` });
       await form.getByRole('textbox').or(form.getByLabel(`${name} API key`)).first().fill(API_KEY);

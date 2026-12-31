@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useAppStore } from '../stores/appStore';
-import { localeFor } from '../lib/engine';
+import { explain } from '../i18n/nativeErrors';
+import { localeFor } from '../lib/languages';
 
 interface EngineInstall {
   progress: number | null;
@@ -22,7 +23,7 @@ async function install() {
     await invoke('install_engine_model', { locale: localeFor(sourceLanguage) });
     await refreshEngineStatus();
   } catch (err) {
-    set({ error: String(err) });
+    set({ error: explain(err) });
   } finally {
     unlisten();
     set({ progress: null });
@@ -36,7 +37,7 @@ async function installTranslation() {
   try {
     await invoke('install_translation', { locale: localeFor(sourceLanguage) });
   } catch (err) {
-    set({ error: String(err) });
+    set({ error: explain(err) });
   } finally {
     await refreshEngineStatus();
     set({ translationPending: false });

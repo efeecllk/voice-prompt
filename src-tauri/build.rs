@@ -5,6 +5,7 @@ fn main() {
     // Before tauri_build, which copies the sidecar next to the app binary
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         build_voice_engine();
+        write_permission_texts();
     }
     tauri_build::build()
 }
@@ -48,5 +49,39 @@ fn build_voice_engine() {
         .expect("failed to run swiftc");
     if !status.success() {
         panic!("swiftc failed to compile {SOURCE}");
+    }
+}
+
+// macOS shows these in its own permission windows, in the system language, from <code>.lproj folders
+// in the app bundle (see tauri.macos.conf.json). The texts are those of the interface.
+fn write_permission_texts() {
+    const TEXTS: &str = "../src/i18n/ui";
+    println!("cargo:rerun-if-changed={TEXTS}");
+
+    for entry in std::fs::read_dir(TEXTS).unwrap() {
+        let path = entry.unwrap().path();
+        let code = path.file_stem().unwrap().to_str().unwrap();
+        let folder = match code {
+            "no" => "nb",
+            "tl" => "fil",
+            "zh" => "zh-Hans",
+            "zh-TW" => "zh-Hant",
+            other => other,
+        };
+        let texts: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let line = |key: &str, text: &str| {
+            let text = texts[text].as_str().unwrap().replace('\\', "\\\\").replace('"', "\\\"");
+            format!("\"{key}\" = \"{text}\";\n")
+        };
+        let strings = line("NSMicrophoneUsageDescription", "system.microphone")
+            + &line("NSAppleEventsUsageDescription", "system.appleEvents");
+
+        let folder = format!("permission-texts/{folder}.lproj");
+        let file = format!("{folder}/InfoPlist.strings");
+        // Written only when it changed, or the watched output would trigger another run
+        if std::fs::read_to_string(&file).ok().as_ref() != Some(&strings) {
+            std::fs::create_dir_all(folder).unwrap();
+            std::fs::write(file, strings).unwrap();
+        }
     }
 }

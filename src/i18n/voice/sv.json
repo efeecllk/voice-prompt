@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "snedstreck", "slasch", "släsh"],
+  "commands": {
+    "/btw": { "phrases": ["sidofråga", "en sidofråga", "en snabb sidofråga"], "heardAs": ["sido fråga", "en sido fråga"] },
+    "/plan": { "phrases": ["planläge", "planeringsläge"], "heardAs": ["plan läge", "planerings läge"] },
+    "ultrathink": { "phrases": ["tänk djupt", "tänk extra noga"] },
+    "/goal": { "phrases": ["sätt ett mål", "sätt som mål", "sätt som mål att"] },
+    "/code-review": { "phrases": ["granska koden", "kodgranskning", "gör en kodgranskning"], "heardAs": ["kod granskning"] },
+    "/compact": { "phrases": ["komprimera konversationen", "sammanfatta konversationen"] },
+    "/clear": { "phrases": ["rensa konversationen", "rensa chatten"] },
+    "/simplify": { "phrases": ["förenkla koden", "städa koden"] },
+    "/loop": { "phrases": ["starta en loop", "starta loop"], "heardAs": ["starta en loop som"] },
+    "/diff": { "phrases": ["visa ändringarna", "visa ändringar", "visa diffen"] },
+    "/rewind": { "phrases": ["spola tillbaka", "gå tillbaka"] },
+    "/resume": { "phrases": ["återuppta konversationen", "fortsätt konversationen"] },
+    "/context": { "phrases": ["visa kontexten", "visa kontext"] },
+    "/usage": { "phrases": ["visa förbrukning", "visa användning"] },
+    "/model": { "phrases": ["byt modell", "ändra modell"] },
+    "/effort": { "phrases": ["ändra tankenivå", "tankenivå"], "heardAs": ["ändra tanke nivå", "tanke nivå"] },
+    "/batch": { "phrases": ["massändring", "gör en massändring"], "heardAs": ["mass ändring"] },
+    "/security-review": { "phrases": ["säkerhetsgranskning", "granska säkerheten", "gör en säkerhetsgranskning"], "heardAs": ["säkerhets granskning"] },
+    "/branch": { "phrases": ["förgrena konversationen", "grena konversationen"] },
+    "/init": { "phrases": ["skapa claude md"], "heardAs": ["skapa cloud md", "skapa claude m d"] }
+  }
+}

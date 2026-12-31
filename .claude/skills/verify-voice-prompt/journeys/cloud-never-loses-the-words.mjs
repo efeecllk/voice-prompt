@@ -10,7 +10,7 @@ export default {
     await expect(page.getByText('Groq needs an API key before you can speak.')).toBeVisible();
     assert.deepEqual(requests, []);
     await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByLabel('Text', { exact: true }).selectOption('OpenAI');
+    await page.getByLabel(/^(Translation and templates|Prompt templates)$/).selectOption('OpenAI');
     await page.getByRole('button', { name: 'Back' }).click();
     openai.failTextWith = 'Out of credit';
     await dictate(app);
