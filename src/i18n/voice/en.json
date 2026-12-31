@@ -1,0 +1,25 @@
+{
+  "slash": ["slash"],
+  "commands": {
+    "/btw": { "phrases": ["by the way", "btw"] },
+    "/plan": { "phrases": ["plan mode"] },
+    "ultrathink": { "phrases": ["ultrathink", "ultra think"], "heardAs": ["ultra hint"] },
+    "/goal": { "phrases": ["set a goal", "set goal"] },
+    "/code-review": { "phrases": ["code review", "review the code"] },
+    "/compact": { "phrases": ["compact the conversation", "compact conversation"] },
+    "/clear": { "phrases": ["clear the conversation", "clear conversation"] },
+    "/simplify": { "phrases": ["simplify the code", "simplify code"] },
+    "/loop": { "phrases": ["start a loop", "loop mode"] },
+    "/diff": { "phrases": ["show the diff", "show diff"] },
+    "/rewind": { "phrases": ["rewind"] },
+    "/resume": { "phrases": ["resume conversation", "resume session"] },
+    "/context": { "phrases": ["show the context", "show context"] },
+    "/usage": { "phrases": ["show usage"] },
+    "/model": { "phrases": ["change the model", "change model", "switch model"] },
+    "/effort": { "phrases": ["effort level", "change effort"] },
+    "/batch": { "phrases": ["batch change"] },
+    "/security-review": { "phrases": ["security review"] },
+    "/branch": { "phrases": ["branch the conversation", "branch conversation"] },
+    "/init": { "phrases": ["create claude md"] }
+  }
+}

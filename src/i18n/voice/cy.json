@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slaes", "blaenslaes"],
+  "commands": {
+    "/btw": { "phrases": ["cwestiwn ar yr ochr", "cwestiwn bach ar yr ochr"] },
+    "/plan": { "phrases": ["modd cynllunio", "yn y modd cynllunio", "modd cynllun"] },
+    "ultrathink": { "phrases": ["meddwl yn ddwfn", "meddylia yn ddwfn", "meddyliwch yn ddwfn"], "heardAs": ["meddylia'n ddwfn"] },
+    "/goal": { "phrases": ["gosod nod", "gosoda nod", "gosodwch nod"] },
+    "/code-review": { "phrases": ["adolygu'r cod", "adolygiad cod"], "heardAs": ["adolygu cod"] },
+    "/compact": { "phrases": ["crynhoi'r sgwrs", "cywasgu'r sgwrs"] },
+    "/clear": { "phrases": ["clirio'r sgwrs"], "heardAs": ["clirio sgwrs"] },
+    "/simplify": { "phrases": ["symleiddio'r cod"], "heardAs": ["symleiddio cod"] },
+    "/loop": { "phrases": ["dechrau dolen", "modd dolen"] },
+    "/diff": { "phrases": ["dangos y newidiadau", "dangos newidiadau"] },
+    "/rewind": { "phrases": ["mynd yn ôl", "cer yn ôl", "dos yn ôl"] },
+    "/resume": { "phrases": ["ailgydio yn y sgwrs", "parhau â'r sgwrs"] },
+    "/context": { "phrases": ["dangos y cyd-destun", "dangos cyd-destun"], "heardAs": ["dangos y cyddestun", "dangos cyddestun"] },
+    "/usage": { "phrases": ["dangos y defnydd", "dangos defnydd"] },
+    "/model": { "phrases": ["newid y model", "newid model"] },
+    "/effort": { "phrases": ["lefel ymdrech", "newid yr ymdrech"] },
+    "/batch": { "phrases": ["swmp newid", "newid mewn swmp"], "heardAs": ["swmpnewid"] },
+    "/security-review": { "phrases": ["adolygiad diogelwch", "gwirio diogelwch"] },
+    "/branch": { "phrases": ["creu cangen o'r sgwrs", "canghennu'r sgwrs"] },
+    "/init": { "phrases": ["creu claude md"], "heardAs": ["creu cloud md"] }
+  }
+}

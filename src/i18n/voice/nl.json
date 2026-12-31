@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slesj", "schuine streep"],
+  "commands": {
+    "/btw": { "phrases": ["zijvraag", "korte zijvraag", "tussenvraag", "even een tussenvraag"], "heardAs": ["zij vraag", "een tussenvraag", "korte tussenvraag"] },
+    "/plan": { "phrases": ["planmodus", "planningsmodus"], "heardAs": ["plan modus", "plannings modus"] },
+    "ultrathink": { "phrases": ["denk diep na", "denk grondig na"] },
+    "/goal": { "phrases": ["stel een doel in", "doel instellen"], "heardAs": ["stel een doel"] },
+    "/code-review": { "phrases": ["controleer de code", "beoordeel de code"], "heardAs": ["codereview", "review de code"] },
+    "/compact": { "phrases": ["vat het gesprek samen", "gesprek samenvatten", "comprimeer het gesprek"] },
+    "/clear": { "phrases": ["wis het gesprek", "gesprek wissen"], "heardAs": ["wis gesprek"] },
+    "/simplify": { "phrases": ["vereenvoudig de code", "versimpel de code"], "heardAs": ["code vereenvoudigen"] },
+    "/loop": { "phrases": ["loopmodus", "herhaal in een lus"], "heardAs": ["loop modus", "herhaal in een loop"] },
+    "/diff": { "phrases": ["toon de wijzigingen", "laat de wijzigingen zien", "toon de diff"], "heardAs": ["toon wijzigingen", "laat de diff zien"] },
+    "/rewind": { "phrases": ["spoel terug", "terugspoelen"], "heardAs": ["terug spoelen"] },
+    "/resume": { "phrases": ["hervat het gesprek", "gesprek hervatten", "hervat de sessie"] },
+    "/context": { "phrases": ["toon de context", "laat de context zien"], "heardAs": ["toon context"] },
+    "/usage": { "phrases": ["toon het verbruik", "laat het verbruik zien", "toon mijn limieten"], "heardAs": ["toon verbruik", "toon het gebruik"] },
+    "/model": { "phrases": ["wissel van model", "verander van model"], "heardAs": ["wijzig het model", "verander het model"] },
+    "/effort": { "phrases": ["denkniveau", "verander het denkniveau"], "heardAs": ["denk niveau", "verander het denk niveau"] },
+    "/batch": { "phrases": ["bulkwijziging", "wijziging in bulk"], "heardAs": ["bulk wijziging"] },
+    "/security-review": { "phrases": ["beveiligingscontrole", "controleer de beveiliging"], "heardAs": ["beveiligings controle"] },
+    "/branch": { "phrases": ["vertak het gesprek", "splits het gesprek"], "heardAs": ["gesprek vertakken"] },
+    "/init": { "phrases": ["maak claude md", "maak een claude md"], "heardAs": ["claude md maken", "maak cloud md", "maak een cloud md"] }
+  }
+}

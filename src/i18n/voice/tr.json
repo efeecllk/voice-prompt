@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "flash", "sılaş", "slaş"],
+  "commands": {
+    "/btw": { "phrases": ["yan soru", "ara soru"] },
+    "/plan": { "phrases": ["plan modu", "plan moduna geç"] },
+    "ultrathink": { "phrases": ["derin düşün"] },
+    "/goal": { "phrases": ["hedef koy", "hedef belirle"] },
+    "/code-review": { "phrases": ["kod incelemesi yap", "kod incelemesi", "kodu incele"] },
+    "/compact": { "phrases": ["bağlamı sıkıştır", "konuşmayı sıkıştır"] },
+    "/clear": { "phrases": ["konuşmayı temizle", "sohbeti temizle"] },
+    "/simplify": { "phrases": ["kodu sadeleştir", "kodu basitleştir"] },
+    "/loop": { "phrases": ["döngüye al", "döngü başlat"] },
+    "/diff": { "phrases": ["değişiklikleri göster", "farkları göster"] },
+    "/rewind": { "phrases": ["geri sar"] },
+    "/resume": { "phrases": ["önceki konuşmaya dön"] },
+    "/context": { "phrases": ["bağlamı göster"] },
+    "/usage": { "phrases": ["kullanımı göster", "kullanım limitim"], "heardAs": ["show yu sage"] },
+    "/model": { "phrases": ["modeli değiştir", "model değiştir"] },
+    "/effort": { "phrases": ["efor seviyesi", "eforu değiştir"] },
+    "/batch": { "phrases": ["toplu değişiklik"] },
+    "/security-review": { "phrases": ["güvenlik incelemesi yap", "güvenlik incelemesi"] },
+    "/branch": { "phrases": ["konuşmayı dallandır"] },
+    "/init": { "phrases": ["claude md oluştur"] }
+  }
+}

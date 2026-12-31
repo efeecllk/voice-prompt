@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slesh", "barra"],
+  "commands": {
+    "/btw": { "phrases": ["domanda a parte", "una domanda a parte", "domanda a margine"] },
+    "/plan": { "phrases": ["modalità piano", "modalità pianificazione", "modalità plan"], "heardAs": ["modalità di pianificazione"] },
+    "ultrathink": { "phrases": ["ragiona a fondo", "pensa a fondo", "rifletti a fondo"] },
+    "/goal": { "phrases": ["imposta un obiettivo", "fissa un obiettivo"] },
+    "/code-review": { "phrases": ["rivedi il codice", "revisione del codice", "controlla il codice"], "heardAs": ["revisione codice"] },
+    "/compact": { "phrases": ["compatta la conversazione", "riassumi la conversazione"], "heardAs": ["compatta conversazione"] },
+    "/clear": { "phrases": ["cancella la conversazione", "svuota la conversazione"], "heardAs": ["cancella conversazione"] },
+    "/simplify": { "phrases": ["semplifica il codice"], "heardAs": ["semplifica codice"] },
+    "/loop": { "phrases": ["modalità loop", "ripeti in loop"], "heardAs": ["ripeti in ciclo"] },
+    "/diff": { "phrases": ["mostra le modifiche", "mostra le differenze", "mostra il diff"], "heardAs": ["mostrami le modifiche"] },
+    "/rewind": { "phrases": ["riavvolgi", "torna indietro"] },
+    "/resume": { "phrases": ["riprendi la conversazione", "riprendi la sessione"], "heardAs": ["riprendi conversazione"] },
+    "/context": { "phrases": ["mostra il contesto"], "heardAs": ["mostra contesto", "mostrami il contesto"] },
+    "/usage": { "phrases": ["mostra i consumi", "mostra i limiti", "limiti di utilizzo"], "heardAs": ["mostra il consumo"] },
+    "/model": { "phrases": ["cambia modello", "cambia il modello"] },
+    "/effort": { "phrases": ["livello di ragionamento", "livello di sforzo"] },
+    "/batch": { "phrases": ["modifica in blocco", "modifica di massa"] },
+    "/security-review": { "phrases": ["controllo di sicurezza", "controlla la sicurezza", "revisione di sicurezza"], "heardAs": ["revisione della sicurezza"] },
+    "/branch": { "phrases": ["dirama la conversazione", "duplica la conversazione"] },
+    "/init": { "phrases": ["crea claude md", "crea il claude md"], "heardAs": ["crea un claude md", "crea cloud md", "crea il cloud md"] }
+  }
+}

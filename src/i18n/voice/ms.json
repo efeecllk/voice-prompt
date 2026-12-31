@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "garis miring", "garis condong", "sles"],
+  "commands": {
+    "/btw": { "phrases": ["soalan sampingan", "tanya sampingan"] },
+    "/plan": { "phrases": ["mod pelan", "mod perancangan", "mod rancangan"], "heardAs": ["mode pelan", "mod plan"] },
+    "ultrathink": { "phrases": ["fikir dalam-dalam", "fikir secara mendalam"] },
+    "/goal": { "phrases": ["tetapkan matlamat", "letak matlamat"] },
+    "/code-review": { "phrases": ["semak kod", "semakan kod", "semak kod ini"], "heardAs": ["semak code"] },
+    "/compact": { "phrases": ["ringkaskan perbualan", "padatkan perbualan"] },
+    "/clear": { "phrases": ["kosongkan perbualan", "padam perbualan"] },
+    "/simplify": { "phrases": ["permudahkan kod", "ringkaskan kod"], "heardAs": ["permudahkan code"] },
+    "/loop": { "phrases": ["mod gelung", "mod ulangan"], "heardAs": ["mode gelung", "mod loop"] },
+    "/diff": { "phrases": ["tunjukkan perubahan", "tunjuk perubahan"] },
+    "/rewind": { "phrases": ["undur semula", "undur balik"] },
+    "/resume": { "phrases": ["sambung perbualan", "sambung semula perbualan"] },
+    "/context": { "phrases": ["tunjukkan konteks", "tunjuk konteks"] },
+    "/usage": { "phrases": ["tunjukkan penggunaan", "tunjuk penggunaan", "semak penggunaan"] },
+    "/model": { "phrases": ["tukar model", "ubah model"] },
+    "/effort": { "phrases": ["tahap usaha", "tukar tahap usaha"] },
+    "/batch": { "phrases": ["perubahan pukal", "ubah secara pukal"] },
+    "/security-review": { "phrases": ["semak keselamatan", "semakan keselamatan"] },
+    "/branch": { "phrases": ["cabangkan perbualan", "buat cabang perbualan"] },
+    "/init": { "phrases": ["cipta claude md", "buat claude md"], "heardAs": ["cipta cloud md", "buat cloud md"] }
+  }
+}

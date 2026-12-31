@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slache", "barre oblique"],
+  "commands": {
+    "/btw": { "phrases": ["question à part", "petite question à part", "une question à part"] },
+    "/plan": { "phrases": ["mode plan", "mode planification", "passe en mode plan"], "heardAs": ["passer en mode plan", "passez en mode plan"] },
+    "ultrathink": { "phrases": ["réfléchis en profondeur", "réflexion approfondie"], "heardAs": ["réfléchir en profondeur", "réfléchit en profondeur"] },
+    "/goal": { "phrases": ["fixe un objectif", "définis un objectif"], "heardAs": ["fixer un objectif", "fixez un objectif", "définir un objectif", "définit un objectif"] },
+    "/code-review": { "phrases": ["revue de code", "relis le code", "vérifie le code"], "heardAs": ["revue du code", "relit le code", "vérifier le code"] },
+    "/compact": { "phrases": ["compacte la conversation", "résume la conversation"], "heardAs": ["compact la conversation", "compacter la conversation", "résumer la conversation"] },
+    "/clear": { "phrases": ["efface la conversation", "vide la conversation"], "heardAs": ["effacer la conversation", "vider la conversation"] },
+    "/simplify": { "phrases": ["simplifie le code"], "heardAs": ["simplifier le code", "simplifiez le code"] },
+    "/loop": { "phrases": ["mode boucle", "répète en boucle"], "heardAs": ["répéter en boucle", "répétez en boucle"] },
+    "/diff": { "phrases": ["montre les modifications", "affiche les modifications", "montre les changements", "affiche le diff"], "heardAs": ["montrer les modifications", "afficher les modifications", "afficher le diff"] },
+    "/rewind": { "phrases": ["rembobine", "reviens en arrière"], "heardAs": ["rembobiner", "revient en arrière", "revenir en arrière"] },
+    "/resume": { "phrases": ["reprends la conversation", "reprends la session"], "heardAs": ["reprend la conversation", "reprendre la conversation", "reprend la session", "reprendre la session"] },
+    "/context": { "phrases": ["affiche le contexte", "montre le contexte"], "heardAs": ["afficher le contexte", "montrer le contexte"] },
+    "/usage": { "phrases": ["affiche la consommation", "montre la consommation", "affiche les limites"], "heardAs": ["afficher la consommation", "afficher les limites"] },
+    "/model": { "phrases": ["change de modèle", "change le modèle"], "heardAs": ["changer de modèle", "changez de modèle", "changer le modèle"] },
+    "/effort": { "phrases": ["niveau d'effort", "niveau de réflexion"] },
+    "/batch": { "phrases": ["modification en masse", "changement en masse", "modification par lots"], "heardAs": ["modification par lot"] },
+    "/security-review": { "phrases": ["revue de sécurité", "audit de sécurité", "vérifie la sécurité"], "heardAs": ["vérifier la sécurité"] },
+    "/branch": { "phrases": ["duplique la conversation", "bifurque la conversation"], "heardAs": ["dupliquer la conversation"] },
+    "/init": { "phrases": ["crée claude md", "crée le claude md"], "heardAs": ["créer claude md", "crée un claude md", "créer le claude md", "crée cloud md", "créer cloud md"] }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "kaldkriips", "släš", "slaš"],
+  "commands": {
+    "/btw": { "phrases": ["kõrvalküsimus", "kiire kõrvalküsimus", "väike kõrvalküsimus"], "heardAs": ["kõrval küsimus", "kiire kõrval küsimus"] },
+    "/plan": { "phrases": ["plaanirežiim", "planeerimisrežiim"], "heardAs": ["plaani režiim", "planeerimise režiim", "planeerimis režiim"] },
+    "ultrathink": { "phrases": ["mõtle sügavalt", "mõtle põhjalikult"] },
+    "/goal": { "phrases": ["sea eesmärk", "sea eesmärgiks", "sea eesmärgiks et"], "heardAs": ["sea eesmärk et"] },
+    "/code-review": { "phrases": ["vaata kood üle", "koodi ülevaatus"], "heardAs": ["koodiülevaatus", "vaata koodi üle"] },
+    "/compact": { "phrases": ["võta vestlus kokku", "tihenda vestlus"], "heardAs": ["tihenda vestlust"] },
+    "/clear": { "phrases": ["tühjenda vestlus", "alusta uut vestlust"] },
+    "/simplify": { "phrases": ["lihtsusta koodi", "lihtsusta kood"] },
+    "/loop": { "phrases": ["alusta tsüklit", "korda tsüklis"] },
+    "/diff": { "phrases": ["näita muudatusi", "näita muutusi"] },
+    "/rewind": { "phrases": ["keri tagasi", "mine tagasi"] },
+    "/resume": { "phrases": ["jätka vestlust", "jätka eelmist vestlust"] },
+    "/context": { "phrases": ["näita konteksti"] },
+    "/usage": { "phrases": ["näita kasutust", "näita limiite"] },
+    "/model": { "phrases": ["vaheta mudelit", "muuda mudelit"] },
+    "/effort": { "phrases": ["muuda mõtlemise taset", "mõtlemise tase"], "heardAs": ["mõtlemistase"] },
+    "/batch": { "phrases": ["massmuudatus", "hulgimuudatus"], "heardAs": ["mass muudatus", "hulgi muudatus"] },
+    "/security-review": { "phrases": ["kontrolli turvalisust", "turvaülevaatus"], "heardAs": ["turva ülevaatus"] },
+    "/branch": { "phrases": ["loo vestlusest haru", "tee vestlusest haru"] },
+    "/init": { "phrases": ["loo claude md", "tee claude md"], "heardAs": ["loo cloud md", "tee cloud md", "loo claude m d"] }
+  }
+}

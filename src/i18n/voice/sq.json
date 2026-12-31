@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slesh", "sllesh", "vija e pjerrët"],
+  "commands": {
+    "/btw": { "phrases": ["pyetje anësore", "një pyetje anësore", "një pyetje e shpejtë anësore"] },
+    "/plan": { "phrases": ["mënyra e planifikimit", "regjimi i planifikimit", "modaliteti i planifikimit"] },
+    "ultrathink": { "phrases": ["mendo thellë", "mendohu thellë", "mendo shumë thellë"] },
+    "/goal": { "phrases": ["vendos një objektiv", "cakto një objektiv", "vendos një qëllim"] },
+    "/code-review": { "phrases": ["rishiko kodin", "kontrollo kodin", "rishikim kodi"] },
+    "/compact": { "phrases": ["përmblidh bisedën", "ngjesh bisedën"] },
+    "/clear": { "phrases": ["pastro bisedën", "fshi bisedën", "bisedë e re"] },
+    "/simplify": { "phrases": ["thjeshto kodin", "thjeshtoje kodin"] },
+    "/loop": { "phrases": ["përsërit në cikël", "përsërite në cikël"] },
+    "/diff": { "phrases": ["trego ndryshimet", "shfaq ndryshimet", "më trego ndryshimet"] },
+    "/rewind": { "phrases": ["kthehu pas", "kthehu mbrapa"] },
+    "/resume": { "phrases": ["vazhdo bisedën", "vazhdo bisedën e mëparshme", "kthehu te biseda e mëparshme"] },
+    "/context": { "phrases": ["trego kontekstin", "shfaq kontekstin"] },
+    "/usage": { "phrases": ["trego përdorimin", "shfaq përdorimin", "trego kufijtë"] },
+    "/model": { "phrases": ["ndrysho modelin", "ndërro modelin"] },
+    "/effort": { "phrases": ["niveli i përpjekjes", "ndrysho nivelin e përpjekjes"] },
+    "/batch": { "phrases": ["bëj një ndryshim masiv", "bëj ndryshime masive"] },
+    "/security-review": { "phrases": ["kontrollo sigurinë", "rishiko sigurinë", "kontroll sigurie"] },
+    "/branch": { "phrases": ["degëzo bisedën"] },
+    "/init": { "phrases": ["krijo claude md"], "heardAs": ["krijo cloud md", "krijo klod md"] }
+  }
+}

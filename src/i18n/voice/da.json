@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "skråstreg", "slæsh"],
+  "commands": {
+    "/btw": { "phrases": ["sidespørgsmål", "et sidespørgsmål", "et hurtigt sidespørgsmål"], "heardAs": ["side spørgsmål", "et side spørgsmål"] },
+    "/plan": { "phrases": ["plantilstand", "planlægningstilstand"], "heardAs": ["plan tilstand", "planlægnings tilstand"] },
+    "ultrathink": { "phrases": ["tænk dybt", "tænk ekstra grundigt"] },
+    "/goal": { "phrases": ["sæt et mål", "sæt et mål om at", "sæt som mål at"] },
+    "/code-review": { "phrases": ["gennemgå koden", "kodegennemgang", "lav en kodegennemgang"], "heardAs": ["kode gennemgang", "lav et code review"] },
+    "/compact": { "phrases": ["komprimer samtalen", "opsummer samtalen"], "heardAs": ["opsummere samtalen", "komprimere samtalen"] },
+    "/clear": { "phrases": ["ryd samtalen", "ryd chatten"] },
+    "/simplify": { "phrases": ["forenkl koden", "ryd op i koden"], "heardAs": ["forenkle koden"] },
+    "/loop": { "phrases": ["start en løkke", "start et loop"], "heardAs": ["start en loop"] },
+    "/diff": { "phrases": ["vis ændringerne", "vis ændringer"] },
+    "/rewind": { "phrases": ["spol tilbage", "gå tilbage"] },
+    "/resume": { "phrases": ["genoptag samtalen", "fortsæt samtalen"] },
+    "/context": { "phrases": ["vis konteksten", "vis kontekst"] },
+    "/usage": { "phrases": ["vis forbrug", "vis forbruget"] },
+    "/model": { "phrases": ["skift model", "skift modellen"] },
+    "/effort": { "phrases": ["skift tænkeniveau", "tænkeniveau"], "heardAs": ["skift tænke niveau", "tænke niveau"] },
+    "/batch": { "phrases": ["masseændring", "lav en masseændring"], "heardAs": ["masse ændring"] },
+    "/security-review": { "phrases": ["sikkerhedsgennemgang", "gennemgå sikkerheden", "lav en sikkerhedsgennemgang"], "heardAs": ["sikkerheds gennemgang"] },
+    "/branch": { "phrases": ["forgren samtalen", "lav en gren af samtalen"] },
+    "/init": { "phrases": ["opret claude md", "lav claude md"], "heardAs": ["opret cloud md", "lav cloud md", "opret claude m d"] }
+  }
+}

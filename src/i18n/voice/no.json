@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "skråstrek", "slæsj", "slasj"],
+  "commands": {
+    "/btw": { "phrases": ["sidespørsmål", "et sidespørsmål", "et raskt sidespørsmål"], "heardAs": ["side spørsmål", "et side spørsmål"] },
+    "/plan": { "phrases": ["planmodus", "planleggingsmodus"], "heardAs": ["plan modus", "planleggings modus"] },
+    "ultrathink": { "phrases": ["tenk dypt", "tenk ekstra grundig"] },
+    "/goal": { "phrases": ["sett et mål", "sett et mål om at", "sett som mål at"] },
+    "/code-review": { "phrases": ["gå gjennom koden", "kodegjennomgang", "se over koden"], "heardAs": ["kode gjennomgang", "gå igjennom koden"] },
+    "/compact": { "phrases": ["komprimer samtalen", "oppsummer samtalen"], "heardAs": ["komprimere samtalen", "oppsummere samtalen"] },
+    "/clear": { "phrases": ["tøm samtalen", "tøm chatten", "nullstill samtalen"] },
+    "/simplify": { "phrases": ["forenkle koden", "rydd opp i koden"] },
+    "/loop": { "phrases": ["start en løkke", "start en loop"], "heardAs": ["start en loop som"] },
+    "/diff": { "phrases": ["vis endringene", "vis endringer"] },
+    "/rewind": { "phrases": ["spol tilbake", "gå tilbake"] },
+    "/resume": { "phrases": ["gjenoppta samtalen", "fortsett samtalen"] },
+    "/context": { "phrases": ["vis konteksten", "vis kontekst"] },
+    "/usage": { "phrases": ["vis forbruk", "vis forbruket"] },
+    "/model": { "phrases": ["bytt modell", "endre modell"] },
+    "/effort": { "phrases": ["endre tenkenivå", "tenkenivå"], "heardAs": ["endre tenke nivå", "tenke nivå"] },
+    "/batch": { "phrases": ["masseendring", "gjør en masseendring"], "heardAs": ["masse endring"] },
+    "/security-review": { "phrases": ["sikkerhetsgjennomgang", "gå gjennom sikkerheten"], "heardAs": ["sikkerhets gjennomgang", "gå igjennom sikkerheten"] },
+    "/branch": { "phrases": ["forgren samtalen", "lag en gren av samtalen"], "heardAs": ["lag en grein av samtalen"] },
+    "/init": { "phrases": ["opprett claude md", "lag claude md"], "heardAs": ["opprett cloud md", "lag cloud md", "opprett claude m d"] }
+  }
+}

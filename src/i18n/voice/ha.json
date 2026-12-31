@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "silash", "sulash"],
+  "commands": {
+    "/btw": { "phrases": ["tambaya a gefe", "'yar tambaya a gefe"], "heardAs": ["ƴar tambaya a gefe"] },
+    "/plan": { "phrases": ["yanayin tsari", "yanayin tsarawa"] },
+    "ultrathink": { "phrases": ["yi zurfin tunani", "yi tunani mai zurfi"] },
+    "/goal": { "phrases": ["saita manufa", "kafa manufa"] },
+    "/code-review": { "phrases": ["yi bitar code", "bitar code", "duba code"], "heardAs": ["yi bitar kod", "bitar kod", "duba kod"] },
+    "/compact": { "phrases": ["taƙaita hira", "taƙaita hirar"], "heardAs": ["takaita hira", "takaita hirar"] },
+    "/clear": { "phrases": ["goge hira", "goge hirar", "share hira"] },
+    "/simplify": { "phrases": ["sauƙaƙa code", "sauƙaƙa code ɗin"], "heardAs": ["saukaka code", "saukaka code din", "sauƙaƙa kod", "saukaka kod"] },
+    "/loop": { "phrases": ["fara maimaitawa", "yanayin maimaitawa"] },
+    "/diff": { "phrases": ["nuna canje-canje", "nuna sauye-sauye"], "heardAs": ["nuna canjecanje", "nuna sauyesauye"] },
+    "/rewind": { "phrases": ["koma baya"] },
+    "/resume": { "phrases": ["koma hirar baya", "ci gaba da hira"], "heardAs": ["cigaba da hira"] },
+    "/context": { "phrases": ["nuna context", "nuna mahallin hira"], "heardAs": ["nuna kontes"] },
+    "/usage": { "phrases": ["nuna amfani", "nuna iyakar amfani"] },
+    "/model": { "phrases": ["canja model", "sauya model"], "heardAs": ["canza model", "canja modal", "canza modal"] },
+    "/effort": { "phrases": ["matakin ƙoƙari", "canja ƙoƙari"], "heardAs": ["matakin kokari", "canja kokari", "canza ƙoƙari", "canza kokari"] },
+    "/batch": { "phrases": ["canji na bai ɗaya", "canje-canje lokaci guda"], "heardAs": ["canji na bai daya"] },
+    "/security-review": { "phrases": ["yi bitar tsaro", "bitar tsaro", "duba tsaro"] },
+    "/branch": { "phrases": ["yi wa hirar reshe", "raba hira"] },
+    "/init": { "phrases": ["ƙirƙiri claude md", "yi claude md"], "heardAs": ["kirkiri claude md"] }
+  }
+}

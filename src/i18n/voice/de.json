@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "slasch", "släsh", "Schrägstrich"],
+  "commands": {
+    "/btw": { "phrases": ["Nebenfrage", "kurze Nebenfrage", "Zwischenfrage", "kurze Zwischenfrage"], "heardAs": ["eine Nebenfrage", "eine Zwischenfrage"] },
+    "/plan": { "phrases": ["Planmodus", "Planungsmodus"], "heardAs": ["Plan Modus", "Planungs Modus"] },
+    "ultrathink": { "phrases": ["denk gründlich nach", "denk intensiv nach"], "heardAs": ["denke gründlich nach", "denke intensiv nach", "denkt gründlich nach"] },
+    "/goal": { "phrases": ["setz ein Ziel", "Ziel setzen", "Ziel festlegen"], "heardAs": ["setze ein Ziel", "setzt ein Ziel"] },
+    "/code-review": { "phrases": ["Code prüfen", "prüf den Code", "Code überprüfen"], "heardAs": ["prüfe den Code", "überprüfe den Code"] },
+    "/compact": { "phrases": ["Unterhaltung zusammenfassen", "Gespräch zusammenfassen", "Kontext komprimieren"], "heardAs": ["fass die Unterhaltung zusammen", "fasse die Unterhaltung zusammen", "fass das Gespräch zusammen"] },
+    "/clear": { "phrases": ["Unterhaltung löschen", "Gespräch löschen", "Chat leeren"], "heardAs": ["lösch die Unterhaltung", "lösche die Unterhaltung"] },
+    "/simplify": { "phrases": ["Code vereinfachen", "vereinfach den Code"], "heardAs": ["vereinfache den Code"] },
+    "/loop": { "phrases": ["Schleifenmodus", "wiederhole in Schleife", "Loop-Modus"], "heardAs": ["Schleifen Modus", "Loopmodus", "wiederhol in Schleife"] },
+    "/diff": { "phrases": ["Änderungen anzeigen", "zeig die Änderungen", "Diff anzeigen"], "heardAs": ["zeige die Änderungen", "zeig mir die Änderungen", "zeig den Diff"] },
+    "/rewind": { "phrases": ["zurückspulen", "spul zurück"], "heardAs": ["zurück spulen", "spule zurück"] },
+    "/resume": { "phrases": ["Unterhaltung fortsetzen", "Gespräch fortsetzen", "Sitzung fortsetzen"], "heardAs": ["setz die Unterhaltung fort"] },
+    "/context": { "phrases": ["Kontext anzeigen", "zeig den Kontext"], "heardAs": ["zeige den Kontext", "zeig mir den Kontext"] },
+    "/usage": { "phrases": ["Verbrauch anzeigen", "zeig den Verbrauch", "Limits anzeigen"], "heardAs": ["zeige den Verbrauch", "Nutzung anzeigen"] },
+    "/model": { "phrases": ["Modell wechseln", "wechsle das Modell", "Modell ändern"], "heardAs": ["Model wechseln", "wechsel das Modell"] },
+    "/effort": { "phrases": ["Denkaufwand", "Denkaufwand ändern"], "heardAs": ["Denk Aufwand", "Denk Aufwand ändern"] },
+    "/batch": { "phrases": ["Massenänderung", "Sammeländerung"], "heardAs": ["Massen Änderung", "Sammel Änderung"] },
+    "/security-review": { "phrases": ["Sicherheitsprüfung", "Sicherheit prüfen", "Sicherheitscheck"], "heardAs": ["Sicherheits Prüfung", "Sicherheits Check"] },
+    "/branch": { "phrases": ["Unterhaltung verzweigen", "Gespräch verzweigen"] },
+    "/init": { "phrases": ["Claude MD erstellen", "erstelle Claude MD", "Claude MD anlegen"], "heardAs": ["erstell Claude MD", "erstelle eine Claude MD", "Cloud MD erstellen", "erstelle Cloud MD"] }
+  }
+}

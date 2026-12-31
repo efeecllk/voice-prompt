@@ -1,0 +1,25 @@
+{
+  "slash": ["斜杠", "斜线", "斯拉什"],
+  "commands": {
+    "/btw": { "phrases": ["插个问题", "插一个问题", "题外问题"] },
+    "/plan": { "phrases": ["计划模式", "进入计划模式", "规划模式"] },
+    "ultrathink": { "phrases": ["深度思考", "深度思考一下", "深入思考", "深入思考一下"] },
+    "/goal": { "phrases": ["设个目标", "定个目标", "设定一个目标", "目标模式"], "heardAs": ["设一个目标", "定一个目标"] },
+    "/code-review": { "phrases": ["代码审查", "审查代码", "检查代码"], "heardAs": ["审查一下代码", "检查一下代码", "代码评审"] },
+    "/compact": { "phrases": ["压缩对话", "压缩上下文"] },
+    "/clear": { "phrases": ["清空对话", "清除对话", "清空上下文"] },
+    "/simplify": { "phrases": ["简化代码", "精简代码"], "heardAs": ["简化一下代码", "精简一下代码"] },
+    "/loop": { "phrases": ["循环模式", "进入循环模式"] },
+    "/diff": { "phrases": ["查看改动", "显示改动", "看看改动"], "heardAs": ["看一下改动", "查看差异"] },
+    "/rewind": { "phrases": ["回退", "倒回去"] },
+    "/resume": { "phrases": ["恢复对话", "继续之前的对话", "回到之前的对话"], "heardAs": ["恢复会话"] },
+    "/context": { "phrases": ["查看上下文", "显示上下文"], "heardAs": ["看一下上下文"] },
+    "/usage": { "phrases": ["查看用量", "显示用量", "查看额度"], "heardAs": ["看一下用量"] },
+    "/model": { "phrases": ["切换模型", "换个模型", "更换模型"] },
+    "/effort": { "phrases": ["思考强度", "调整思考强度"] },
+    "/batch": { "phrases": ["批量改动", "批量模式", "大批量改动"] },
+    "/security-review": { "phrases": ["安全审查", "安全检查"] },
+    "/branch": { "phrases": ["对话分支", "新建对话分支"] },
+    "/init": { "phrases": ["创建 claude md", "新建 claude md", "生成 claude md"], "heardAs": ["创建 cloud md", "新建 cloud md", "生成 cloud md", "创建克劳德 md"] }
+  }
+}

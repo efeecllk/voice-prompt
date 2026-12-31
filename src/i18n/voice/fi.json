@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "kauttaviiva", "släsh", "vinoviiva"],
+  "commands": {
+    "/btw": { "phrases": ["sivukysymys", "nopea sivukysymys", "pieni sivukysymys"], "heardAs": ["sivu kysymys", "nopea sivu kysymys"] },
+    "/plan": { "phrases": ["suunnittelutila", "siirry suunnittelutilaan"], "heardAs": ["suunnittelu tila", "suunnitelmatila", "siirry suunnittelu tilaan"] },
+    "ultrathink": { "phrases": ["mieti syvällisesti", "ajattele syvällisesti", "mieti perusteellisesti"] },
+    "/goal": { "phrases": ["aseta tavoite", "aseta tavoitteeksi", "aseta tavoitteeksi että"] },
+    "/code-review": { "phrases": ["katselmoi koodi", "koodikatselmointi", "tarkista koodi"], "heardAs": ["koodi katselmointi", "koodikatselmus"] },
+    "/compact": { "phrases": ["tiivistä keskustelu"] },
+    "/clear": { "phrases": ["tyhjennä keskustelu", "aloita uusi keskustelu"] },
+    "/simplify": { "phrases": ["yksinkertaista koodi", "siisti koodi"], "heardAs": ["yksinkertaista koodia"] },
+    "/loop": { "phrases": ["aloita silmukka", "toista silmukassa"] },
+    "/diff": { "phrases": ["näytä muutokset"] },
+    "/rewind": { "phrases": ["kelaa taaksepäin", "kelaa takaisin"] },
+    "/resume": { "phrases": ["jatka keskustelua", "jatka aiempaa keskustelua"] },
+    "/context": { "phrases": ["näytä konteksti"] },
+    "/usage": { "phrases": ["näytä käyttö", "näytä käyttörajat"], "heardAs": ["näytä käyttö rajat"] },
+    "/model": { "phrases": ["vaihda mallia", "vaihda malli"] },
+    "/effort": { "phrases": ["vaihda ajattelun tasoa", "ajattelun taso"], "heardAs": ["ajattelutaso"] },
+    "/batch": { "phrases": ["massamuutos", "tee massamuutos"], "heardAs": ["massa muutos"] },
+    "/security-review": { "phrases": ["tarkista tietoturva", "tietoturvakatselmointi"], "heardAs": ["tietoturva katselmointi", "tietoturvakatselmus"] },
+    "/branch": { "phrases": ["haarauta keskustelu", "haaroita keskustelu"] },
+    "/init": { "phrases": ["luo claude md"], "heardAs": ["luo cloud md", "luo claude m d"] }
+  }
+}

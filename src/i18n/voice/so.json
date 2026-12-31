@@ -1,0 +1,25 @@
+{
+  "slash": ["slash", "islaash", "slaash"],
+  "commands": {
+    "/btw": { "phrases": ["su'aal dhinac ah", "su'aal yar oo dhinac ah"], "heardAs": ["suaal dhinac ah", "suaal yar oo dhinac ah"] },
+    "/plan": { "phrases": ["habka qorshaynta", "habka qorshaha"], "heardAs": ["habka qorsheynta"] },
+    "ultrathink": { "phrases": ["si qoto dheer u feker", "si qoto dheer uga feker"], "heardAs": ["si qoto dheer u fikir", "si qoto dheer uga fikir"] },
+    "/goal": { "phrases": ["deji yool", "deji hadaf"] },
+    "/code-review": { "phrases": ["dib u eeg koodhka", "hubi koodhka"], "heardAs": ["dib u eeg koodka", "hubi koodka", "dib u eeg code-ka"] },
+    "/compact": { "phrases": ["soo koob wada hadalka"], "heardAs": ["soo koob wadahadalka"] },
+    "/clear": { "phrases": ["tirtir wada hadalka", "nadiifi wada hadalka"], "heardAs": ["tirtir wadahadalka", "nadiifi wadahadalka"] },
+    "/simplify": { "phrases": ["fududee koodhka"], "heardAs": ["fududee koodka", "fududee code-ka"] },
+    "/loop": { "phrases": ["bilow wareeg", "habka ku celcelinta"] },
+    "/diff": { "phrases": ["i tus isbeddellada", "muuji isbeddellada"], "heardAs": ["i tus isbedelada", "muuji isbedelada", "i tus isbeddelada", "muuji isbeddelada"] },
+    "/rewind": { "phrases": ["dib u noqo", "dib u celi"] },
+    "/resume": { "phrases": ["sii wad wada hadalkii hore", "ku noqo wada hadalkii hore"], "heardAs": ["sii wad wadahadalkii hore", "ku noqo wadahadalkii hore"] },
+    "/context": { "phrases": ["i tus context-ka", "muuji context-ka"], "heardAs": ["i tus kontekska", "i tus contextka"] },
+    "/usage": { "phrases": ["i tus isticmaalka", "muuji isticmaalka"] },
+    "/model": { "phrases": ["beddel moodeelka"], "heardAs": ["bedel moodeelka", "beddel modelka", "bedel modelka", "beddel model-ka"] },
+    "/effort": { "phrases": ["heerka dadaalka", "beddel dadaalka"], "heardAs": ["bedel dadaalka"] },
+    "/batch": { "phrases": ["isbeddel wadareed", "isbeddel isku mar ah"], "heardAs": ["isbedel wadareed", "isbedel isku mar ah"] },
+    "/security-review": { "phrases": ["hubi amniga", "dib u eeg amniga"] },
+    "/branch": { "phrases": ["laan ka samee wada hadalka"], "heardAs": ["laan ka samee wadahadalka"] },
+    "/init": { "phrases": ["samee claude md", "abuur claude md"] }
+  }
+}
