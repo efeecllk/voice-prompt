@@ -33,6 +33,12 @@ export function matchLanguage(tag: string, available: string[]): string {
   return wanted.find((code) => available.includes(code)) ?? 'en';
 }
 
+export function systemLanguage(systemLocale: string = navigator.language): string {
+  const { language } = parse(systemLocale);
+  const match = matchLanguage(systemLocale, SPOKEN_LANGUAGES);
+  return match === 'en' ? language : match;
+}
+
 const LOCALES: Record<string, string> = {
   ar: 'ar-SA', bn: 'bn-IN', ca: 'ca-ES', cs: 'cs-CZ', da: 'da-DK', de: 'de-DE', el: 'el-GR', en: 'en-US', es: 'es-ES', fi: 'fi-FI',
   fr: 'fr-FR', gu: 'gu-IN', he: 'he-IL', hi: 'hi-IN', hr: 'hr-HR', hu: 'hu-HU', id: 'id-ID', it: 'it-IT', ja: 'ja-JP', kn: 'kn-IN',

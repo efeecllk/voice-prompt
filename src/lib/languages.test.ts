@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { englishName, localeFor, matchLanguage, SPOKEN_LANGUAGES } from './languages.ts';
+import { englishName, localeFor, matchLanguage, SPOKEN_LANGUAGES, systemLanguage } from './languages.ts';
 
 test('localeFor adds a region and resolves auto from the system', () => {
   assert.equal(localeFor('tr', 'en-GB'), 'tr-TR');
@@ -25,6 +25,11 @@ test('the system language finds the closest language on offer', () => {
 
 test('a system without a proper language gets English', () => {
   for (const tag of ['C', 'POSIX', 'en_US.UTF-8', '']) assert.equal(matchLanguage(tag, ['tr', 'en']), 'en');
+});
+
+test('the system language is named as it is, also when nothing on offer matches', () => {
+  assert.deepEqual(['tr-TR', 'en-US', 'en-GB', 'zh-Hant-TW', 'nb-NO', 'C'].map(systemLanguage), ['tr', 'en', 'en-GB', 'zh-TW', 'no', 'en']);
+  assert.equal(systemLanguage('eo'), 'eo');
 });
 
 test('spoken languages are listed once and have a name', () => {
