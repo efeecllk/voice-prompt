@@ -736,6 +736,9 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
             .iter()
             .find(|(id, _, _)| *id == terminal)
             .ok_or_else(|| format!("Unknown terminal '{}'", terminal))?;
+        if !check_accessibility(false) {
+            return Err("accessibility".into());
+        }
         activate_target_app(app_name)?;
 
         post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)?;
@@ -770,17 +773,11 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
             std::thread::sleep(std::time::Duration::from_millis(300));
 
             // Simulate Ctrl+V paste via wtype
-            std::process::Command::new("wtype")
-                .args(["-M", "ctrl", "-P", "v", "-p", "v", "-m", "ctrl"])
-                .output()
-                .map_err(|e| format!("Failed to simulate paste: {}", e))?;
+            typing::run_tool("wtype", &["-M", "ctrl", "-P", "v", "-p", "v", "-m", "ctrl"])?;
 
             if auto_submit {
                 std::thread::sleep(std::time::Duration::from_millis(100));
-                std::process::Command::new("wtype")
-                    .args(["-P", "Return", "-p", "Return"])
-                    .output()
-                    .map_err(|e| format!("Failed to simulate Enter: {}", e))?;
+                typing::run_tool("wtype", &["-P", "Return", "-p", "Return"])?;
             }
         } else {
             // On X11, use xdotool for window activation and key simulation
@@ -807,17 +804,11 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
             std::thread::sleep(std::time::Duration::from_millis(200));
 
             // Simulate Ctrl+V paste
-            std::process::Command::new("xdotool")
-                .args(["key", "ctrl+v"])
-                .output()
-                .map_err(|e| format!("Failed to simulate paste: {}", e))?;
+            typing::run_tool("xdotool", &["key", "ctrl+v"])?;
 
             if auto_submit {
                 std::thread::sleep(std::time::Duration::from_millis(100));
-                std::process::Command::new("xdotool")
-                    .args(["key", "Return"])
-                    .output()
-                    .map_err(|e| format!("Failed to simulate Enter: {}", e))?;
+                typing::run_tool("xdotool", &["key", "Return"])?;
             }
         }
 

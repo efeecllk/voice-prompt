@@ -407,7 +407,7 @@ fn press_keys(
 }
 
 #[cfg(target_os = "linux")]
-fn run_tool(tool: &str, args: &[&str]) -> Result<(), String> {
+pub(crate) fn run_tool(tool: &str, args: &[&str]) -> Result<(), String> {
     let output = std::process::Command::new(tool).args(args).output().map_err(|_| {
         format!("Typing at the cursor requires '{tool}'. Install it with: sudo apt install {tool}")
     })?;
