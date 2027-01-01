@@ -10,7 +10,7 @@ import ProviderSelect from './settings/ProviderSelect';
 import { modeAfterSetup } from '../lib/engine';
 import { isMac } from '../lib/platform';
 import { PROVIDERS, SPEECH_PROVIDERS } from '../lib/providers';
-import { CheckIcon } from './icons';
+import { CheckIcon, ChevronIcon } from './icons';
 import { Button, ErrorText, Row, Shortcut, Toggle } from './ui';
 import { languageName, percent, t, tx } from '../i18n';
 
@@ -33,6 +33,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
   const accessibility = useAccessibility();
   const [autostart, setAutostart] = useAutostart();
   const [step, setStep] = useState(0);
+  const [choosingEngine, setChoosingEngine] = useState(false);
   const [micGranted, setMicGranted] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const language = languageName(sourceLanguage);
@@ -50,7 +51,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
   };
 
   const deviceStatus = engine === 'cloud' ? null : engineStatus;
-  const needsService = engine === 'cloud' || (engine === 'local' && deviceStatus?.supported === false);
+  const needsService = engine === 'cloud' || deviceStatus?.supported === false;
   const engineReady =
     engine === 'cloud' ? !!apiKeys[speechProvider] : !!deviceStatus?.installed && deviceStatus.translation !== 'supported';
   const ready = [engineReady, micGranted && accessibility.granted, true][step];
@@ -82,7 +83,6 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
               <Row title={t('onboarding.speak')}>
                 <LanguageSelect />
               </Row>
-              <EnginePicker />
               {engine !== 'cloud' && !deviceStatus && <Row title={t('engine.model')} hint={t('common.checking')} />}
               {deviceStatus?.supported && (
                 <Row
@@ -144,6 +144,19 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
                   <ApiKeyField key={speechProvider} provider={speechProvider} onSaved={() => setEngine('cloud')} />
                 </>
               )}
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={choosingEngine}
+                  onClick={() => setChoosingEngine(!choosingEngine)}
+                  className="flex h-10 w-full items-center gap-2 px-3 text-label text-muted transition-colors hover:text-ink"
+                >
+                  <span className="flex-1 text-start">{t('engine.title')}</span>
+                  {t(engine === 'cloud' ? 'engine.cloud' : 'engine.device')}
+                  <ChevronIcon size={11} className={choosingEngine ? 'rotate-180' : ''} />
+                </button>
+                {choosingEngine && <EnginePicker />}
+              </div>
             </div>
             {installError && <ErrorText>{installError}</ErrorText>}
           </>

@@ -11,6 +11,7 @@ export default {
   async run(app) {
     const { page, shot, calls, requests } = app;
     const engines = page.getByRole('radiogroup', { name: 'Speech engine' });
+    await page.getByRole('button', { name: 'Speech engine' }).click();
     await expect(engines.getByRole('radio')).toHaveCount(2);
     await expect(engines.getByRole('radio', { name: 'TinyASR Recommended' })).toBeChecked();
     await expect(page.getByText('Ready').first()).toBeVisible();

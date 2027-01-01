@@ -16,7 +16,7 @@ const CommandsView = lazy(() => import('./components/CommandsView'));
 function App() {
   useAppLanguage();
   const [view, setView] = useState<'main' | 'settings' | 'api-key' | 'commands'>('main');
-  const { theme, apiKeys, apiKeysLoaded, loadApiKeys, onboardingDone, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
+  const { theme, apiKeys, apiKeysLoaded, loadApiKeys, onboardingDone, startSetup, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
   // Decided once the key has loaded, so saving the key mid-onboarding doesn't end it early
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
@@ -42,9 +42,12 @@ function App() {
       const firstRun = !onboardingDone && !Object.values(apiKeys).some(Boolean);
       setShowOnboarding(firstRun);
       // A menu bar icon alone is easy to miss
-      if (firstRun) invoke('open_app').catch(console.error);
+      if (firstRun) {
+        startSetup();
+        invoke('open_app').catch(console.error);
+      }
     }
-  }, [apiKeysLoaded, showOnboarding, onboardingDone, apiKeys]);
+  }, [apiKeysLoaded, showOnboarding, onboardingDone, apiKeys, startSetup]);
 
   // Detect terminals on app start and auto-select the best one
   // Priority: ghostty > warp > iterm2 > terminal (dev terminals first)

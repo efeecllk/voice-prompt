@@ -13,10 +13,8 @@ export default {
   async run(app) {
     const { page, shot, calls } = app;
     const tinyasr = page.getByRole('radio', { name: 'TinyASR Recommended' });
-    await expect(tinyasr).toBeVisible();
-    await shot('recommended');
-    await tinyasr.click();
     await expect(page.getByText('Ready').first()).toBeVisible();
+    await shot('chosen-for-you');
 
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Allow' }).first().click();
@@ -26,7 +24,7 @@ export default {
     await page.getByRole('button', { name: 'Start using it' }).click();
 
     await page.reload();
-    await page.getByRole('button', { name: 'TinyASR' }).click();
+    await page.getByRole('button', { name: 'On-device' }).click();
     await expect(tinyasr).toBeChecked();
     await shot('after-a-restart');
     await page.getByRole('button', { name: 'Back' }).click();

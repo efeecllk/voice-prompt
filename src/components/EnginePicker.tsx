@@ -1,6 +1,6 @@
 import { Radio, RadioGroup } from '@headlessui/react';
 import { useAppStore } from '../stores/appStore';
-import type { Engine } from '../lib/engine';
+import { recommendedEngine, type Engine } from '../lib/engine';
 import { isMac } from '../lib/platform';
 import { useEngineInstall } from './useEngineInstall';
 import { CheckIcon } from './icons';
@@ -17,7 +17,7 @@ const OFFERED = ENGINES.filter(({ value }) => isMac || value !== 'local');
 export default function EnginePicker() {
   const { engine, setEngine, appleSupported, isRecording, isProcessing } = useAppStore();
   const { progress, translationPending } = useEngineInstall();
-  const recommended = appleSupported ? 'local' : 'tinyasr';
+  const recommended = recommendedEngine(appleSupported);
 
   return (
     <RadioGroup

@@ -11,6 +11,8 @@ export interface EngineStatus {
 
 export const DEVICE_ENGINE: Engine = isMac ? 'local' : 'tinyasr';
 
+export const recommendedEngine = (appleSupported: boolean): Engine => (appleSupported ? 'local' : 'tinyasr');
+
 export const deviceEngine = (engine: Engine) => (engine === 'cloud' ? DEVICE_ENGINE : engine);
 
 export const NO_ENGINE: EngineStatus = {
