@@ -73,7 +73,7 @@ Homebrew users can also run `brew upgrade --cask voice-prompt`.
 
 1. Put the cursor where you want the text: a Claude Code prompt, a chat box, an editor.
 2. Press `Cmd/Ctrl + Shift + Space` and talk.
-3. Press it again to stop.
+3. Press it again to stop, or press `Esc` to throw the dictation away.
 
 With the on-device engine the text is typed **while you speak** and corrected in place as the recogniser changes its mind. An overlay at the top of the screen, also over full-screen apps, shows what the app is doing and everything you have said. It is light in dark mode and dark in light mode, so it stands out. It grows with the text and scrolls once it is full:
 
@@ -83,6 +83,7 @@ With the on-device engine the text is typed **while you speak** and corrected in
 - **It never presses Enter while typing at the cursor**, so nothing is submitted until you do it.
 - **It gets out of your way.** Type, click or switch to another app while it is typing and it stops, then copies the full text to the clipboard.
 - The result is always copied as well.
+- **`Esc` cancels while you speak.** Nothing is copied, saved or sent to an AI service. On a Mac the text it typed is erased, unless you typed, clicked or switched apps in between; on Windows and Linux it stays. Until you stop, `Esc` does not reach other apps.
 
 Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. Nothing is typed while you speak; when you stop, the full text is copied and pasted wherever your cursor is at that moment.
 
