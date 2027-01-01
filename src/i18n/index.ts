@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { Fragment, createElement, useSyncExternalStore, type ReactNode } from 'react';
-import { AUTO, matchLanguage } from '../lib/languages';
+import { AUTO, matchLanguage, systemLanguage } from '../lib/languages';
 import english from './ui/en.json';
 
 export type MessageKey = keyof typeof english;
@@ -66,6 +66,6 @@ function displayName(code: string, inLanguage: string): string {
   return titled;
 }
 
-export const languageName = (code: string) => (code === AUTO ? t('language.auto') : displayName(code, current.code));
+export const languageName = (code: string) => displayName(code === AUTO ? systemLanguage() : code, current.code);
 export const nativeName = (code: string) => (code === AUTO ? t('language.auto') : displayName(code, code));
 export const englishLanguageName = (code: string) => (code === AUTO ? '' : displayName(code, 'en'));

@@ -14,7 +14,7 @@ the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
 `a-cut-off-answer-is-not-delivered`, `failed-terminal-send-is-an-error`,
 `live-words-are-not-saved`, `cancel-with-esc`, `a-cancelled-dictation-is-not-sent`,
 `overlay-loads-only-what-it-shows`,
-`engine-failure-says-the-words-were-copied`.
+`engine-failure-says-the-words-were-copied`, `automatic-language-names-the-system-language`.
 
 **Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
 `type_text` typed it when the window was not in front. In the cloud the request carried the
@@ -38,3 +38,5 @@ recorded audio and the chosen language. On-device made no request at all.
 - A microphone that disappears ends an on-device dictation with an error, and the words so far are
   copied. In the cloud the screen keeps listening until you stop; the audio so far is transcribed.
 - An engine that crashes or hangs also leaves the words so far on the clipboard, and the error says so.
+- Without a chosen language, the on-device engines use the system language and cannot detect another one, so
+  the picker and the messages name it. Only the cloud says "Detect automatically".

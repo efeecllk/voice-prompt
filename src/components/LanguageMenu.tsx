@@ -6,7 +6,7 @@ import { ChevronIcon, CheckIcon } from './icons';
 interface LanguageMenuProps {
   label: string;
   value: string;
-  first: { code: string; name: string };
+  first: { code: string; name: string; language?: string };
   codes: string[];
   onChange: (code: string) => void;
   disabled?: boolean;
@@ -18,7 +18,8 @@ const simplify = (text: string) => text.toLowerCase().normalize('NFD').replace(/
 export default function LanguageMenu({ label, value, first, codes, onChange, disabled, onDisplay }: LanguageMenuProps) {
   const [query, setQuery] = useState('');
   const appLanguage = useAppLanguage();
-  const nameOf = (code: string) => (code === first.code ? first.name : languageName(code));
+  const firstName = first.language ? `${first.name} (${languageName(first.language)})` : first.name;
+  const nameOf = (code: string) => (code === first.code ? firstName : languageName(code));
   const look = onDisplay
     ? 'text-display-muted hover:bg-display-raised hover:text-display-ink'
     : 'bg-ink/[0.07] text-ink hover:bg-ink/[0.12]';
@@ -42,7 +43,7 @@ export default function LanguageMenu({ label, value, first, codes, onChange, dis
         onClick={() => setQuery('')}
         className={`flex h-7 max-w-[170px] items-center gap-1.5 rounded-lg px-2.5 text-label font-medium transition-colors disabled:opacity-45 ${look}`}
       >
-        <span className="truncate">{value === first.code ? first.name : nativeName(value)}</span>
+        <span className="truncate">{value !== first.code ? nativeName(value) : first.language ? nativeName(first.language) : first.name}</span>
         <ChevronIcon size={11} className="flex-none" />
       </PopoverButton>
       <PopoverPanel
@@ -71,7 +72,7 @@ export default function LanguageMenu({ label, value, first, codes, onChange, dis
               <ComboboxOptions static className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
                 {shown.map((code) => {
                   const native = code === first.code ? first.name : nativeName(code);
-                  const name = nameOf(code);
+                  const name = code === first.code && first.language ? languageName(first.language) : nameOf(code);
                   return (
                     <ComboboxOption
                       key={code}
