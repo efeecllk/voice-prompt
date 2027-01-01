@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { invoke } from '@tauri-apps/api/core';
 import { secureStorage } from '../lib/secureStorage';
-import { DEVICE_ENGINE, deviceEngine, NO_ENGINE, upgradeSettings, type Engine, type EngineStatus } from '../lib/engine';
+import { DEVICE_ENGINE, deviceEngine, NO_ENGINE, recommendedEngine, upgradeSettings, type Engine, type EngineStatus } from '../lib/engine';
 import { isMac } from '../lib/platform';
 import { localeFor, matchLanguage, SPOKEN_LANGUAGES } from '../lib/languages';
 import { phraseKey, type PhraseEdits } from '../lib/voiceCommands';
@@ -55,6 +55,8 @@ interface AppState {
 
   // Dictation settings
   engine: Engine;
+  enginePicked: boolean;
+  settingUp: boolean;
   mode: 'dictate' | 'translate';
   typeAtCursor: boolean;
   pasteWhenDone: boolean; // instead of typing while speaking
@@ -97,6 +99,7 @@ interface AppState {
   setOutputPrompt: (promptId: string) => void;
   setShortcut: (shortcut: string) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
+  startSetup: () => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
   setEngine: (engine: Engine) => void;
   setMode: (mode: 'dictate' | 'translate') => void;
@@ -148,6 +151,8 @@ export const useAppStore = create<AppState>()(
 
       // Dictation settings
       engine: DEVICE_ENGINE,
+      enginePicked: false,
+      settingUp: false,
       mode: isMac ? 'translate' : 'dictate',
       typeAtCursor: true,
       pasteWhenDone: false,
@@ -203,9 +208,13 @@ export const useAppStore = create<AppState>()(
       setOutputPrompt: (outputPrompt) => set({ outputPrompt }),
       setShortcut: (shortcut) => set({ shortcut }),
       setTheme: (theme) => set({ theme }),
-      setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
+      startSetup: () => {
+        set({ settingUp: true });
+        void get().refreshEngineStatus();
+      },
+      setOnboardingDone: (onboardingDone) => set({ onboardingDone, settingUp: false }),
       setEngine: (engine) => {
-        set({ engine, engineStatus: null });
+        set({ engine, enginePicked: true, engineStatus: null });
         void get().refreshEngineStatus();
       },
       setMode: (mode) => set({ mode }),
@@ -239,6 +248,12 @@ export const useAppStore = create<AppState>()(
         const [{ supported: appleSupported }, engineStatus] = await Promise.all([apple, engine === 'local' ? apple : check(engine)]);
         // The language or the engine may have changed while the check ran
         if (wanted().locale !== locale || wanted().engine !== engine) return;
+        const { engine: current, enginePicked, settingUp } = get();
+        const recommended = recommendedEngine(appleSupported);
+        if (settingUp && !enginePicked && current !== 'cloud' && current !== recommended) {
+          set({ engine: recommended, appleSupported });
+          return get().refreshEngineStatus();
+        }
         set({ engineStatus, appleSupported });
       },
       setLiveText: (liveText) => set({ liveText }),
@@ -338,6 +353,7 @@ export const useAppStore = create<AppState>()(
         theme: state.theme,
         onboardingDone: state.onboardingDone,
         engine: state.engine,
+        enginePicked: state.enginePicked,
         speechProvider: state.speechProvider,
         textProvider: state.textProvider,
         mode: state.mode,

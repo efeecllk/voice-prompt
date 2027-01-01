@@ -96,7 +96,7 @@ Prefer it in one go? Turn on **Settings → Typing → Paste when I finish**. No
 
 ### Three speech engines
 
-You pick one when you first open the app, and can change it in Settings. The app marks the one it recommends: Apple's where it works, TinyASR on Windows, Linux and older Macs.
+The app picks the one that fits your computer and language, so there is nothing to choose. That is Apple's where it works, and TinyASR on Windows, Linux and older Macs. You can change it in Settings.
 
 | | Apple | TinyASR | Cloud |
 |---|---|---|---|

@@ -105,7 +105,7 @@ export default function DictationPanel({ onEngineClick, onAddKey }: DictationPan
           className="flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-label font-medium text-display-muted transition-colors hover:bg-display-raised hover:text-display-ink"
         >
           {onDevice ? <ChipIcon size={13} /> : <CloudIcon size={13} />}
-          {engine === 'tinyasr' ? 'TinyASR' : onDevice ? t('engine.device') : PROVIDERS[speechProvider].name}
+          {onDevice ? t('engine.device') : PROVIDERS[speechProvider].name}
           {template && <span className="truncate text-display-ink">{template.name}</span>}
         </button>
         {!onDevice && engineStatus?.supported && (
