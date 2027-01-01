@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
 import { useAppStore } from '../stores/appStore';
+import { useLiveText } from '../stores/liveTextStore';
 import {
   createTyper,
   runDictation,
@@ -67,11 +68,11 @@ function onListening() {
 }
 
 function onStopping() {
-  const { setRecording, setProcessing, liveText } = useAppStore.getState();
+  const { setRecording, setProcessing } = useAppStore.getState();
   setRecording(false);
   setProcessing(true);
   sounds.stop();
-  showHud('processing', liveText);
+  showHud('processing', useLiveText.getState());
 }
 
 function fail(error: unknown) {
@@ -112,7 +113,7 @@ function dictateLocally(
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { engine, sourceLanguage, setLiveText } = useAppStore.getState();
+  const { engine, sourceLanguage } = useAppStore.getState();
   const { matcher, phrases } = voice();
   return runDictation(
     {
@@ -124,7 +125,7 @@ function dictateLocally(
       onListening,
       onStopping,
       onLiveText: (text) => {
-        setLiveText(text);
+        useLiveText.setState(text);
         updateHud(useAppStore.getState().isRecording ? 'listening' : 'processing', text);
       },
     },
@@ -249,7 +250,7 @@ async function deliver(result: DictationResult) {
 }
 
 async function dictate(stopRequested: Promise<void>) {
-  const { typeAtCursor, pasteWhenDone, clearCurrent, setLiveText, setRecording, setProcessing } =
+  const { typeAtCursor, pasteWhenDone, clearCurrent, setRecording, setProcessing } =
     useAppStore.getState();
   // Started from our own window there is no cursor to type at, and a typed space would
   // toggle the recording. Read before the first await, while it is still true.
@@ -270,7 +271,7 @@ async function dictate(stopRequested: Promise<void>) {
   } finally {
     setRecording(false);
     setProcessing(false);
-    setLiveText('');
+    useLiveText.setState('');
   }
 }
 
