@@ -12,7 +12,8 @@ the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
 `template-on-device-sends-only-text`, `overlay-is-the-opposite-of-the-theme`,
 `cloud-never-loses-the-words`, `lost-microphone-keeps-the-words`,
 `a-cut-off-answer-is-not-delivered`, `failed-terminal-send-is-an-error`,
-`live-words-are-not-saved`, `cancel-with-esc`, `a-cancelled-dictation-is-not-sent`.
+`live-words-are-not-saved`, `cancel-with-esc`, `a-cancelled-dictation-is-not-sent`,
+`overlay-loads-only-what-it-shows`.
 
 **Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
 `type_text` typed it when the window was not in front. In the cloud the request carried the

@@ -6,7 +6,8 @@ import DictationPanel from './DictationPanel';
 import ResultCard from './ResultCard';
 import History from './History';
 import { AppLogoIcon, ChevronIcon, SettingsIcon } from './icons';
-import { Button, ErrorText, IconButton, Notice, Segmented } from './ui';
+import IconButton from './IconButton';
+import { Button, ErrorText, Notice, Segmented } from './ui';
 import { t } from '../i18n';
 
 const retryRecording = () => window.dispatchEvent(new Event(RETRY_RECORDING_EVENT));

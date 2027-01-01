@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Radio, RadioGroup, Switch } from '@headlessui/react';
+import IconButton from './IconButton';
 import { BackIcon } from './icons';
 import { isMac } from '../lib/platform';
 import { t } from '../i18n';
@@ -36,24 +37,6 @@ export function ViewHeader({ title, onBack, children }: { title: string; onBack:
       <h1 className="flex-1 truncate text-title font-semibold">{title}</h1>
       {children}
     </header>
-  );
-}
-
-interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  label: string;
-}
-
-export function IconButton({ label, className = 'text-muted hover:bg-ink/[0.07] hover:text-ink', children, ...props }: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className={`grid h-7 w-7 flex-none place-items-center rounded-md transition-colors ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
   );
 }
 

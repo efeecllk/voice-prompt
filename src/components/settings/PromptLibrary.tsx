@@ -3,7 +3,8 @@ import { useAppStore } from '../../stores/appStore';
 import { generateOutputFormatFromVoice, generatePromptFromVoice } from '../../lib/cloud';
 import { useFlash } from '../hooks';
 import { CheckIcon, CopyIcon, PlusIcon, TrashIcon } from '../icons';
-import { Button, IconButton, ViewHeader } from '../ui';
+import IconButton from '../IconButton';
+import { Button, ViewHeader } from '../ui';
 import VoiceFill from './VoiceFill';
 import { t, tx } from '../../i18n';
 
