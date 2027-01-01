@@ -24,9 +24,9 @@ export const RETRY_RECORDING_EVENT = 'voice-prompt:retry-recording';
 
 const DEFAULT_OUTPUT = 'default-translation';
 
-async function pressKeys(command: 'type_text' | 'paste', args?: { backspaces: number; text: string }) {
+async function pressKeys(pressing: Promise<unknown>) {
   try {
-    await invoke(command, args);
+    await pressing;
   } catch (err) {
     // Asked for at the first word, not after minutes of speech that never appeared
     if (err === 'accessibility') {
@@ -36,7 +36,7 @@ async function pressKeys(command: 'type_text' | 'paste', args?: { backspaces: nu
   }
 }
 
-const typeText = (backspaces: number, text: string) => pressKeys('type_text', { backspaces, text });
+const typeText = (backspaces: number, text: string) => pressKeys(invoke('type_text', { backspaces, text }));
 
 // Feedback for when the main window is hidden, so a failure here must not stop a dictation
 let hudTimer: ReturnType<typeof setTimeout> | undefined;
@@ -226,7 +226,9 @@ async function deliver(result: DictationResult) {
 
   let { typingError } = result;
   if (pasting) {
-    typingError = await pressKeys('paste').then(() => null, String);
+    typingError = await pressKeys(invoke('paste')).then(() => null, String);
+  } else if (!typeAtCursor && autoPaste && targetTerminal) {
+    typingError = await pressKeys(sendToTerminal(output, targetTerminal, autoSubmit)).then(() => null, String);
   }
   if (typingError === 'accessibility') {
     return fail(`${t('error.notInsertedPermission')} ${t('typing.newMacOS')}`);
@@ -244,12 +246,6 @@ async function deliver(result: DictationResult) {
         ? t('error.noPasteTarget')
         : t('error.tookOver')
   );
-
-  if (!typeAtCursor && autoPaste && targetTerminal) {
-    await sendToTerminal(output, targetTerminal, autoSubmit).catch((err) =>
-      console.error('Auto-paste to terminal failed:', err)
-    );
-  }
 }
 
 async function dictate(stopRequested: Promise<void>) {

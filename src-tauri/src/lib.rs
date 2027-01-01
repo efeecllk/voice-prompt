@@ -736,6 +736,9 @@ fn send_to_terminal(terminal: String, auto_submit: bool) -> Result<(), String> {
             .iter()
             .find(|(id, _, _)| *id == terminal)
             .ok_or_else(|| format!("Unknown terminal '{}'", terminal))?;
+        if !check_accessibility(false) {
+            return Err("accessibility".into());
+        }
         activate_target_app(app_name)?;
 
         post_key_event(KEY_V, true, CGEventFlags::CGEventFlagCommand, CGEventTapLocation::Session)?;
