@@ -27,6 +27,8 @@ export const appleLacksUzbek = (page) =>
     };
   });
 
+export const skipIntro = (page) => page.getByRole('button', { name: 'Skip for now' }).click();
+
 export async function dictate({ page }) {
   await startButton(page).click();
   await stopButton(page).click();

@@ -1,11 +1,12 @@
 import { expect } from '../expect.mjs';
-import { appleLacksUzbek, speak } from '../steps.mjs';
+import { appleLacksUzbek, skipIntro, speak } from '../steps.mjs';
 
 export default {
   feature: 'onboarding.md',
   options: { settings: { sourceLanguage: 'tr', engine: 'local', mode: 'translate' } },
   async run(app) {
     const { page, shot } = app;
+    await skipIntro(page);
     await appleLacksUzbek(page);
     await page.getByRole('button', { name: 'Speech engine' }).click();
     const recommended = (name) => page.getByRole('radio', { name: `${name} Recommended` });

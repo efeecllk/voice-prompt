@@ -208,6 +208,7 @@
   "describe.needsModel": "请先在“语音引擎”中设置本地语音识别",
   "describe.nothing": "没有听清，请再试一次。",
 
+  "intro.example": "修复登录页面的错误",
   "onboarding.title1": "你说话，它打字",
   "onboarding.title2": "两项权限",
   "onboarding.title3": "试一试",

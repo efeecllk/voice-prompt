@@ -208,6 +208,7 @@
   "describe.needsModel": "Set up on-device speech under Speech engine first",
   "describe.nothing": "Didn't catch that. Try again.",
 
+  "intro.example": "Fix the bug on the login page",
   "onboarding.title1": "Speak, and it types",
   "onboarding.title2": "Two permissions",
   "onboarding.title3": "Try it",

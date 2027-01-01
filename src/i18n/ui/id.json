@@ -195,6 +195,7 @@
   "describe.needsKey": "Memerlukan kunci untuk {service}",
   "describe.needsModel": "Siapkan dulu pengenalan ucapan di perangkat di bagian Mesin ucapan",
   "describe.nothing": "Suara tidak tertangkap. Coba lagi.",
+  "intro.example": "Perbaiki bug di halaman login",
   "onboarding.title1": "Anda bicara, app mengetik",
   "onboarding.title2": "Dua izin",
   "onboarding.title3": "Cobalah",

@@ -208,6 +208,7 @@
   "describe.needsModel": "먼저 ‘음성 엔진’에서 온디바이스 음성 인식을 설정하십시오",
   "describe.nothing": "잘 듣지 못했습니다. 다시 시도하십시오.",
 
+  "intro.example": "로그인 페이지의 버그를 고쳐 줘",
   "onboarding.title1": "말하면 입력됩니다",
   "onboarding.title2": "두 가지 권한",
   "onboarding.title3": "사용해 보기",
