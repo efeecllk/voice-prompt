@@ -126,6 +126,8 @@
   "engine.unavailable": "Babu shi a wannan kwamfutar: {language}. Gane magana a kan kwamfuta na buƙatar macOS 26 ko sama da haka.",
   "engine.translation": "Fassara zuwa Turanci",
   "engine.noTranslation": "Babu don wannan yaren: {language}",
+  "words.title": "Kalmomina",
+  "words.hint": "Sunaye da kalmomin da injin magana ya kamata ya saurara",
 
   "cloud.title": "Sabis na AI",
   "cloud.speech": "Magana zuwa rubutu",

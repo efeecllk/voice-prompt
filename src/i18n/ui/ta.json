@@ -126,6 +126,8 @@
   "engine.unavailable": "இந்தக் கணினியில் கிடைக்கவில்லை: {language}. கணினியிலேயே பேச்சை அறிய macOS 26 அல்லது புதியது தேவை.",
   "engine.translation": "ஆங்கில மொழிபெயர்ப்பு",
   "engine.noTranslation": "இந்த மொழிக்குக் கிடைக்கவில்லை: {language}",
+  "words.title": "என் சொற்கள்",
+  "words.hint": "பேச்சு எஞ்சின் கவனிக்க வேண்டிய பெயர்களும் சொற்களும்",
 
   "cloud.title": "AI சேவைகள்",
   "cloud.speech": "பேச்சிலிருந்து உரை",

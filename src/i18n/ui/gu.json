@@ -126,6 +126,8 @@
   "engine.unavailable": "આ કમ્પ્યુટર પર ઉપલબ્ધ નથી: {language}. ડિવાઇસ પર અવાજ ઓળખવા macOS 26 કે તે પછીનું વર્ઝન જોઈએ.",
   "engine.translation": "અંગ્રેજીમાં અનુવાદ",
   "engine.noTranslation": "આ ભાષા માટે ઉપલબ્ધ નથી: {language}",
+  "words.title": "મારા શબ્દો",
+  "words.hint": "સ્પીચ એન્જિને ધ્યાનમાં રાખવાનાં નામો અને શબ્દો",
 
   "cloud.title": "AI સેવાઓ",
   "cloud.speech": "અવાજમાંથી લખાણ",

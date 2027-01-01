@@ -126,6 +126,8 @@
   "engine.unavailable": "Bu kompyuterda ishlamaydi: {language}. Qurilmada nutqni aniqlash uchun macOS 26 yoki undan yangisi kerak.",
   "engine.translation": "Inglizchaga tarjima",
   "engine.noTranslation": "Bu tilda ishlamaydi: {language}",
+  "words.title": "Mening soʻzlarim",
+  "words.hint": "Nutqni aniqlash eʼtibor berishi kerak boʻlgan nomlar va atamalar",
 
   "cloud.title": "AI xizmatlari",
   "cloud.speech": "Nutqni matnga aylantirish",

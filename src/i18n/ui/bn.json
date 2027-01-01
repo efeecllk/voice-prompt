@@ -126,6 +126,8 @@
   "engine.unavailable": "এই কম্পিউটারে পাওয়া যায় না: {language}। ডিভাইসে কথা শনাক্ত করতে macOS 26 বা তার পরের সংস্করণ লাগবে।",
   "engine.translation": "ইংরেজিতে অনুবাদ",
   "engine.noTranslation": "এই ভাষার জন্য পাওয়া যায় না: {language}",
+  "words.title": "আমার শব্দ",
+  "words.hint": "যেসব নাম ও পরিভাষা স্পিচ ইঞ্জিনের খেয়াল রাখা উচিত",
 
   "cloud.title": "AI সার্ভিস",
   "cloud.speech": "কথা থেকে লেখা",

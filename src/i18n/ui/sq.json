@@ -126,6 +126,8 @@
   "engine.unavailable": "Nuk ofrohet në këtë kompjuter: {language}. Njohja lokale e të folurit kërkon macOS 26 ose më të ri.",
   "engine.translation": "Përkthimi në anglisht",
   "engine.noTranslation": "Nuk ofrohet për këtë gjuhë: {language}",
+  "words.title": "Fjalët e mia",
+  "words.hint": "Emra dhe terma që duhet t'i ketë parasysh njohja e të folurit",
 
   "cloud.title": "Shërbimet e AI",
   "cloud.speech": "Nga zëri në tekst",

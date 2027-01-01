@@ -126,6 +126,8 @@
   "engine.unavailable": "ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਉਪਲਬਧ ਨਹੀਂ: {language}। ਡਿਵਾਈਸ ’ਤੇ ਆਵਾਜ਼ ਦੀ ਪਛਾਣ ਲਈ macOS 26 ਜਾਂ ਉਸ ਤੋਂ ਨਵਾਂ ਵਰਜਨ ਚਾਹੀਦਾ ਹੈ।",
   "engine.translation": "ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਅਨੁਵਾਦ",
   "engine.noTranslation": "ਇਸ ਭਾਸ਼ਾ ਲਈ ਉਪਲਬਧ ਨਹੀਂ: {language}",
+  "words.title": "ਮੇਰੇ ਸ਼ਬਦ",
+  "words.hint": "ਉਹ ਨਾਮ ਅਤੇ ਸ਼ਬਦ ਜਿਨ੍ਹਾਂ ਵੱਲ ਸਪੀਚ ਇੰਜਣ ਨੂੰ ਧਿਆਨ ਦੇਣਾ ਚਾਹੀਦਾ ਹੈ",
 
   "cloud.title": "AI ਸੇਵਾਵਾਂ",
   "cloud.speech": "ਆਵਾਜ਼ ਤੋਂ ਟੈਕਸਟ",

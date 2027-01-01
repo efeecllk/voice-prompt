@@ -119,6 +119,8 @@
   "engine.unavailable": "ໃຊ້ບໍ່ໄດ້ໃນຄອມພິວເຕີນີ້: {language}. ການຮູ້ຈຳສຽງໃນເຄື່ອງຕ້ອງມີ macOS 26 ຫຼື ໃໝ່ກວ່າ.",
   "engine.translation": "ການແປເປັນອັງກິດ",
   "engine.noTranslation": "ບໍ່ມີສຳລັບພາສານີ້: {language}",
+  "words.title": "ຄຳສັບຂອງຂ້ອຍ",
+  "words.hint": "ຊື່ ແລະ ຄຳສັບທີ່ລະບົບຮູ້ຈຳສຽງຄວນຟັງຫາ",
   "cloud.title": "ບໍລິການ AI",
   "cloud.speech": "ສຽງເປັນຂໍ້ຄວາມ",
   "cloud.textAndTemplates": "ການແປ ແລະ ແມ່ແບບ",

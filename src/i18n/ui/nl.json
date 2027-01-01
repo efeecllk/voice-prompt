@@ -126,6 +126,8 @@
   "engine.unavailable": "Niet beschikbaar op deze computer: {language}. Lokale spraakherkenning vereist macOS 26 of nieuwer.",
   "engine.translation": "Vertaling naar het Engels",
   "engine.noTranslation": "Niet beschikbaar voor deze taal: {language}",
+  "words.title": "Mijn woorden",
+  "words.hint": "Namen en termen waar de spraakherkenning op moet letten",
 
   "cloud.title": "AI-diensten",
   "cloud.speech": "Spraak naar tekst",

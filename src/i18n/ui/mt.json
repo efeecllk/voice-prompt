@@ -126,6 +126,8 @@
   "engine.unavailable": "Mhux disponibbli fuq dan il-kompjuter: {language}. Ir-rikonoxximent tad-diskors fuq il-kompjuter jeħtieġ macOS 26 jew aktar ġdid.",
   "engine.translation": "Traduzzjoni għall-Ingliż",
   "engine.noTranslation": "Mhux disponibbli għal din il-lingwa: {language}",
+  "words.title": "Kliemi",
+  "words.hint": "Ismijiet u termini li l-magna tad-diskors għandha toqgħod attenta għalihom",
 
   "cloud.title": "Servizzi tal-AI",
   "cloud.speech": "Diskors għal test",

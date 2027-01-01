@@ -126,6 +126,8 @@
   "engine.unavailable": "په دې کمپیوټر کې نشته: {language}. پر وسیله د وینا پېژندنه macOS 26 یا نوې نسخه غواړي.",
   "engine.translation": "انګلیسي ته ژباړه",
   "engine.noTranslation": "د دې ژبې لپاره نشته: {language}",
+  "words.title": "زما ټکي",
+  "words.hint": "هغه نومونه او اصطلاحات چې د وینا انجن یې باید په پام کې ونیسي",
 
   "cloud.title": "د AI خدمتونه",
   "cloud.speech": "وینا پر متن اړول",

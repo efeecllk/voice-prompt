@@ -126,6 +126,8 @@
   "engine.unavailable": "Pole selles arvutis saadaval: {language}. Arvutis töötav kõnetuvastus vajab macOS 26 või uuemat.",
   "engine.translation": "Tõlge inglise keelde",
   "engine.noTranslation": "Pole selle keele jaoks saadaval: {language}",
+  "words.title": "Minu sõnad",
+  "words.hint": "Nimed ja terminid, mida kõnetuvastus peaks tähele panema",
 
   "cloud.title": "AI-teenused",
   "cloud.speech": "Kõne tekstiks",

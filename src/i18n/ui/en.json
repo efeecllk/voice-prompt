@@ -126,6 +126,8 @@
   "engine.unavailable": "Not available on this computer: {language}. On-device speech needs macOS 26 or later.",
   "engine.translation": "Translation to English",
   "engine.noTranslation": "Not available for this language: {language}",
+  "words.title": "My words",
+  "words.hint": "Names and terms the speech engine should listen for",
 
   "cloud.title": "AI services",
   "cloud.speech": "Speech to text",

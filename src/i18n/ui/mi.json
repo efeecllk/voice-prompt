@@ -119,6 +119,8 @@
   "engine.unavailable": "Kāore e wātea i tēnei rorohiko: {language}. Me whai macOS 26, hou ake rānei, te tautohu reo i te pūrere.",
   "engine.translation": "Whakapākehātanga",
   "engine.noTranslation": "Kāore e wātea mō tēnei reo: {language}",
+  "words.title": "Aku kupu",
+  "words.hint": "Ngā ingoa me ngā kupu hei whakarongo mā te pūkaha reo",
   "cloud.title": "Ratonga AI",
   "cloud.speech": "Kōrero hei kuputuhi",
   "cloud.textAndTemplates": "Whakapākehā me ngā tātauira",

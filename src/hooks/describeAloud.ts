@@ -7,12 +7,12 @@ import { localeFor } from '../lib/languages';
 import { useAppStore } from '../stores/appStore';
 
 async function hearOnDevice(onListening: () => void, stopRequested: Promise<void>): Promise<string> {
-  const { engine, sourceLanguage } = useAppStore.getState();
+  const { engine, sourceLanguage, myWords } = useAppStore.getState();
   const nothing = () => {};
   const { source, error } = await runDictation(
     {
       listen: (handler) => listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
-      start: () => invoke('start_dictation', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage), translate: false, phrases: [] }),
+      start: () => invoke('start_dictation', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage), translate: false, phrases: myWords }),
       stop: () => invoke('stop_dictation'),
       type: async () => {},
       onListening,

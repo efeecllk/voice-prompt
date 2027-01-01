@@ -126,6 +126,8 @@
   "engine.unavailable": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ: {language}. ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೇ ಮಾತು ಗುರುತಿಸಲು macOS 26 ಅಥವಾ ನಂತರದ್ದು ಬೇಕು.",
   "engine.translation": "ಇಂಗ್ಲಿಷ್‌ಗೆ ಅನುವಾದ",
   "engine.noTranslation": "ಈ ಭಾಷೆಗೆ ಲಭ್ಯವಿಲ್ಲ: {language}",
+  "words.title": "ನನ್ನ ಪದಗಳು",
+  "words.hint": "ಸ್ಪೀಚ್ ಎಂಜಿನ್ ಗಮನಿಸಬೇಕಾದ ಹೆಸರುಗಳು ಮತ್ತು ಪದಗಳು",
 
   "cloud.title": "AI ಸೇವೆಗಳು",
   "cloud.speech": "ಮಾತಿನಿಂದ ಪಠ್ಯ",

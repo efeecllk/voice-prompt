@@ -126,6 +126,8 @@
   "engine.unavailable": "לא זמין במחשב הזה: {language}. לזיהוי דיבור במכשיר נדרשת macOS 26 ואילך.",
   "engine.translation": "תרגום לאנגלית",
   "engine.noTranslation": "לא זמין בשפה הזו: {language}",
+  "words.title": "המילים שלי",
+  "words.hint": "שמות ומונחים שמנוע הדיבור צריך לשים לב אליהם",
 
   "cloud.title": "שירותי AI",
   "cloud.speech": "דיבור לטקסט",

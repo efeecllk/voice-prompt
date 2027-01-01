@@ -126,6 +126,8 @@
   "engine.unavailable": "Энэ компьютер дээр боломжгүй: {language}. Компьютер дээр яриа танихад macOS 26 буюу түүнээс хойших хувилбар хэрэгтэй.",
   "engine.translation": "Англи орчуулга",
   "engine.noTranslation": "Энэ хэлийг дэмжихгүй: {language}",
+  "words.title": "Миний үгс",
+  "words.hint": "Яриа таних систем анхаарах ёстой нэр, нэр томьёо",
 
   "cloud.title": "AI үйлчилгээ",
   "cloud.speech": "Яриаг текст болгох",

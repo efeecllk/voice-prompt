@@ -126,6 +126,8 @@
   "engine.unavailable": "Nie op hierdie rekenaar beskikbaar nie: {language}. Plaaslike spraakherkenning vereis macOS 26 of nuwer.",
   "engine.translation": "Vertaling na Engels",
   "engine.noTranslation": "Nie vir hierdie taal beskikbaar nie: {language}",
+  "words.title": "My woorde",
+  "words.hint": "Name en terme waarna die spraakenjin moet luister",
 
   "cloud.title": "KI-dienste",
   "cloud.speech": "Spraak na teks",

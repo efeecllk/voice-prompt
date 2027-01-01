@@ -126,6 +126,8 @@
   "engine.unavailable": "यो कम्प्युटरमा उपलब्ध छैन: {language}। डिभाइसमै आवाज पहिचान गर्न macOS 26 वा त्यसपछिको संस्करण चाहिन्छ।",
   "engine.translation": "अङ्ग्रेजीमा अनुवाद",
   "engine.noTranslation": "यो भाषाका लागि उपलब्ध छैन: {language}",
+  "words.title": "मेरा शब्दहरू",
+  "words.hint": "स्पिच इन्जिनले ध्यान दिनुपर्ने नाम र शब्दहरू",
 
   "cloud.title": "AI सेवा",
   "cloud.speech": "आवाजबाट टेक्स्ट",

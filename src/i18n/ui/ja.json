@@ -126,6 +126,8 @@
   "engine.unavailable": "このコンピュータでは使えません：{language}。オンデバイスの音声認識にはmacOS 26以降が必要です。",
   "engine.translation": "英語への翻訳",
   "engine.noTranslation": "この言語には対応していません：{language}",
+  "words.title": "マイワード",
+  "words.hint": "音声認識エンジンに聞き取ってほしい名前や用語",
 
   "cloud.title": "AIサービス",
   "cloud.speech": "音声の文字起こし",

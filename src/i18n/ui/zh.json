@@ -126,6 +126,8 @@
   "engine.unavailable": "这台电脑不支持：{language}。本地语音识别需要 macOS 26 或更高版本。",
   "engine.translation": "英文翻译",
   "engine.noTranslation": "不支持这种语言：{language}",
+  "words.title": "我的词汇",
+  "words.hint": "语音引擎应留意的名称和术语",
 
   "cloud.title": "AI 服务",
   "cloud.speech": "语音转文字",

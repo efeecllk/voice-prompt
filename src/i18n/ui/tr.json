@@ -126,6 +126,8 @@
   "engine.unavailable": "Bu bilgisayarda kullanılamıyor: {language}. Cihazda konuşma tanıma için macOS 26 veya sonrası gerekir.",
   "engine.translation": "İngilizceye çeviri",
   "engine.noTranslation": "Bu dilde kullanılamıyor: {language}",
+  "words.title": "Kelimelerim",
+  "words.hint": "Konuşma motorunun dikkat etmesi gereken adlar ve terimler",
 
   "cloud.title": "Yapay zekâ servisleri",
   "cloud.speech": "Konuşma tanıma",

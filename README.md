@@ -113,6 +113,8 @@ The Apple engine uses the speech models built into macOS. [TinyASR](https://gith
 
 Translating on-device needs Apple's language pack. Voice Prompt offers the download during setup and in Settings; it is a few hundred megabytes and only needed once.
 
+The engine keeps mishearing a name or a term? Add it under **Settings → Speech engine → My words**. Both on-device engines then listen for it, which makes it likelier, not certain. Apple's engine takes no such hints for a few languages, among them Bengali, Tamil and Urdu. The list stays on your computer and is not used in the cloud.
+
 Everything is configured in the app: click the menu bar icon and then the gear, or right-click the icon and choose **Settings…**. If the icon is hidden, open Voice Prompt again from Spotlight.
 
 ### Voice commands for Claude Code

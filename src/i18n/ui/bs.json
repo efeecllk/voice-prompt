@@ -126,6 +126,8 @@
   "engine.unavailable": "Nije dostupno na ovom računaru: {language}. Za prepoznavanje na uređaju potreban je macOS 26 ili noviji.",
   "engine.translation": "Prijevod na engleski",
   "engine.noTranslation": "Nije dostupno za ovaj jezik: {language}",
+  "words.title": "Moje riječi",
+  "words.hint": "Imena i izrazi na koje prepoznavanje govora treba obratiti pažnju",
 
   "cloud.title": "AI usluge",
   "cloud.speech": "Govor u tekst",

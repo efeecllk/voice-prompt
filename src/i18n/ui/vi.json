@@ -126,6 +126,8 @@
   "engine.unavailable": "Không dùng được trên máy tính này: {language}. Nhận dạng giọng nói trên máy cần macOS 26 trở lên.",
   "engine.translation": "Dịch sang tiếng Anh",
   "engine.noTranslation": "Không hỗ trợ ngôn ngữ này: {language}",
+  "words.title": "Từ của tôi",
+  "words.hint": "Tên và thuật ngữ mà bộ nhận dạng giọng nói cần chú ý",
 
   "cloud.title": "Dịch vụ AI",
   "cloud.speech": "Chuyển giọng nói thành văn bản",

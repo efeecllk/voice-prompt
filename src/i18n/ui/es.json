@@ -126,6 +126,8 @@
   "engine.unavailable": "No disponible en este equipo: {language}. La voz local requiere macOS 26 o posterior.",
   "engine.translation": "Traducción al inglés",
   "engine.noTranslation": "No disponible para este idioma: {language}",
+  "words.title": "Mis palabras",
+  "words.hint": "Nombres y términos que el motor de voz debe tener en cuenta",
 
   "cloud.title": "Servicios de IA",
   "cloud.speech": "Voz a texto",

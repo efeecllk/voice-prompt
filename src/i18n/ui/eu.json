@@ -126,6 +126,8 @@
   "engine.unavailable": "Ez dago erabilgarri ordenagailu honetan: {language}. Gailuko hizketa-ezagutzak macOS 26 edo berriagoa behar du.",
   "engine.translation": "Ingeleserako itzulpena",
   "engine.noTranslation": "Ez dago erabilgarri hizkuntza honetan: {language}",
+  "words.title": "Nire hitzak",
+  "words.hint": "Hizketa-motorrak kontuan hartu beharreko izenak eta terminoak",
 
   "cloud.title": "AA zerbitzuak",
   "cloud.speech": "Hizketatik testura",

@@ -126,6 +126,8 @@
   "engine.unavailable": "මේ පරිගණකයේ නැහැ: {language}. පරිගණකයේම කථනය හඳුනාගන්න macOS 26 හෝ ඊට අලුත් එකක් අවශ්‍යයි.",
   "engine.translation": "ඉංග්‍රීසියට පරිවර්තනය",
   "engine.noTranslation": "මේ භාෂාවට නැහැ: {language}",
+  "words.title": "මගේ වචන",
+  "words.hint": "කථන එන්ජිම අවධානය යොමු කළ යුතු නම් සහ යෙදුම්",
 
   "cloud.title": "AI සේවා",
   "cloud.speech": "කථනය පෙළට",

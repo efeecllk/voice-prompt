@@ -126,6 +126,8 @@
   "engine.unavailable": "Inte tillgängligt på den här datorn: {language}. Taligenkänning på datorn kräver macOS 26 eller senare.",
   "engine.translation": "Översättning till engelska",
   "engine.noTranslation": "Inte tillgängligt för det här språket: {language}",
+  "words.title": "Mina ord",
+  "words.hint": "Namn och termer som talmotorn ska lyssna efter",
 
   "cloud.title": "AI-tjänster",
   "cloud.speech": "Tal till text",

@@ -126,6 +126,8 @@
   "engine.unavailable": "Na tomto počítači není k dispozici: {language}. Lokální rozpoznávání řeči vyžaduje macOS 26 nebo novější.",
   "engine.translation": "Překlad do angličtiny",
   "engine.noTranslation": "Pro tento jazyk není k dispozici: {language}",
+  "words.title": "Moje slova",
+  "words.hint": "Jména a výrazy, se kterými má rozpoznávání řeči počítat",
 
   "cloud.title": "Služby AI",
   "cloud.speech": "Převod řeči na text",

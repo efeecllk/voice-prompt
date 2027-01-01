@@ -119,6 +119,8 @@
   "engine.unavailable": "Haipatikani kwenye kompyuta hii: {language}. Utambuzi wa matamshi kwenye kifaa unahitaji macOS 26 au mpya zaidi.",
   "engine.translation": "Tafsiri ya Kiingereza",
   "engine.noTranslation": "Haipatikani kwa lugha hii: {language}",
+  "words.title": "Maneno yangu",
+  "words.hint": "Majina na istilahi ambazo injini ya matamshi inapaswa kusikiliza",
   "cloud.title": "Huduma za AI",
   "cloud.speech": "Matamshi kuwa maandishi",
   "cloud.textAndTemplates": "Tafsiri na violezo",
