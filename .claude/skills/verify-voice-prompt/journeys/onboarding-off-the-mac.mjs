@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from '../expect.mjs';
-import { startButton } from '../steps.mjs';
+import { skipIntro, startButton } from '../steps.mjs';
 
 export default {
   feature: 'onboarding.md',
@@ -10,6 +10,7 @@ export default {
   },
   async run(app) {
     const { page, shot, calls, requests } = app;
+    await skipIntro(page);
     const engines = page.getByRole('radiogroup', { name: 'Speech engine' });
     await page.getByRole('button', { name: 'Speech engine' }).click();
     await expect(engines.getByRole('radio')).toHaveCount(2);

@@ -208,6 +208,7 @@
   "describe.needsModel": "Configurez d’abord la reconnaissance locale dans « Moteur vocal »",
   "describe.nothing": "Rien n’a été compris. Réessayez.",
 
+  "intro.example": "Corrige le bug de la page de connexion",
   "onboarding.title1": "Parlez, c’est écrit",
   "onboarding.title2": "Deux autorisations",
   "onboarding.title3": "Essayez",

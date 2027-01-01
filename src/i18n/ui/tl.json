@@ -195,6 +195,7 @@
   "describe.needsKey": "Kailangan ng key para sa {service}",
   "describe.needsModel": "I-set up muna ang on-device na speech sa Speech engine",
   "describe.nothing": "Hindi iyon narinig. Subukan ulit.",
+  "intro.example": "Ayusin ang bug sa login page",
   "onboarding.title1": "Magsalita ka, ito ang magta-type",
   "onboarding.title2": "Dalawang pahintulot",
   "onboarding.title3": "Subukan mo",

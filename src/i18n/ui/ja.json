@@ -208,6 +208,7 @@
   "describe.needsModel": "先に「音声認識エンジン」でオンデバイスの音声認識を設定してください",
   "describe.nothing": "聞き取れませんでした。もう一度お試しください。",
 
+  "intro.example": "ログインページのバグを直して",
   "onboarding.title1": "話すだけで入力",
   "onboarding.title2": "2つの許可",
   "onboarding.title3": "試してみる",

@@ -1,5 +1,5 @@
 import { expect } from '../expect.mjs';
-import { startButton } from '../steps.mjs';
+import { skipIntro, startButton } from '../steps.mjs';
 
 export default {
   feature: 'onboarding.md',
@@ -12,6 +12,7 @@ export default {
   },
   async run(app) {
     const { page, shot, calls } = app;
+    await skipIntro(page);
     const tinyasr = page.getByRole('radio', { name: 'TinyASR Recommended' });
     await expect(page.getByText('Ready').first()).toBeVisible();
     await shot('chosen-for-you');

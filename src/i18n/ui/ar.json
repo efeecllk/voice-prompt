@@ -208,6 +208,7 @@
   "describe.needsModel": "قم أولًا بإعداد التعرف على الكلام على الجهاز ضمن «محرك الكلام»",
   "describe.nothing": "لم أسمع ذلك جيدًا. حاول مرة أخرى.",
 
+  "intro.example": "أصلح الخطأ في صفحة تسجيل الدخول",
   "onboarding.title1": "تحدث وسيُكتب كلامك",
   "onboarding.title2": "إذنان فقط",
   "onboarding.title3": "جرّبه",

@@ -208,6 +208,7 @@
   "describe.needsModel": "請先在「語音引擎」中設定本機語音辨識",
   "describe.nothing": "沒有聽清楚，請再試一次。",
 
+  "intro.example": "修正登入頁面的錯誤",
   "onboarding.title1": "你說話，它打字",
   "onboarding.title2": "兩項權限",
   "onboarding.title3": "試試看",

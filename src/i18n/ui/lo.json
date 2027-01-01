@@ -195,6 +195,7 @@
   "describe.needsKey": "ຕ້ອງມີຄີສຳລັບ {service}",
   "describe.needsModel": "ຕັ້ງຄ່າການຮູ້ຈຳສຽງໃນເຄື່ອງ ທີ່ “ລະບົບຮູ້ຈຳສຽງ” ກ່ອນ",
   "describe.nothing": "ບໍ່ໄດ້ຍິນ. ລອງໃໝ່ອີກ.",
+  "intro.example": "ແກ້ໄຂຂໍ້ຜິດພາດໃນໜ້າເຂົ້າສູ່ລະບົບ",
   "onboarding.title1": "ທ່ານເວົ້າ ແອັບພິມໃຫ້",
   "onboarding.title2": "ການອະນຸຍາດສອງຢ່າງ",
   "onboarding.title3": "ລອງໃຊ້ເບິ່ງ",

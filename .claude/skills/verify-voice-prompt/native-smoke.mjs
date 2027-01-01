@@ -60,6 +60,11 @@ async function launch() {
         args: [],
       }),
     text: () => call('POST', `${path}/execute/sync`, { script: 'return document.body.innerText', args: [] }),
+    press: (label) =>
+      call('POST', `${path}/execute/sync`, {
+        script: 'Array.from(document.querySelectorAll("button")).find((button) => button.innerText === arguments[0]).click()',
+        args: [label],
+      }),
     invoke: (command, args = {}) =>
       call('POST', `${path}/execute/async`, {
         script: `const [command, args, done] = arguments;
@@ -77,6 +82,9 @@ try {
   await until('WebKitWebDriver', () => call('GET', '/status'));
 
   app = await launch();
+  await until('the introduction', async () => (await app.text()).includes('Your words land at your cursor.'));
+  await app.shot('introduction');
+  await app.press('Skip for now');
   await until('onboarding', async () => (await app.text()).includes('Speak, and it types'));
   await sleep(1000);
   await app.shot('first-run');

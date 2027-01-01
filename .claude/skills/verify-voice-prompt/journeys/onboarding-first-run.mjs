@@ -1,12 +1,13 @@
 import { API_KEY } from '../app.mjs';
 import { expect } from '../expect.mjs';
-import { startButton } from '../steps.mjs';
+import { skipIntro, startButton } from '../steps.mjs';
 
 export default {
   feature: 'onboarding.md',
   options: { accessibility: false, engine: { supported: false, installed: false, translation: 'unsupported' } },
   async run(app) {
     const { page, shot } = app;
+    await skipIntro(page);
     await expect(page.getByRole('heading', { name: 'Speak, and it types' })).toBeVisible();
     const key = page.getByLabel('OpenAI API key');
     await key.fill('sk-wrong');

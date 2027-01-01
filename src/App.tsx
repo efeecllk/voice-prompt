@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import MainView from './components/MainView';
+import Intro from './components/Intro';
 import Onboarding from './components/Onboarding';
 import UpdateBanner from './components/UpdateBanner';
 import { useAppStore } from './stores/appStore';
@@ -19,6 +20,7 @@ function App() {
   const { theme, apiKeys, apiKeysLoaded, loadApiKeys, onboardingDone, startSetup, setOnboardingDone, targetTerminal, setTargetTerminal } = useAppStore();
   // Decided once the key has loaded, so saving the key mid-onboarding doesn't end it early
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
+  const [introSeen, setIntroSeen] = useState(false);
 
   // Register global shortcut; recording works from it even with the window hidden
   useGlobalShortcut();
@@ -99,6 +101,8 @@ function App() {
   };
 
   const renderView = () => {
+    if (showOnboarding && !introSeen) return <Intro onDone={() => setIntroSeen(true)} />;
+
     if (showOnboarding) {
       return (
         <Onboarding

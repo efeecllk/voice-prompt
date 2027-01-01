@@ -76,6 +76,37 @@ textarea {
   border-radius: 3px;
 }
 
+/* The introduction. Each element rests in its finished state, so reduced motion shows the whole picture */
+@keyframes intro-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-press {
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes intro-speak {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+
+.intro-appear {
+  animation: intro-appear 0.25s ease-out backwards;
+}
+
+.intro-press {
+  animation: intro-press 0.35s ease-in-out 0.4s;
+}
+
+.intro-speak {
+  animation: intro-speak 0.45s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
