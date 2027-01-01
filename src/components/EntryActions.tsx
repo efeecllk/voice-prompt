@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { HistoryItem, useAppStore } from '../stores/appStore';
 import { insertAtCursor } from '../lib/insert';
 import { useFlash } from './hooks';
-import { IconButton } from './ui';
+import IconButton from './IconButton';
 import { AppLogoIcon, CheckIcon, CopyIcon, FileTextIcon, StarFilledIcon, StarIcon } from './icons';
 import { t } from '../i18n';
 import { explain } from '../i18n/nativeErrors';

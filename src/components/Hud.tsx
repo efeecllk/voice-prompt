@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import Waveform from './Waveform';
 import Caret from './Caret';
-import { IconButton } from './ui';
+import IconButton from './IconButton';
 import { CheckIcon, SettingsIcon, SpinnerIcon } from './icons';
 import { appLanguage, showLanguage, t, useAppLanguage, type MessageKey } from '../i18n';
 

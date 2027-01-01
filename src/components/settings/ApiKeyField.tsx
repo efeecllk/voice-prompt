@@ -4,7 +4,8 @@ import { useAppStore } from '../../stores/appStore';
 import { validateApiKey } from '../../lib/cloud';
 import { PROVIDERS, type ProviderId } from '../../lib/providers';
 import { EyeIcon, EyeOffIcon } from '../icons';
-import { Button, IconButton } from '../ui';
+import IconButton from '../IconButton';
+import { Button } from '../ui';
 import { t } from '../../i18n';
 
 interface ApiKeyFieldProps {
