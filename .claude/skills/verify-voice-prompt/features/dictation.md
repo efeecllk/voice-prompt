@@ -13,7 +13,8 @@ the on-device engine. Journeys: `dictate-on-device`, `dictate-with-button`,
 `cloud-never-loses-the-words`, `lost-microphone-keeps-the-words`,
 `a-cut-off-answer-is-not-delivered`, `failed-terminal-send-is-an-error`,
 `live-words-are-not-saved`, `cancel-with-esc`, `a-cancelled-dictation-is-not-sent`,
-`overlay-loads-only-what-it-shows`.
+`overlay-loads-only-what-it-shows`,
+`engine-failure-says-the-words-were-copied`.
 
 **Proof:** the "Latest result" card shows the text, `copy_text` was called with it once, and
 `type_text` typed it when the window was not in front. In the cloud the request carried the
@@ -36,3 +37,4 @@ recorded audio and the chosen language. On-device made no request at all.
   are copied instead, with an error.
 - A microphone that disappears ends an on-device dictation with an error, and the words so far are
   copied. In the cloud the screen keeps listening until you stop; the audio so far is transcribed.
+- An engine that crashes or hangs also leaves the words so far on the clipboard, and the error says so.
