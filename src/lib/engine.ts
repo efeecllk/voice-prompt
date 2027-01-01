@@ -1,10 +1,17 @@
 import { isEnglish, localeFor } from './languages.ts';
+import { isMac } from './platform.ts';
+
+export type Engine = 'local' | 'tinyasr' | 'cloud';
 
 export interface EngineStatus {
   supported: boolean;
   installed: boolean;
   translation: 'installed' | 'supported' | 'unsupported';
 }
+
+export const DEVICE_ENGINE: Engine = isMac ? 'local' : 'tinyasr';
+
+export const deviceEngine = (engine: Engine) => (engine === 'cloud' ? DEVICE_ENGINE : engine);
 
 export const NO_ENGINE: EngineStatus = {
   supported: false,
@@ -13,7 +20,7 @@ export const NO_ENGINE: EngineStatus = {
 };
 
 export interface RouteInput {
-  engine: 'local' | 'cloud';
+  engine: Engine;
   mode: 'dictate' | 'translate';
   outputPrompt: string;
   hasSpeechKey: boolean;
@@ -65,11 +72,19 @@ export function chooseRoute(input: RouteInput): Route {
   return { via: 'local', translate, rewrite };
 }
 
+export function modeAfterSetup({ engine, mode, language, status }: Pick<RouteInput, 'engine' | 'mode' | 'language'> & { status: EngineStatus | null }): RouteInput['mode'] {
+  if (engine === 'cloud') return 'translate';
+  if (!status?.supported || isEnglish(localeFor(language))) return mode;
+  return status.translation === 'unsupported' ? 'dictate' : 'translate';
+}
+
 // Settings saved before on-device dictation existed have no engine. Those users always got
 // English from the cloud, and some send it to a chosen terminal; an update must not change either.
-export function upgradeSettings(saved: unknown): object {
+export function upgradeSettings(saved: unknown, onMac: boolean): object {
   if (typeof saved !== 'object' || saved === null) return {};
-  if ('engine' in saved) return saved;
+  if ('engine' in saved) {
+    return saved.engine === 'local' && !onMac ? { ...saved, engine: 'tinyasr', mode: 'dictate' } : saved;
+  }
   const autoPaste = 'autoPaste' in saved && saved.autoPaste === true;
   return { ...saved, engine: 'cloud', mode: 'translate', typeAtCursor: !autoPaste };
 }

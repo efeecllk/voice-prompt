@@ -4,6 +4,7 @@
 //   voice-engine install --locale tr-TR
 //   voice-engine install-translation --locale tr-TR   (shows Apple's download window)
 //   voice-engine stream  --locale tr-TR [--translate] [--phrases <one per line>]   (stdin: s16le mono 16 kHz PCM, EOF finishes)
+//   voice-engine translate --locale tr-TR   (stdin: the events of a stream; answers with the same events, translated)
 //
 // Every command answers with JSON lines on stdout.
 
@@ -74,13 +75,6 @@ enum Transcriber {
         }
     }
 }
-
-/// English coding terms that recognition in other languages otherwise mishears: "pul request" for "pull request",
-/// "komik" for "commit", or "by the way" dropped entirely.
-let vocabulary = [
-    "by the way", "slash", "ultrathink", "Claude Code", "commit", "pull request", "compact", "clear", "review", "plan",
-    "branch", "merge", "main", "backend", "frontend", "endpoint", "bug", "test", "deploy", "refactor", "API",
-]
 
 let english = Locale.Language(identifier: "en")
 
@@ -234,25 +228,75 @@ func readAudio(into input: AsyncStream<AnalyzerInput>.Continuation, as format: A
     }
 }
 
+/// Adds English to the events of a recogniser.
+struct Translator {
+    private let session: TranslationSession
+    private let preview: Preview
+
+    /// Refused before any speech is captured, so nothing the user says is wasted.
+    init(_ locale: Locale) async throws {
+        switch await translationStatus(locale) {
+        case .installed: break
+        case .supported: throw EngineError("The \(locale.identifier) to English translation model is not downloaded yet.")
+        default: throw EngineError("On-device translation from \(locale.identifier) to English is not supported.")
+        }
+        session = TranslationSession(installedSource: locale.language, target: english)
+        let preview = Preview(TranslationSession(installedSource: locale.language, target: english))
+        Task { await preview.warmUp() }
+        self.preview = preview
+    }
+
+    func partial(_ text: String) async { await preview.update(text) }
+
+    func final(_ text: String) async throws -> String {
+        await preview.finishSentence()
+        return try await session.translate(text).targetText
+    }
+}
+
+func emitPartial(_ text: String, _ translator: Translator?) async {
+    emit(["type": "partial", "text": text])
+    await translator?.partial(text)
+}
+
+/// A failed translation must not cost the user the words; it is returned to be reported at the end instead.
+func emitFinal(_ text: String, _ translator: Translator?) async -> Error? {
+    var event = ["type": "final", "text": text]
+    var failure: Error?
+    if let translator {
+        do { event["translation"] = try await translator.final(text) } catch { failure = error }
+    }
+    emit(event)
+    return failure
+}
+
+func finish(_ translationError: Error?) throws {
+    if let translationError { throw EngineError("Translation failed: \(translationError.localizedDescription)") }
+    emit(["type": "done"])
+}
+
+/// Translates what another engine recognised.
+func translate(_ locale: Locale) async throws {
+    let translator = try await Translator(locale)
+    var translationError: Error?
+    for try await line in FileHandle.standardInput.bytes.lines {
+        guard let event = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
+        let text = event["text"] as? String ?? ""
+        switch event["type"] as? String {
+        case "partial": await emitPartial(text, translator)
+        case "final": translationError = await emitFinal(text, translator) ?? translationError
+        case "done": return try finish(translationError)
+        default: emit(event)
+        }
+    }
+}
+
 func stream(_ locale: Locale, translate: Bool, phrases: [String]) async throws {
     let transcriber = try await Transcriber(locale)
     guard await transcriber.isInstalled else {
         throw EngineError("The speech model for \(locale.identifier) is not downloaded yet.")
     }
-    var translator: TranslationSession?
-    var preview: Preview?
-    if translate {
-        // Refused before any speech is captured, so nothing the user says is wasted.
-        switch await translationStatus(locale) {
-        case .installed:
-            translator = TranslationSession(installedSource: locale.language, target: english)
-            let live = Preview(TranslationSession(installedSource: locale.language, target: english))
-            Task { await live.warmUp() }
-            preview = live
-        case .supported: throw EngineError("The \(locale.identifier) to English translation model is not downloaded yet.")
-        default: throw EngineError("On-device translation from \(locale.identifier) to English is not supported.")
-        }
-    }
+    let translator = translate ? try await Translator(locale) : nil
     guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module]) else {
         throw EngineError("No compatible audio format for \(locale.identifier).")
     }
@@ -262,7 +306,7 @@ func stream(_ locale: Locale, translate: Bool, phrases: [String]) async throws {
 
     let analyzer = SpeechAnalyzer(modules: [transcriber.module])
     let context = AnalysisContext()
-    context.contextualStrings[.general] = vocabulary + phrases
+    context.contextualStrings[.general] = phrases
     try await analyzer.setContext(context)
     try await analyzer.prepareToAnalyze(in: format)
     emit(["type": "ready"])
@@ -274,22 +318,14 @@ func stream(_ locale: Locale, translate: Bool, phrases: [String]) async throws {
 
     var translationError: Error?
     try await transcriber.forEachResult { text, isFinal in
-        guard isFinal else {
-            emit(["type": "partial", "text": text])
-            await preview?.update(text)
-            return
+        if isFinal {
+            translationError = await emitFinal(text, translator) ?? translationError
+        } else {
+            await emitPartial(text, translator)
         }
-        await preview?.finishSentence()
-        var event = ["type": "final", "text": text]
-        if let translator {
-            // A failed translation must not cost the user the words; it is reported at the end instead.
-            do { event["translation"] = try await translator.translate(text).targetText } catch { translationError = error }
-        }
-        emit(event)
     }
     try await analysis.value
-    if let translationError { throw EngineError("Translation failed: \(translationError.localizedDescription)") }
-    emit(["type": "done"])
+    try finish(translationError)
 }
 
 // Quit when the app goes away, even if it was launched with SIGPIPE ignored.
@@ -298,13 +334,14 @@ signal(SIGPIPE, SIG_DFL)
 let arguments = CommandLine.arguments
 do {
     guard let flag = arguments.firstIndex(of: "--locale"), flag + 1 < arguments.count else {
-        throw EngineError("Usage: voice-engine status|install|install-translation|stream --locale <id> [--translate] [--phrases <text>]")
+        throw EngineError("Usage: voice-engine status|install|install-translation|stream|translate --locale <id> [--translate] [--phrases <text>]")
     }
     let locale = Locale(identifier: arguments[flag + 1])
     switch arguments[1] {
     case "status": await status(locale)
     case "install": try await install(locale)
     case "install-translation": installTranslation(locale)
+    case "translate": try await translate(locale)
     case "stream":
         let phrases = arguments.firstIndex(of: "--phrases").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
         try await stream(

@@ -1,6 +1,7 @@
 mod audio;
 mod dictation;
 mod recorder;
+mod tinyasr_engine;
 mod typing;
 
 use std::sync::Mutex;
@@ -215,6 +216,11 @@ fn translate_menu(menu: tauri::State<'_, TrayMenu>, labels: TrayLabels) -> Resul
 }
 
 pub fn run() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|command| command == tinyasr_engine::COMMAND) {
+        std::process::exit(tinyasr_engine::run_engine(&args[1..]));
+    }
+
     #[allow(unused_mut)]
     let mut app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())

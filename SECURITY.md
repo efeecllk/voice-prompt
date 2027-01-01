@@ -26,7 +26,7 @@ We take all security reports seriously and will respond promptly.
 ### Network Security
 
 - All API communications use HTTPS/TLS encryption
-- The app connects to the services you chose (`api.openai.com`, `api.groq.com`, `api.anthropic.com` or `generativelanguage.googleapis.com`), and to GitHub to check for updates
+- The app connects to the services you chose (`api.openai.com`, `api.groq.com`, `api.anthropic.com` or `generativelanguage.googleapis.com`), to GitHub to check for updates, and to Hugging Face to download a TinyASR model when you ask for one
 
 ## Responsible Disclosure
 

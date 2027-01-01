@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useAppStore } from '../stores/appStore';
 import { explain } from '../i18n/nativeErrors';
+import { deviceEngine } from '../lib/engine';
 import { localeFor } from '../lib/languages';
 
 interface EngineInstall {
@@ -15,12 +16,12 @@ interface EngineInstall {
 const useInstallState = create<EngineInstall>(() => ({ progress: null, translationPending: false, error: null }));
 
 async function install() {
-  const { sourceLanguage, refreshEngineStatus } = useAppStore.getState();
+  const { engine, sourceLanguage, refreshEngineStatus } = useAppStore.getState();
   const set = useInstallState.setState;
   set({ progress: 0, error: null });
   const unlisten = await listen<number>('engine-install', ({ payload }) => set({ progress: payload }));
   try {
-    await invoke('install_engine_model', { locale: localeFor(sourceLanguage) });
+    await invoke('install_engine_model', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage) });
     await refreshEngineStatus();
   } catch (err) {
     set({ error: explain(err) });

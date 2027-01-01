@@ -52,6 +52,8 @@ Use pnpm, never npm.
 - `src/i18n/ui/<code>.json`, `src/i18n/voice/<code>.json`: interface texts and command phrases.
   `en.json` is the source: a new key goes into every language, and `packs.test.ts` checks it
 - `src-tauri/engine/main.swift`: speech engine sidecar, compiled by `build.rs`
+- `src-tauri/src/tinyasr_engine.rs`: the TinyASR engine, run as a second process of the app; its
+  library is in `src-tauri/vendor/tinyasr`
 - `src-tauri/src/dictation.rs`, `recorder.rs`, `typing.rs`: sidecar, microphone, typing
 - `src-tauri/src/lib.rs`: tray, window placement, the `TERMINALS` table, and
   send-to-terminal (CGEvent on macOS, xdotool/wtype on Linux)

@@ -2,15 +2,16 @@ import { ReactNode, useState } from 'react';
 import { useAppStore } from '../stores/appStore';
 import { useAccessibility, useAutostart } from './hooks';
 import { useEngineInstall } from './useEngineInstall';
-import Caret from './Caret';
-import Waveform from './Waveform';
 import DictationPanel from './DictationPanel';
+import EnginePicker from './EnginePicker';
 import LanguageSelect from './LanguageSelect';
 import ApiKeyField from './settings/ApiKeyField';
 import ProviderSelect from './settings/ProviderSelect';
+import { modeAfterSetup } from '../lib/engine';
+import { isMac } from '../lib/platform';
 import { PROVIDERS, SPEECH_PROVIDERS } from '../lib/providers';
 import { CheckIcon } from './icons';
-import { Button, ErrorText, Row, Shortcut, Toggle, isMac } from './ui';
+import { Button, ErrorText, Row, Shortcut, Toggle } from './ui';
 import { languageName, percent, t, tx } from '../i18n';
 
 const STEPS = ['engine', 'permissions', 'try'] as const;
@@ -27,7 +28,7 @@ interface OnboardingProps {
 }
 
 export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
-  const { engineStatus, sourceLanguage, engine, setEngine, apiKeys, speechProvider, setSpeechProvider, setTextProvider, shortcut } = useAppStore();
+  const { engineStatus, sourceLanguage, engine, setEngine, mode, setMode, apiKeys, speechProvider, setSpeechProvider, setTextProvider, shortcut } = useAppStore();
   const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const accessibility = useAccessibility();
   const [autostart, setAutostart] = useAutostart();
@@ -48,8 +49,17 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
     }
   };
 
-  const engineReady = engineStatus?.supported ? engineStatus.installed && engineStatus.translation !== 'supported' : engine === 'cloud' && !!apiKeys[speechProvider];
+  const deviceStatus = engine === 'cloud' ? null : engineStatus;
+  const needsService = engine === 'cloud' || (engine === 'local' && deviceStatus?.supported === false);
+  const engineReady =
+    engine === 'cloud' ? !!apiKeys[speechProvider] : !!deviceStatus?.installed && deviceStatus.translation !== 'supported';
   const ready = [engineReady, micGranted && accessibility.granted, true][step];
+
+  const next = () => {
+    if (STEPS[step] === 'engine') setMode(modeAfterSetup({ engine, mode, language: sourceLanguage, status: deviceStatus }));
+    if (step === STEPS.length - 1) onFinish();
+    else setStep(step + 1);
+  };
 
   const heading = [t('onboarding.title1'), t('onboarding.title2'), t('onboarding.title3')][step];
   const intro = [
@@ -61,12 +71,6 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
   return (
     <div className="flex h-full flex-col px-3 pb-3">
       <header className="px-2 pb-5 pt-7">
-        {step === 0 && (
-          <div aria-hidden="true" className="-mx-2 -mt-4 mb-6 rounded-2xl bg-display px-[18px] pb-4 pt-5 text-display-ink">
-            <p className="text-hero font-medium tracking-[-0.012em]">{t('panel.landsWordsCursor')}<Caret /></p>
-            <Waveform active={false} bars={52} className="mt-10 h-6" />
-          </div>
-        )}
         <h1 className="text-[26px] font-bold leading-8 tracking-[-0.022em]">{heading}</h1>
         <p className="mt-2 max-w-[32ch] text-title font-normal text-muted">{intro}</p>
       </header>
@@ -78,19 +82,20 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
               <Row title={t('onboarding.speak')}>
                 <LanguageSelect />
               </Row>
-              {!engineStatus && <Row title={t('engine.model')} hint={t('common.checking')} />}
-              {engineStatus?.supported && (
+              <EnginePicker />
+              {engine !== 'cloud' && !deviceStatus && <Row title={t('engine.model')} hint={t('common.checking')} />}
+              {deviceStatus?.supported && (
                 <Row
                   title={`${t('engine.model')}: ${language}`}
                   hint={
-                    engineStatus.installed
+                    deviceStatus.installed
                       ? t('common.worksOffline')
                       : progress === null
                         ? t('onboarding.oneDownload')
                         : t('common.downloading', { percent: percent(progress) })
                   }
                 >
-                  {engineStatus.installed ? (
+                  {deviceStatus.installed ? (
                     <Done>{t('common.ready')}</Done>
                   ) : progress === null ? (
                     <Button variant="primary" onClick={install}>{t('common.download')}</Button>
@@ -99,30 +104,32 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
                   )}
                 </Row>
               )}
-              {engineStatus?.supported && engineStatus.translation !== 'unsupported' && (
+              {deviceStatus?.supported && deviceStatus.translation !== 'unsupported' && (
                 <Row
                   title={t('onboarding.toEnglish', { language })}
                   hint={
-                    engineStatus.translation === 'installed'
+                    deviceStatus.translation === 'installed'
                       ? t('common.worksOffline')
                       : translationPending
                         ? t('common.downloadingSlow')
                         : t('onboarding.toEnglishHint')
                   }
                 >
-                  {engineStatus.translation === 'installed' ? (
+                  {deviceStatus.translation === 'installed' ? (
                     <Done>{t('common.ready')}</Done>
                   ) : (
                     !translationPending && <Button variant="primary" onClick={installTranslation}>{t('common.download')}</Button>
                   )}
                 </Row>
               )}
-              {engineStatus && !engineStatus.supported && (
+              {deviceStatus && !deviceStatus.supported && (
+                <Row
+                  title={t('onboarding.noDevice')}
+                  hint={t(engine === 'tinyasr' ? 'engine.noTranslation' : 'onboarding.noDeviceHint', { language })}
+                />
+              )}
+              {needsService && (
                 <>
-                  <Row
-                    title={t('onboarding.noDevice')}
-                    hint={t('onboarding.noDeviceHint', { language })}
-                  />
                   <Row title={t('onboarding.service')} hint={t('cloud.price', { price: PROVIDERS[speechProvider].speech?.price ?? '' })}>
                     <ProviderSelect
                       label={t('onboarding.service')}
@@ -174,7 +181,7 @@ export default function Onboarding({ onFinish, onAddKey }: OnboardingProps) {
         <Button
           variant={ready ? 'primary' : 'quiet'}
           className="!px-5 !py-2.5 !text-body"
-          onClick={() => (step === STEPS.length - 1 ? onFinish() : setStep(step + 1))}
+          onClick={next}
         >
           {t(step === STEPS.length - 1 ? 'onboarding.finish' : ready ? 'onboarding.continue' : 'onboarding.skip')}
         </Button>

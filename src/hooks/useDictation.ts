@@ -8,7 +8,7 @@ import {
   type DictationEvent,
   type DictationResult,
 } from '../lib/dictationSession';
-import { chooseRoute, NO_ENGINE, type Route } from '../lib/engine';
+import { chooseRoute, deviceEngine, NO_ENGINE, type Route } from '../lib/engine';
 import { localeFor } from '../lib/languages';
 import { transcribeAudio, processWithPrompt } from '../lib/cloud';
 import { sounds } from '../lib/sounds';
@@ -86,7 +86,7 @@ async function pickRoute(): Promise<Route> {
   // Models are downloaded outside the app too, so anything missing is checked again
   const ready =
     engineStatus?.installed && (mode === 'dictate' || engineStatus.translation === 'installed');
-  if (engine === 'local' && !ready) await refreshEngineStatus();
+  if (engine !== 'cloud' && !ready) await refreshEngineStatus();
 
   const state = useAppStore.getState();
   return chooseRoute({
@@ -112,13 +112,13 @@ function dictateLocally(
   typeAtCursor: boolean,
   stopRequested: Promise<void>
 ): Promise<DictationResult> {
-  const { sourceLanguage, setLiveText } = useAppStore.getState();
+  const { engine, sourceLanguage, setLiveText } = useAppStore.getState();
   const { matcher, phrases } = voice();
   return runDictation(
     {
       listen: (handler) =>
         listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
-      start: () => invoke('start_dictation', { locale: localeFor(sourceLanguage), translate, phrases }),
+      start: () => invoke('start_dictation', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage), translate, phrases }),
       stop: () => invoke('stop_dictation'),
       type: typeText,
       onListening,

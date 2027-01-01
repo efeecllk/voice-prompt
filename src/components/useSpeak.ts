@@ -16,7 +16,7 @@ export function useSpeak({ rewrites, onText, onBusyChange }: SpeakOptions) {
   const { engine, engineStatus, apiKeys, speechProvider, textProvider } = useAppStore();
   const needed = [...(engine === 'cloud' ? [speechProvider] : []), ...(rewrites ? [textProvider] : [])];
   const missing = needed.find((id) => !apiKeys[id]);
-  const noModel = engine === 'local' && !(engineStatus ?? NO_ENGINE).installed;
+  const noModel = engine !== 'cloud' && !(engineStatus ?? NO_ENGINE).installed;
   const stop = useRef<() => void>();
   const active = useRef(false);
   const leave = useRef(new AbortController());
