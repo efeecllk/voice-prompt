@@ -194,6 +194,48 @@ test('an engine that never finishes does not hang the app', async () => {
   assert.match(result.error ?? '', /did not finish/);
 });
 
+function cancellable(options: Partial<DictationOptions> = {}, port: Parameters<typeof setup>[1] = {}) {
+  const cancel = new AbortController();
+  const s = setup({ cancelled: cancel.signal, eraseOnCancel: true, ...options }, port);
+  return { ...s, cancel: () => { cancel.abort(); s.stop(); } };
+}
+
+test('cancelling erases what was typed and ignores what still arrives', async () => {
+  const s = cancellable();
+  await s.emit({ type: 'final', text: 'Merhaba dünya' });
+  assert.equal(s.typed(), 'Merhaba dünya');
+  s.cancel();
+  await s.emit({ type: 'final', text: 'geç kalan' });
+  assert.equal(s.typed(), '');
+  await s.emit({ type: 'done' });
+  await s.result;
+  assert.equal(s.typed(), '');
+  assert.deepEqual(s.spoken, ['Merhaba dünya']);
+  assert.ok(s.log.includes('stop'));
+});
+
+test('cancelling erases nothing once the user has taken over', async () => {
+  let focused = true;
+  const s = cancellable({}, { type: async () => { if (!focused) throw 'focus-changed'; } });
+  await s.emit({ type: 'final', text: 'Bir' });
+  focused = false;
+  await s.emit({ type: 'final', text: 'iki' });
+  focused = true;
+  s.cancel();
+  await s.emit({ type: 'done' });
+  await s.result;
+  assert.equal(s.typed(), 'Bir');
+});
+
+test('cancelling leaves the typed text where erasing is not safe', async () => {
+  const s = cancellable({ eraseOnCancel: false });
+  await s.emit({ type: 'final', text: 'Bir' });
+  s.cancel();
+  await s.emit({ type: 'done' });
+  await s.result;
+  assert.equal(s.typed(), 'Bir');
+});
+
 test('nothing is typed when typing is off', async () => {
   const s = setup({ typeAtCursor: false });
   await s.emit({ type: 'final', text: 'Merhaba' });

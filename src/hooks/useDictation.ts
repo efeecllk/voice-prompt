@@ -11,6 +11,7 @@ import {
 } from '../lib/dictationSession';
 import { chooseRoute, deviceEngine, NO_ENGINE, type Route } from '../lib/engine';
 import { localeFor } from '../lib/languages';
+import { isMac } from '../lib/platform';
 import { transcribeAudio, processWithPrompt } from '../lib/cloud';
 import { sounds } from '../lib/sounds';
 import { sendToTerminal } from '../lib/terminal';
@@ -19,7 +20,7 @@ import { createMatcher, phrasesFor, VOICE_COMMANDS } from '../lib/voiceCommands'
 import { voiceSetup } from '../i18n/voice';
 import { appLanguage, t } from '../i18n';
 import { explain } from '../i18n/nativeErrors';
-import { TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
+import { grabCancelKey, TOGGLE_RECORDING_EVENT } from './useGlobalShortcut';
 
 export const RETRY_RECORDING_EVENT = 'voice-prompt:retry-recording';
 
@@ -54,11 +55,12 @@ function showHud(state: HudState, text = '') {
   updateHud(state, text);
   invoke('set_hud', { visible: true }).catch(console.error);
   const lingerMs = { listening: 0, processing: 0, done: 4000, error: 6000 }[state];
-  if (lingerMs) {
-    hudTimer = setTimeout(() => {
-      invoke('set_hud', { visible: false }).catch(console.error);
-    }, lingerMs);
-  }
+  if (lingerMs) hudTimer = setTimeout(hideHud, lingerMs);
+}
+
+function hideHud() {
+  clearTimeout(hudTimer);
+  invoke('set_hud', { visible: false }).catch(console.error);
 }
 
 function onListening() {
@@ -67,12 +69,44 @@ function onListening() {
   showHud('listening');
 }
 
-function onStopping() {
+function onStopping(cancelled: boolean) {
   const { setRecording, setProcessing } = useAppStore.getState();
   setRecording(false);
   setProcessing(true);
   sounds.stop();
-  showHud('processing', useLiveText.getState());
+  if (!cancelled) showHud('processing', useLiveText.getState());
+}
+
+interface Session {
+  stopRequested: Promise<void>;
+  cancelled: AbortSignal;
+  onListening(): void;
+  onStopping(): void;
+  releaseCancelKey(): void;
+}
+
+function createSession(stopRequested: Promise<void>, stop: () => void): Session {
+  const cancel = new AbortController();
+  let releaseCancelKey = () => {};
+  return {
+    stopRequested,
+    cancelled: cancel.signal,
+    onListening() {
+      onListening();
+      releaseCancelKey = grabCancelKey(() => {
+        if (!useAppStore.getState().isRecording) return;
+        cancel.abort();
+        useLiveText.setState('');
+        hideHud();
+        stop();
+      });
+    },
+    onStopping() {
+      releaseCancelKey();
+      onStopping(cancel.signal.aborted);
+    },
+    releaseCancelKey: () => releaseCancelKey(),
+  };
 }
 
 function fail(error: unknown) {
@@ -111,7 +145,7 @@ function voice() {
 function dictateLocally(
   translate: boolean,
   typeAtCursor: boolean,
-  stopRequested: Promise<void>
+  { stopRequested, cancelled, onListening, onStopping }: Session
 ): Promise<DictationResult> {
   const { engine, sourceLanguage } = useAppStore.getState();
   const { matcher, phrases } = voice();
@@ -131,7 +165,7 @@ function dictateLocally(
     },
     // Rust kills a hung engine after 30 s and frees the session with an error event. Giving
     // up before that would make the next dictation fail with "Already dictating".
-    { translate, matcher, typeAtCursor, timeoutMs: 35_000 },
+    { translate, matcher, typeAtCursor, cancelled, eraseOnCancel: isMac, timeoutMs: 35_000 },
     stopRequested
   );
 }
@@ -149,9 +183,9 @@ async function typeWhole(text: string): Promise<string | null> {
   return typer.flush();
 }
 
-async function dictateWithTemplate(typeAtCursor: boolean, stopRequested: Promise<void>): Promise<DictationResult> {
-  const spoken = await dictateLocally(false, false, stopRequested);
-  if (spoken.error || !spoken.source.trim()) return spoken;
+async function dictateWithTemplate(typeAtCursor: boolean, session: Session): Promise<DictationResult> {
+  const spoken = await dictateLocally(false, false, session);
+  if (session.cancelled.aborted || spoken.error || !spoken.source.trim()) return spoken;
   let output: string;
   try {
     output = await rewrite(spoken.source, useAppStore.getState().sourceLanguage);
@@ -164,13 +198,14 @@ async function dictateWithTemplate(typeAtCursor: boolean, stopRequested: Promise
 
 async function dictateInCloud(
   typeAtCursor: boolean,
-  stopRequested: Promise<void>
+  { stopRequested, cancelled, onListening, onStopping }: Session
 ): Promise<DictationResult> {
   await invoke('start_recording');
   onListening();
   await stopRequested;
   onStopping();
   const wav = await invoke<ArrayBuffer>('stop_recording');
+  cancelled.throwIfAborted();
   return processInCloud(new Blob([wav], { type: 'audio/wav' }), typeAtCursor);
 }
 
@@ -249,7 +284,7 @@ async function deliver(result: DictationResult) {
   );
 }
 
-async function dictate(stopRequested: Promise<void>) {
+async function dictate(session: Session) {
   const { typeAtCursor, pasteWhenDone, clearCurrent, setRecording, setProcessing } =
     useAppStore.getState();
   // Started from our own window there is no cursor to type at, and a typed space would
@@ -259,15 +294,16 @@ async function dictate(stopRequested: Promise<void>) {
   try {
     const route = await pickRoute();
     if (route.via === 'none') return fail(t(route.reason));
-    const result =
+    const dictating =
       route.via === 'local'
-        ? await (route.rewrite
-            ? dictateWithTemplate(typing, stopRequested)
-            : dictateLocally(route.translate, typing, stopRequested))
-        : await dictateInCloud(typing, stopRequested);
-    await deliver(result);
+        ? route.rewrite
+          ? dictateWithTemplate(typing, session)
+          : dictateLocally(route.translate, typing, session)
+        : dictateInCloud(typing, session);
+    const result = await dictating.finally(session.releaseCancelKey);
+    if (!session.cancelled.aborted) await deliver(result);
   } catch (err) {
-    fail(err);
+    if (!session.cancelled.aborted) fail(err);
   } finally {
     setRecording(false);
     setProcessing(false);
@@ -301,7 +337,7 @@ export function useDictation() {
       // Set until the result is delivered, so extra presses while processing do nothing
       if (stop.current) return stop.current();
       const stopRequested = new Promise<void>((resolve) => (stop.current = resolve));
-      void dictate(stopRequested).finally(() => (stop.current = null));
+      void dictate(createSession(stopRequested, () => stop.current?.())).finally(() => (stop.current = null));
     };
     const retryRecording = () => {
       const { failedRecording } = useAppStore.getState();

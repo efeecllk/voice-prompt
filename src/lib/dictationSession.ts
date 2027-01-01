@@ -57,6 +57,8 @@ export interface DictationOptions {
   translate: boolean;
   matcher: VoiceMatcher | null;
   typeAtCursor: boolean;
+  cancelled?: AbortSignal;
+  eraseOnCancel?: boolean;
   timeoutMs: number; // silence from the engine, after stop, that counts as a hang
 }
 
@@ -133,6 +135,7 @@ export async function runDictation(
       default:
         return;
     }
+    if (options.cancelled?.aborted) return;
     port.onLiveText(live());
     if (options.typeAtCursor) typer.update(output());
   });
@@ -159,5 +162,6 @@ export async function runDictation(
   watch();
   // Also after an engine error, because the microphone is still open then
   await port.stop().catch((err) => end(String(err)));
+  if (options.cancelled?.aborted && options.eraseOnCancel) typer.update('');
   return finish(await ended);
 }
