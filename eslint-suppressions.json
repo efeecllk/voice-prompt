@@ -183,7 +183,7 @@
   },
   "src/stores/appStore.ts": {
     "app/no-comments": {
-      "count": 21
+      "count": 20
     }
   }
 }

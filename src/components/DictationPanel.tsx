@@ -1,5 +1,6 @@
 import { useEffect, ReactNode } from 'react';
 import { useAppStore } from '../stores/appStore';
+import { useLiveText } from '../stores/liveTextStore';
 import { TOGGLE_RECORDING_EVENT } from '../hooks/useGlobalShortcut';
 import { MicrophoneIcon, SpinnerIcon, ChipIcon, CloudIcon } from './icons';
 import { DEVICE_ENGINE } from '../lib/engine';
@@ -23,8 +24,9 @@ interface DictationPanelProps {
 export default function DictationPanel({ onEngineClick, onAddKey }: DictationPanelProps) {
   const route = useRoute();
   const template = useTemplate();
-  const { isRecording, isProcessing, engine, setEngine, engineStatus, apiKeys, speechProvider, textProvider, mode, liveText, shortcut, sourceLanguage, typeAtCursor } =
+  const { isRecording, isProcessing, engine, setEngine, engineStatus, apiKeys, speechProvider, textProvider, mode, shortcut, sourceLanguage, typeAtCursor } =
     useAppStore();
+  const liveText = useLiveText();
   const { progress, translationPending, error: installError, install, installTranslation } = useEngineInstall();
   const language = languageName(sourceLanguage);
 

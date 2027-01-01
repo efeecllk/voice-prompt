@@ -86,7 +86,6 @@ interface AppState {
   error: string | null;
   engineStatus: EngineStatus | null;
   appleSupported: boolean;
-  liveText: string; // what is being said now
   failedRecording: Blob | null;
 
   // Actions
@@ -111,7 +110,6 @@ interface AppState {
   removePhrase: (command: string, phrase: string) => void;
   resetPhrases: (command: string) => void;
   refreshEngineStatus: () => Promise<void>;
-  setLiveText: (liveText: string) => void;
   setFailedRecording: (failedRecording: Blob) => void;
   setTargetTerminal: (terminal: string) => void;
   setAutoPaste: (autoPaste: boolean) => void;
@@ -182,7 +180,6 @@ export const useAppStore = create<AppState>()(
       error: null,
       engineStatus: null,
       appleSupported: isMac,
-      liveText: '',
       failedRecording: null,
 
       // Actions
@@ -256,7 +253,6 @@ export const useAppStore = create<AppState>()(
         }
         set({ engineStatus, appleSupported });
       },
-      setLiveText: (liveText) => set({ liveText }),
       setFailedRecording: (failedRecording) => set({ failedRecording }),
       setTargetTerminal: (targetTerminal) => set({ targetTerminal }),
       setAutoPaste: (autoPaste) => set({ autoPaste }),
@@ -283,7 +279,7 @@ export const useAppStore = create<AppState>()(
       clearHistory: () => set({ history: [] }),
 
       clearCurrent: () =>
-        set({ currentTurkish: '', currentEnglish: '', liveText: '', error: null, failedRecording: null }),
+        set({ currentTurkish: '', currentEnglish: '', error: null, failedRecording: null }),
 
       toggleFavorite: (id) => {
         const history = get().history;
