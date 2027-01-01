@@ -126,6 +126,8 @@
   "engine.unavailable": "Niedostępne na tym komputerze: {language}. Lokalne rozpoznawanie mowy wymaga systemu macOS 26 lub nowszego.",
   "engine.translation": "Tłumaczenie na angielski",
   "engine.noTranslation": "Niedostępne dla tego języka: {language}",
+  "words.title": "Moje słowa",
+  "words.hint": "Nazwy i terminy, na które ma zwracać uwagę silnik mowy",
 
   "cloud.title": "Usługi AI",
   "cloud.speech": "Mowa na tekst",

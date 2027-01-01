@@ -126,6 +126,8 @@
   "engine.unavailable": "Ei käytettävissä tällä koneella: {language}. Koneella toimiva puheentunnistus vaatii macOS 26:n tai uudemman.",
   "engine.translation": "Käännös englanniksi",
   "engine.noTranslation": "Ei käytettävissä tälle kielelle: {language}",
+  "words.title": "Omat sanat",
+  "words.hint": "Nimet ja termit, joita puheentunnistimen pitää kuunnella",
 
   "cloud.title": "Tekoälypalvelut",
   "cloud.speech": "Puhe tekstiksi",

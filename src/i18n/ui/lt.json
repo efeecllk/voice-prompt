@@ -126,6 +126,8 @@
   "engine.unavailable": "Šiame kompiuteryje neveikia: {language}. Šnekos atpažinimui kompiuteryje reikia macOS 26 arba naujesnės versijos.",
   "engine.translation": "Vertimas į anglų kalbą",
   "engine.noTranslation": "Neveikia su šia kalba: {language}",
+  "words.title": "Mano žodžiai",
+  "words.hint": "Vardai ir terminai, į kuriuos šnekos atpažinimas turėtų atkreipti dėmesį",
 
   "cloud.title": "DI paslaugos",
   "cloud.speech": "Balsas į tekstą",

@@ -126,6 +126,8 @@
   "engine.unavailable": "በዚህ ኮምፒውተር ላይ አይገኝም፦ {language}። በመሣሪያው ላይ ንግግርን ለመለየት macOS 26 ወይም ከዚያ በላይ ያስፈልጋል።",
   "engine.translation": "ወደ እንግሊዝኛ ትርጉም",
   "engine.noTranslation": "ለዚህ ቋንቋ አይገኝም፦ {language}",
+  "words.title": "የእኔ ቃላት",
+  "words.hint": "የንግግር ሞተሩ ሊጠብቃቸው የሚገቡ ስሞችና ቃላት",
 
   "cloud.title": "የAI አገልግሎቶች",
   "cloud.speech": "ንግግር ወደ ጽሑፍ",

@@ -126,6 +126,8 @@
   "engine.unavailable": "這部電腦不支援：{language}。本機語音辨識需要 macOS 26 或以上版本。",
   "engine.translation": "英文翻譯",
   "engine.noTranslation": "不支援這種語言：{language}",
+  "words.title": "我的詞彙",
+  "words.hint": "語音引擎應留意的名稱和術語",
 
   "cloud.title": "AI 服務",
   "cloud.speech": "語音轉文字",

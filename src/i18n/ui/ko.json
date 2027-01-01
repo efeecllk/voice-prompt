@@ -126,6 +126,8 @@
   "engine.unavailable": "이 컴퓨터에서 사용할 수 없음: {language}. 온디바이스 음성 인식은 macOS 26 이상이 필요합니다.",
   "engine.translation": "영어 번역",
   "engine.noTranslation": "이 언어는 지원되지 않음: {language}",
+  "words.title": "내 단어",
+  "words.hint": "음성 엔진이 알아들어야 할 이름과 용어",
 
   "cloud.title": "AI 서비스",
   "cloud.speech": "음성을 텍스트로 변환",

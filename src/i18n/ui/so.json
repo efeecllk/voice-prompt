@@ -126,6 +126,8 @@
   "engine.unavailable": "Kombiyuutarkan lagama heli karo: {language}. Aqoonsiga hadalka ee kombiyuutarka wuxuu u baahan yahay macOS 26 ama ka cusub.",
   "engine.translation": "U turjumidda Ingiriisi",
   "engine.noTranslation": "Looma heli karo luqaddan: {language}",
+  "words.title": "Erayadayda",
+  "words.hint": "Magacyada iyo ereyada ay tahay in matoorka hadalku dhegaysto",
 
   "cloud.title": "Adeegyada AI",
   "cloud.speech": "Hadal ilaa qoraal",

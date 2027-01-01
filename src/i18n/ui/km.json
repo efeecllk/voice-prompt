@@ -119,6 +119,8 @@
   "engine.unavailable": "មិនអាចប្រើបានលើកុំព្យូទ័រនេះទេ៖ {language}។ ការសម្គាល់សំឡេងលើឧបករណ៍ត្រូវការ macOS 26 ឬថ្មីជាងនេះ។",
   "engine.translation": "ការបកប្រែជាអង់គ្លេស",
   "engine.noTranslation": "មិនមានសម្រាប់ភាសានេះទេ៖ {language}",
+  "words.title": "ពាក្យរបស់ខ្ញុំ",
+  "words.hint": "ឈ្មោះ និងពាក្យបច្ចេកទេសដែលម៉ាស៊ីនសម្គាល់សំឡេងគួរស្ដាប់រក",
   "cloud.title": "សេវា AI",
   "cloud.speech": "សំឡេងទៅជាអត្ថបទ",
   "cloud.textAndTemplates": "ការបកប្រែ និងពុម្ពគំរូ",

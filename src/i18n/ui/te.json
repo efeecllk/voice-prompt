@@ -126,6 +126,8 @@
   "engine.unavailable": "ఈ కంప్యూటర్‌లో అందుబాటులో లేదు: {language}. కంప్యూటర్‌లోనే మాటలు గుర్తించడానికి macOS 26 లేదా ఆ తర్వాతిది కావాలి.",
   "engine.translation": "ఇంగ్లీష్‌లోకి అనువాదం",
   "engine.noTranslation": "ఈ భాషకు అందుబాటులో లేదు: {language}",
+  "words.title": "నా పదాలు",
+  "words.hint": "స్పీచ్ ఇంజిన్ గమనించాల్సిన పేర్లు, పదాలు",
 
   "cloud.title": "AI సర్వీసులు",
   "cloud.speech": "మాట నుంచి టెక్స్ట్",

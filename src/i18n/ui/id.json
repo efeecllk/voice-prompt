@@ -119,6 +119,8 @@
   "engine.unavailable": "Tidak tersedia di komputer ini: {language}. Pengenalan ucapan di perangkat memerlukan macOS 26 atau lebih baru.",
   "engine.translation": "Terjemahan ke Inggris",
   "engine.noTranslation": "Tidak tersedia untuk bahasa ini: {language}",
+  "words.title": "Kata-kata saya",
+  "words.hint": "Nama dan istilah yang perlu diperhatikan mesin ucapan",
   "cloud.title": "Layanan AI",
   "cloud.speech": "Ucapan ke teks",
   "cloud.textAndTemplates": "Terjemahan dan template",

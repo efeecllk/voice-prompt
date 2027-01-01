@@ -126,6 +126,8 @@
   "engine.unavailable": "Ezen a számítógépen nem érhető el: {language}. A helyi beszédfelismeréshez macOS 26 vagy újabb szükséges.",
   "engine.translation": "Fordítás angolra",
   "engine.noTranslation": "Ezen a nyelven nem érhető el: {language}",
+  "words.title": "Saját szavaim",
+  "words.hint": "Nevek és kifejezések, amelyekre a beszédfelismerőnek figyelnie kell",
 
   "cloud.title": "AI-szolgáltatások",
   "cloud.speech": "Beszédből szöveg",

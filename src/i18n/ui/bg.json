@@ -126,6 +126,8 @@
   "engine.unavailable": "Не е налично на този компютър: {language}. Разпознаването на устройството изисква macOS 26 или по-нова версия.",
   "engine.translation": "Превод на английски",
   "engine.noTranslation": "Не е налично за този език: {language}",
+  "words.title": "Моите думи",
+  "words.hint": "Имена и термини, за които да се ослушва разпознаването на реч",
 
   "cloud.title": "AI услуги",
   "cloud.speech": "Реч към текст",

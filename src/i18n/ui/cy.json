@@ -126,6 +126,8 @@
   "engine.unavailable": "Ddim ar gael ar y cyfrifiadur hwn: {language}. Mae angen macOS 26 neu ddiweddarach i adnabod lleferydd ar y ddyfais.",
   "engine.translation": "Cyfieithu i’r Saesneg",
   "engine.noTranslation": "Ddim ar gael ar gyfer yr iaith hon: {language}",
+  "words.title": "Fy ngeiriau",
+  "words.hint": "Enwau a thermau y dylai'r peiriant lleferydd wrando amdanynt",
 
   "cloud.title": "Gwasanaethau AI",
   "cloud.speech": "Lleferydd i destun",

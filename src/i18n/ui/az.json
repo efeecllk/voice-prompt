@@ -126,6 +126,8 @@
   "engine.unavailable": "Bu kompüterdə əlçatan deyil: {language}. Cihazda nitqin tanınması üçün macOS 26 və ya daha yenisi lazımdır.",
   "engine.translation": "İngiliscəyə tərcümə",
   "engine.noTranslation": "Bu dil üçün əlçatan deyil: {language}",
+  "words.title": "Sözlərim",
+  "words.hint": "Nitq mühərrikinin diqqət etməli olduğu adlar və terminlər",
 
   "cloud.title": "Süni intellekt xidmətləri",
   "cloud.speech": "Nitqin tanınması",

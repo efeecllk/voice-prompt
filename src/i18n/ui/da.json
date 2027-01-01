@@ -126,6 +126,8 @@
   "engine.unavailable": "Ikke tilgængelig på denne computer: {language}. Talegenkendelse på computeren kræver macOS 26 eller nyere.",
   "engine.translation": "Oversættelse til engelsk",
   "engine.noTranslation": "Ikke tilgængelig for dette sprog: {language}",
+  "words.title": "Mine ord",
+  "words.hint": "Navne og udtryk, som talemotoren skal lytte efter",
 
   "cloud.title": "AI-tjenester",
   "cloud.speech": "Tale til tekst",

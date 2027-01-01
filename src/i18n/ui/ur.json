@@ -126,6 +126,8 @@
   "engine.unavailable": "اس کمپیوٹر پر دستیاب نہیں: {language}۔ ڈیوائس پر آواز کی پہچان کے لیے macOS 26 یا اس کے بعد کا ورژن چاہیے۔",
   "engine.translation": "انگریزی میں ترجمہ",
   "engine.noTranslation": "اس زبان کے لیے دستیاب نہیں: {language}",
+  "words.title": "میرے الفاظ",
+  "words.hint": "وہ نام اور اصطلاحات جن پر اسپیچ انجن کو توجہ دینی چاہیے",
 
   "cloud.title": "‏AI سروسز",
   "cloud.speech": "آواز سے متن",

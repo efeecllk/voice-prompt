@@ -126,6 +126,8 @@
   "engine.unavailable": "Ekki í boði í þessari tölvu: {language}. Talgreining í tölvunni krefst macOS 26 eða nýrri útgáfu.",
   "engine.translation": "Þýðing á ensku",
   "engine.noTranslation": "Ekki í boði fyrir þetta tungumál: {language}",
+  "words.title": "Orðin mín",
+  "words.hint": "Nöfn og hugtök sem talgreinirinn á að hlusta eftir",
 
   "cloud.title": "Gervigreind",
   "cloud.speech": "Tal í texta",

@@ -126,6 +126,8 @@
   "engine.unavailable": "Pa disponib sou òdinatè sa a: {language}. Rekonesans vwa sou òdinatè a mande macOS 26 oswa pi resan.",
   "engine.translation": "Tradiksyon an anglè",
   "engine.noTranslation": "Pa disponib pou lang sa a: {language}",
+  "words.title": "Mo mwen yo",
+  "words.hint": "Non ak tèm motè vwa a dwe koute pou yo",
 
   "cloud.title": "Sèvis IA",
   "cloud.speech": "Vwa an tèks",

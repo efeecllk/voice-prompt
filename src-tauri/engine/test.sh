@@ -27,6 +27,14 @@ has 'Giriş sayfasındaki' "$dir/out"
 has 'testleri çalıştır' "$dir/out"
 tail -1 "$dir/out" | grep -q '"type":"done"' || fail "expected done last" "$dir/out"
 
+# A name from --phrases is recognised where the engine alone hears something else.
+say -v Yelda -o "$dir/name.aiff" "Verileri Supabase içine kaydet."
+ffmpeg -loglevel error -i "$dir/name.aiff" -ar 16000 -ac 1 -f s16le "$dir/name.pcm"
+"$engine" stream --locale tr-TR < "$dir/name.pcm" > "$dir/unhinted"
+! grep -q '"Verileri Supabase.*"final"' "$dir/unhinted" || fail "the engine knows the name already, pick another" "$dir/unhinted"
+"$engine" stream --locale tr-TR --phrases $'commit\nSupabase' < "$dir/name.pcm" > "$dir/hinted"
+has '"Verileri Supabase.*"final"' "$dir/hinted"
+
 # What another engine recognised comes back translated, in the same order.
 printf '%s\n' '{"type":"ready"}' '{"type":"final","text":"Testleri çalıştır."}' '{"type":"done"}' |
   "$engine" translate --locale tr-TR > "$dir/translated"

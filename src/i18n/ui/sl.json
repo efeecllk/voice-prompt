@@ -126,6 +126,8 @@
   "engine.unavailable": "Ni na voljo v tem računalniku: {language}. Lokalno prepoznavanje govora potrebuje macOS 26 ali novejši.",
   "engine.translation": "Prevod v angleščino",
   "engine.noTranslation": "Ni na voljo za ta jezik: {language}",
+  "words.title": "Moje besede",
+  "words.hint": "Imena in izrazi, na katere naj bo pozorno prepoznavanje govora",
 
   "cloud.title": "Storitve AI",
   "cloud.speech": "Govor v besedilo",

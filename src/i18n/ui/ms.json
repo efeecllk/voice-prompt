@@ -119,6 +119,8 @@
   "engine.unavailable": "Tidak tersedia pada komputer ini: {language}. Pengecaman pertuturan pada peranti memerlukan macOS 26 atau lebih baharu.",
   "engine.translation": "Terjemahan ke Inggeris",
   "engine.noTranslation": "Tidak tersedia untuk bahasa ini: {language}",
+  "words.title": "Perkataan saya",
+  "words.hint": "Nama dan istilah yang perlu diberi perhatian oleh enjin pertuturan",
   "cloud.title": "Perkhidmatan AI",
   "cloud.speech": "Pertuturan ke teks",
   "cloud.textAndTemplates": "Terjemahan dan templat",

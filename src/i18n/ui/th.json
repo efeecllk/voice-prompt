@@ -126,6 +126,8 @@
   "engine.unavailable": "ใช้ไม่ได้ในคอมพิวเตอร์เครื่องนี้: {language} การรู้จำเสียงพูดในเครื่องต้องใช้ macOS 26 ขึ้นไป",
   "engine.translation": "การแปลเป็นภาษาอังกฤษ",
   "engine.noTranslation": "ไม่รองรับภาษานี้: {language}",
+  "words.title": "คำของฉัน",
+  "words.hint": "ชื่อและคำศัพท์ที่ระบบรู้จำเสียงพูดควรคอยฟัง",
 
   "cloud.title": "บริการ AI",
   "cloud.speech": "แปลงเสียงพูดเป็นข้อความ",

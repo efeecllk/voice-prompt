@@ -126,6 +126,8 @@
   "engine.unavailable": "Auf diesem Computer nicht verfügbar: {language}. Lokale Spracherkennung braucht macOS 26 oder neuer.",
   "engine.translation": "Übersetzung ins Englische",
   "engine.noTranslation": "Für diese Sprache nicht verfügbar: {language}",
+  "words.title": "Meine Wörter",
+  "words.hint": "Namen und Begriffe, auf die die Spracherkennung achten soll",
 
   "cloud.title": "KI-Dienste",
   "cloud.speech": "Sprache zu Text",

@@ -147,13 +147,13 @@ function dictateLocally(
   typeAtCursor: boolean,
   { stopRequested, cancelled, onListening, onStopping }: Session
 ): Promise<DictationResult> {
-  const { engine, sourceLanguage } = useAppStore.getState();
+  const { engine, sourceLanguage, myWords } = useAppStore.getState();
   const { matcher, phrases } = voice();
   return runDictation(
     {
       listen: (handler) =>
         listen<DictationEvent>('dictation', ({ payload }) => handler(payload)),
-      start: () => invoke('start_dictation', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage), translate, phrases }),
+      start: () => invoke('start_dictation', { engine: deviceEngine(engine), locale: localeFor(sourceLanguage), translate, phrases: [...myWords, ...phrases] }),
       stop: () => invoke('stop_dictation'),
       type: typeText,
       onListening,

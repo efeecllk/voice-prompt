@@ -63,6 +63,7 @@ interface AppState {
   voiceCommands: boolean;
   phraseLanguage: string;
   phraseEdits: PhraseEdits;
+  myWords: string[];
 
   // Terminal settings
   targetTerminal: string;
@@ -109,6 +110,8 @@ interface AppState {
   addPhrase: (command: string, phrase: string) => void;
   removePhrase: (command: string, phrase: string) => void;
   resetPhrases: (command: string) => void;
+  addWord: (word: string) => void;
+  removeWord: (word: string) => void;
   refreshEngineStatus: () => Promise<void>;
   setFailedRecording: (failedRecording: Blob) => void;
   setTargetTerminal: (terminal: string) => void;
@@ -157,6 +160,7 @@ export const useAppStore = create<AppState>()(
       voiceCommands: true,
       phraseLanguage: AS_SPOKEN,
       phraseEdits: {},
+      myWords: [],
 
       // Terminal settings
       targetTerminal: '',
@@ -237,6 +241,13 @@ export const useAppStore = create<AppState>()(
         const { [command]: _, ...phraseEdits } = get().phraseEdits;
         set({ phraseEdits });
       },
+      addWord: (text) => {
+        const word = text.trim().replace(/\s+/g, ' ');
+        if (!word) return;
+        const others = get().myWords.filter((other) => other.toLowerCase() !== word.toLowerCase());
+        set({ myWords: [word, ...others] });
+      },
+      removeWord: (word) => set({ myWords: get().myWords.filter((other) => other !== word) }),
       refreshEngineStatus: async () => {
         const wanted = () => ({ engine: deviceEngine(get().engine), locale: localeFor(get().sourceLanguage) });
         const { engine, locale } = wanted();
@@ -358,6 +369,7 @@ export const useAppStore = create<AppState>()(
         voiceCommands: state.voiceCommands,
         phraseLanguage: state.phraseLanguage,
         phraseEdits: state.phraseEdits,
+        myWords: state.myWords,
         targetTerminal: state.targetTerminal,
         autoPaste: state.autoPaste,
         autoSubmit: state.autoSubmit,

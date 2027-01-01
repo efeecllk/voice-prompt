@@ -126,6 +126,8 @@
   "engine.unavailable": "غير متوفر على هذا الكمبيوتر: {language}. يتطلب التعرف على الكلام على الجهاز macOS 26 أو أحدث.",
   "engine.translation": "الترجمة إلى الإنجليزية",
   "engine.noTranslation": "غير متوفرة لهذه اللغة: {language}",
+  "words.title": "كلماتي",
+  "words.hint": "أسماء ومصطلحات ينبغي أن ينتبه إليها محرك الكلام",
 
   "cloud.title": "خدمات الذكاء الاصطناعي",
   "cloud.speech": "تحويل الكلام إلى نص",

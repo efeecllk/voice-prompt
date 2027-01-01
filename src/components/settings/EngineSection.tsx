@@ -2,6 +2,7 @@ import { useAppStore } from '../../stores/appStore';
 import EnginePicker from '../EnginePicker';
 import LanguageSelect from '../LanguageSelect';
 import { useEngineInstall } from '../useEngineInstall';
+import MyWords from './MyWords';
 import { Button, ErrorText, Row, Section } from '../ui';
 import { languageName, percent, t } from '../../i18n';
 
@@ -58,6 +59,7 @@ export default function EngineSection() {
               )}
             </Row>
           )}
+          <MyWords />
         </>
       )}
     </Section>

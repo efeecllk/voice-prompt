@@ -119,6 +119,8 @@
   "engine.unavailable": "Hindi available sa computer na ito: {language}. Kailangan ng on-device na speech ng macOS 26 o mas bago.",
   "engine.translation": "Pagsasalin sa Ingles",
   "engine.noTranslation": "Hindi available para sa wikang ito: {language}",
+  "words.title": "Mga salita ko",
+  "words.hint": "Mga pangalan at terminong dapat abangan ng speech engine",
   "cloud.title": "Mga AI service",
   "cloud.speech": "Speech to text",
   "cloud.textAndTemplates": "Pagsasalin at mga template",

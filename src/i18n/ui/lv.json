@@ -126,6 +126,8 @@
   "engine.unavailable": "Šajā datorā nav pieejams: {language}. Runas atpazīšanai datorā vajadzīga macOS 26 vai jaunāka versija.",
   "engine.translation": "Tulkošana angliski",
   "engine.noTranslation": "Nav pieejama šai valodai: {language}",
+  "words.title": "Mani vārdi",
+  "words.hint": "Vārdi un termini, kuriem runas atpazinējam jāpievērš uzmanība",
 
   "cloud.title": "MI pakalpojumi",
   "cloud.speech": "Runa tekstā",

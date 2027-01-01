@@ -126,6 +126,8 @@
   "engine.unavailable": "Indisponibil pe acest computer: {language}. Recunoașterea vocală locală necesită macOS 26 sau o versiune ulterioară.",
   "engine.translation": "Traducere în engleză",
   "engine.noTranslation": "Indisponibilă pentru această limbă: {language}",
+  "words.title": "Cuvintele mele",
+  "words.hint": "Nume și termeni la care motorul vocal trebuie să fie atent",
 
   "cloud.title": "Servicii AI",
   "cloud.speech": "Voce în text",
