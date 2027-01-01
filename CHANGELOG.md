@@ -1,5 +1,62 @@
 # Changelog
 
+## [0.6.0](https://github.com/efeecllk/voice-prompt/compare/v0.5.0...v0.6.0) (2027-01-01)
+
+
+### Features
+
+* dictate offline on Windows, Linux and older Macs with TinyASR ([fa5cd49](https://github.com/efeecllk/voice-prompt/commit/fa5cd49bb071d27632d29609f5464ed88fd8c173))
+* dictate offline on Windows, Linux and older Macs with TinyASR ([e2a9cfa](https://github.com/efeecllk/voice-prompt/commit/e2a9cfa98e9daa4d12e45f16a524602bb3123ef3))
+* **dictation:** cancel with Esc while recording ([573aedd](https://github.com/efeecllk/voice-prompt/commit/573aeddc6e4ea008d666ece362cb4b46bb1c6bc1))
+* **dictation:** cancel with Esc while recording ([d4a1c03](https://github.com/efeecllk/voice-prompt/commit/d4a1c034b0cf3c3556a402a1c5347fff8accc301))
+* **engine:** recognise more languages and take phrase hints ([438ff24](https://github.com/efeecllk/voice-prompt/commit/438ff244b4c7ba4fd473dce918def4b00d9639e8))
+* **i18n:** add command phrases and the first interface texts ([f987eb5](https://github.com/efeecllk/voice-prompt/commit/f987eb56025804d832a6badf518d46ab7352271c))
+* **i18n:** add interface texts from Georgian to Swahili ([04f6446](https://github.com/efeecllk/voice-prompt/commit/04f64460caf09b139326bbe4a1ea97bb720ca2da))
+* **i18n:** add the command phrases and the first interface texts ([864d162](https://github.com/efeecllk/voice-prompt/commit/864d1626c906a359c1aa95ba89f72f815ce90b81))
+* **i18n:** add the interface texts from Georgian to Swahili ([f24606a](https://github.com/efeecllk/voice-prompt/commit/f24606a0607d524c86b7e8d35c0dbd62a22a9d00))
+* **i18n:** add the interface texts from Tamil to Chinese ([362dfbe](https://github.com/efeecllk/voice-prompt/commit/362dfbef0e7f613698e8cb54e3567f42d442d7ff))
+* **i18n:** add the text that names the macOS 27.3 permission ([36b5424](https://github.com/efeecllk/voice-prompt/commit/36b5424e4b3f5cb84afcb9fc24601bae0ca4e7d8))
+* **intro:** show what the app does before setting it up ([11ea6b8](https://github.com/efeecllk/voice-prompt/commit/11ea6b80635cdbebfd9a7230de12f1c030f5e913))
+* **intro:** show what the app does before setting it up ([568550c](https://github.com/efeecllk/voice-prompt/commit/568550cab11ab993c177311abc1dcea41156a748))
+* let people use the app in their own language ([c0e3b8d](https://github.com/efeecllk/voice-prompt/commit/c0e3b8d434e216511897c7585f9a466298c238d3))
+* let people use the app in their own language ([b800083](https://github.com/efeecllk/voice-prompt/commit/b800083b4fa2f8a44788cef7d66c392f6b39fe6c))
+* **macos:** translate the permission windows ([fde99f1](https://github.com/efeecllk/voice-prompt/commit/fde99f18c2e80e6ab3e198f209332420b9d9d019))
+* **onboarding:** pick the speech engine for the user ([a4edf11](https://github.com/efeecllk/voice-prompt/commit/a4edf11c86519dd52fe6ade4d48bdfa0fcada71d))
+* **onboarding:** pick the speech engine for the user ([b2c41e9](https://github.com/efeecllk/voice-prompt/commit/b2c41e9587de9c4ff7035004604bac8e4a758c2c))
+* time out a stalled cloud service and try the recording again ([1182ac4](https://github.com/efeecllk/voice-prompt/commit/1182ac490b2d566a4bdb1963e49521df4966c1b0))
+* try a failed cloud recording again ([1a0e079](https://github.com/efeecllk/voice-prompt/commit/1a0e079771079a6d740b96ca610e8b7176355b07))
+
+
+### Bug Fixes
+
+* **dictation:** say that the words were copied when the engine fails ([3e96766](https://github.com/efeecllk/voice-prompt/commit/3e96766a8387d52282ff197c41359f9bfe510b3c))
+* **dictation:** say that the words were copied when the engine fails ([bd658f2](https://github.com/efeecllk/voice-prompt/commit/bd658f247391427c341032a1b944e1ce1a6dedec))
+* do not deliver a cut-off AI answer as if it were complete ([7094652](https://github.com/efeecllk/voice-prompt/commit/7094652a9c0ca868d1d26489cdff3157f75001a0))
+* do not deliver a cut-off AI answer as if it were complete ([a5d983d](https://github.com/efeecllk/voice-prompt/commit/a5d983d7372b3205536ab6bf15789fbb34143bfa))
+* end the dictation when the microphone disappears ([050b846](https://github.com/efeecllk/voice-prompt/commit/050b8461dc0881212a81a0ee9990640507b8b194))
+* end the dictation when the microphone disappears ([17c689a](https://github.com/efeecllk/voice-prompt/commit/17c689a0841427c39436bde61e997f76d01a5ead))
+* give up on a cloud service that never answers ([9b36074](https://github.com/efeecllk/voice-prompt/commit/9b360747844a988b72dda11c1fb6b78e9f2b3c95))
+* **i18n:** start on systems without a proper language tag ([b57835a](https://github.com/efeecllk/voice-prompt/commit/b57835a8c4013b473998df20b4a8edc695c8ebd6))
+* keep the window on the screen when it opens from the tray ([9923ae3](https://github.com/efeecllk/voice-prompt/commit/9923ae3b431da442a8a2421f6a61f8ff97bcf0a4))
+* keep the window on the screen when it opens from the tray ([53eeb2f](https://github.com/efeecllk/voice-prompt/commit/53eeb2ff17b25a605a7795d4c32f4324740a6965))
+* **language:** name the system language when speech stays on the device ([c635e28](https://github.com/efeecllk/voice-prompt/commit/c635e281857f9292a45c63a1fee6793d94612f3a))
+* **language:** name the system language when speech stays on the device ([7e608a7](https://github.com/efeecllk/voice-prompt/commit/7e608a726ae96a4292cb80c9cd5e3f21db8f40b3))
+* paste at the session level instead of the hardware level ([1117570](https://github.com/efeecllk/voice-prompt/commit/111757086d53abcbb8ab79e4b1e58691713e51e6))
+* paste at the session level instead of the hardware level ([bf6ef95](https://github.com/efeecllk/voice-prompt/commit/bf6ef958b343057cf75ecde446f6d37fa03027a4))
+* say where macOS 27.3 keeps the typing permission ([fb2efd0](https://github.com/efeecllk/voice-prompt/commit/fb2efd0c6538084683ee62582d81b2be978bab7d))
+* say where macOS 27.3 keeps the typing permission ([c03791d](https://github.com/efeecllk/voice-prompt/commit/c03791d234eb702751775cdd203fcf93ef05b736))
+* **terminal:** notice when wtype or xdotool fails on Linux ([2cf0994](https://github.com/efeecllk/voice-prompt/commit/2cf09946a6187fbdbe15b33c1a99391107a9e1d5))
+* **terminal:** show an error when sending to the terminal fails ([d8ad02c](https://github.com/efeecllk/voice-prompt/commit/d8ad02c3fe440ee7969396cabc49401acf59f099))
+* **terminal:** show an error when sending to the terminal fails ([57ef17f](https://github.com/efeecllk/voice-prompt/commit/57ef17fe182373fcd566cdf246efa92de6f22c30))
+
+
+### Performance Improvements
+
+* **dictation:** stop saving the whole history at every live word ([038e5f2](https://github.com/efeecllk/voice-prompt/commit/038e5f28210143fd7892dc216ac756e09bd93bb8))
+* **dictation:** stop saving the whole history at every live word ([20f5bbb](https://github.com/efeecllk/voice-prompt/commit/20f5bbb5411a3fa08c7ebb20bc70e85159ac7134))
+* **overlay:** load only the code the overlay shows ([65c8c0f](https://github.com/efeecllk/voice-prompt/commit/65c8c0f1aaef8bb28a1032354ed2ac2c0021a8cb))
+* **overlay:** load only the code the overlay shows ([30f28a5](https://github.com/efeecllk/voice-prompt/commit/30f28a5b0d504cc69cd01eb77e4bffcf5d33e96a))
+
 ## [0.5.0](https://github.com/efeecllk/voice-prompt/compare/v0.4.1...v0.5.0) (2026-12-30)
 
 
